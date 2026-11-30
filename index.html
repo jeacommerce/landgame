@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>땅거지 부자되기 4D: 인생역전</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+            background-color: #050811;
+            overscroll-behavior: none;
+        }
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        /* 4D 감각 오버레이 (피버 스피드 라인 / 충돌 충격파 비네트) */
+        #fx-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            transition: opacity 0.15s ease-out;
+            opacity: 0;
+        }
+        .vignette-damage {
+            background: radial-gradient(circle, transparent 45%, rgba(239, 68, 68, 0.78) 100%);
+            opacity: 1 !important;
+        }
+        .vignette-fever {
+            background: radial-gradient(circle, transparent 52%, rgba(250, 204, 21, 0.45) 85%, rgba(56, 189, 248, 0.65) 100%);
+            opacity: 1 !important;
+            animation: feverPulse 0.6s infinite alternate;
+        }
+        @keyframes feverPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.03); }
+        }
+        /* 모바일 모달 터치 스크롤 보장 */
+        .modal-scroll-area {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            overscroll-behavior: contain;
+        }
+        .modal-box {
+            max-height: 80vh;
+            max-height: 80dvh;
+            touch-action: pan-y;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.75);
+            border-radius: 10px;
+        }
+        .btn-bounce:active {
+            transform: scale(0.94);
+        }
+        @keyframes truckDrive {
+            0% { transform: translateX(-120vw) scale(0.9); }
+            45% { transform: translateX(0vw) scale(1.05); }
+            55% { transform: translateX(0vw) scale(1.05); }
+            100% { transform: translateX(120vw) scale(0.9); }
+        }
+        .animate-truck {
+            animation: truckDrive 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+            50% { box-shadow: 0 0 20px 6px rgba(250, 204, 21, 0.95); }
+        }
+        .unlock-ready {
+            animation: pulseGlow 1.3s infinite;
+        }
+        .floating-popup {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-weight: 900;
+            pointer-events: none;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 2px #000;
+            white-space: nowrap;
+            z-index: 8;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- Three.js 3D/4D 렌더링 캔버스 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 4D 충격파 / 스피드 비네트 레이어 -->
+    <div id="fx-vignette"></div>
+
+    <!-- 3D 좌표 투영 플로팅 텍스트 컨테이너 -->
+    <div id="floating-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+    <!-- 상단 HUD: 동네 정보, 이사하기, 자산, 체력(배고픔), 피버 게이지 -->
+    <div class="absolute top-0 left-0 w-full p-2.5 sm:p-4 pointer-events-none flex flex-col gap-2 z-20">
+        <div class="flex justify-between items-start gap-2">
+            <!-- 좌측: 현재 동네 & 다음 이사 목표 -->
+            <div class="bg-slate-900/85 backdrop-blur-md text-white rounded-2xl p-2.5 sm:p-3 shadow-xl border-2 border-amber-400/80 pointer-events-auto flex-1 max-w-[235px] sm:max-w-sm">
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                    <div class="flex items-center gap-1.5 truncate">
+                        <span id="town-badge-icon" class="text-lg sm:text-xl">🏚️</span>
+                        <div class="truncate">
+                            <div class="text-[10px] text-amber-300 leading-none">STAGE <span id="town-stage-num">1</span></div>
+                            <div id="town-title" class="text-xs sm:text-base font-bold text-white truncate">달동네 뒷골목</div>
+                        </div>
+                    </div>
+                    <button id="open-move-btn" class="btn-bounce shrink-0 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow border border-sky-200 flex items-center gap-1">
+                        <span>🚚</span>
+                        <span>이사하기</span>
+                        <span id="move-ready-dot" class="hidden w-2 h-2 bg-yellow-300 rounded-full animate-ping"></span>
+                    </button>
+                </div>
+
+                <!-- 다음 동네 해금 게이지 -->
+                <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden border border-slate-600">
+                    <div id="next-town-progress" class="bg-gradient-to-r from-sky-400 to-indigo-400 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] sm:text-[11px] text-slate-300 mt-1">
+                    <span id="next-town-label" class="truncate">다음: 은빛 상가거리</span>
+                    <span id="next-town-goal" class="font-bold text-yellow-300 shrink-0">500,000원</span>
+                </div>
+            </div>
+
+            <!-- 우측: 보유 자산 & 보호막/콤보/사운드 -->
+            <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+                <div class="bg-slate-900/90 backdrop-blur-md text-white rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl border-2 border-yellow-400 flex items-center gap-2">
+                    <span id="hud-currency-icon" class="text-lg sm:text-2xl">🪙</span>
+                    <div class="text-right">
+                        <div class="text-[10px] text-yellow-300 leading-none">보유 자산</div>
+                        <div id="money-display" class="text-sm sm:text-xl font-bold text-yellow-400 tracking-wide">0원</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <div id="shield-badge" class="hidden bg-cyan-600/90 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow border border-cyan-300">
+                        🛡️ 보호막 x1
+                    </div>
+                    <div id="combo-badge" class="hidden bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow border border-yellow-200">
+                        0 COMBO
+                    </div>
+                    <button id="sound-btn" class="bg-slate-900/85 hover:bg-slate-800 text-white w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow border border-slate-600 btn-bounce flex items-center justify-center text-sm sm:text-base" title="효과음 토글">
+                        🔊
+                    </button>
+                    <button id="reset-btn" class="bg-slate-900/85 hover:bg-red-950 text-red-400 w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow border border-slate-600 btn-bounce flex items-center justify-center text-xs sm:text-sm" title="데이터 초기화">
+                        🔄
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 중단 생존 HUD: 배고픔(체력) 게이지 & 4D 하이퍼 피버 게이지 -->
+        <div class="flex gap-2 max-w-md w-full mx-auto">
+            <div class="flex-1 bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2.5 border border-white/15">
+                <div class="flex justify-between items-center text-[10px] sm:text-xs text-white mb-0.5">
+                    <span class="font-bold text-emerald-300">🍙 배고픔(체력)</span>
+                    <span id="stamina-text" class="font-bold">100%</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                    <div id="stamina-bar" class="bg-gradient-to-r from-emerald-400 to-lime-400 h-full transition-all duration-150" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="flex-1 bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2.5 border border-white/15">
+                <div class="flex justify-between items-center text-[10px] sm:text-xs text-white mb-0.5">
+                    <span id="fever-label" class="font-bold text-amber-300">⚡ 4D 하이퍼 피버</span>
+                    <span id="fever-text" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                    <div id="fever-bar" class="bg-gradient-to-r from-amber-400 via-orange-500 to-cyan-400 h-full transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 조작 안내 & 능력치 상점 버튼 -->
+    <div class="absolute bottom-4 left-3 right-3 sm:left-5 sm:right-5 z-20 flex justify-between items-end pointer-events-none">
+        <div class="bg-slate-900/80 backdrop-blur-md text-white px-3 py-2 rounded-2xl text-[11px] sm:text-xs border border-white/15 max-w-[58%] shadow-lg">
+            <div class="text-yellow-300 font-bold truncate" id="town-resource-desc">10원 · 100원 · 500원</div>
+            <div class="text-slate-300 text-[10px] mt-0.5">좌우 스와이프(←→) · 위 점프(↑) · 아래 슬라이드(↓)</div>
+        </div>
+
+        <button id="open-shop-btn" class="pointer-events-auto btn-bounce bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-bold py-2.5 px-4 sm:py-3.5 sm:px-6 rounded-2xl shadow-[0_5px_0_#b45309] active:shadow-[0_2px_0_#b45309] active:translate-y-1 border-2 border-yellow-200 flex items-center gap-2 text-sm sm:text-lg transition-all">
+            <span>🛒</span>
+            <span>능력치 상점</span>
+            <span id="shop-badge" class="hidden w-3 h-3 bg-red-500 rounded-full animate-ping"></span>
+        </button>
+    </div>
+
+    <!-- ======================================================================
+         모달 1: 동네 이사하기 지도 (모바일 터치 스크롤 지원)
+         ====================================================================== -->
+    <div id="move-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-box bg-slate-50 w-full max-w-lg rounded-3xl shadow-2xl border-4 border-sky-500 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-sky-600 to-indigo-600 p-4 text-white flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🗺️</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold leading-tight">이사하기 (4D 동네 지도)</h2>
+                        <p class="text-xs text-sky-100">부자 동네일수록 속도·위험도↑ 보상 가치 폭등!</p>
+                    </div>
+                </div>
+                <button id="close-move-btn" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-full flex items-center justify-center text-xl font-bold btn-bounce shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-sky-100 px-4 py-2 flex justify-between items-center text-xs sm:text-sm border-b border-sky-200 shrink-0">
+                <span class="text-sky-950 font-bold">현재 보유 자산</span>
+                <span id="move-modal-money" class="font-bold text-indigo-700 text-base">0원</span>
+            </div>
+
+            <div id="neighborhood-list" class="modal-scroll-area p-3.5 sm:p-4 flex-1 flex flex-col gap-3">
+                <!-- JS 동적 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         모달 2: 능력치 상점 (모바일 터치 스크롤 지원)
+         ====================================================================== -->
+    <div id="shop-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-box bg-amber-50 w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-500 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-white flex justify-between items-center shadow-md shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏪</span>
+                    <h2 class="text-lg sm:text-xl font-bold">능력치 상점</h2>
+                </div>
+                <button id="close-shop-btn" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-full flex items-center justify-center text-xl font-bold btn-bounce shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-amber-100 px-4 py-2.5 flex justify-between items-center border-b border-amber-200 shrink-0">
+                <span class="text-amber-950 text-sm font-bold">보유 자금</span>
+                <span id="shop-money-display" class="text-lg font-bold text-orange-600">0원</span>
+            </div>
+
+            <div id="upgrade-list" class="modal-scroll-area p-3.5 sm:p-4 flex-1 flex flex-col gap-3">
+                <!-- JS 동적 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         모달 3: 데이터 초기화 확인
+         ====================================================================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-red-500">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">처음부터 다시 할까요?</h3>
+            <p class="text-sm text-gray-600 mb-5">모든 자산, 이사 기록, 가죽재킷 강아지 펫과 업그레이드가 초기화됩니다.</p>
+            <div class="flex gap-2">
+                <button id="cancel-reset-btn" class="flex-1 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold btn-bounce">취소</button>
+                <button id="confirm-reset-btn" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold btn-bounce">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         이사 트럭 트랜지션 오버레이
+         ====================================================================== -->
+    <div id="moving-overlay" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center overflow-hidden pointer-events-none">
+        <div id="moving-truck-box" class="flex flex-col items-center">
+            <div class="text-7xl sm:text-8xl mb-2 drop-shadow-2xl">🚚💨</div>
+            <div class="bg-white text-gray-900 px-6 py-3 rounded-3xl shadow-2xl border-4 border-amber-400 text-center">
+                <div class="text-xs font-bold text-sky-600">부릉부릉~ 부자 동네로 이사 중!</div>
+                <div id="moving-dest-name" class="text-2xl sm:text-3xl font-bold mt-0.5">은빛 상가거리</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         시작 환영 오버레이
+         ====================================================================== -->
+    <div id="start-overlay" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center shadow-2xl border-4 border-amber-400">
+            <div class="text-4xl sm:text-5xl mb-2">🏃‍♂️🪙 ➡️ 🥈 ➡️ 🥇 ➡️ 💎</div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-yellow-400 mb-1">땅거지 부자되기 4D</h1>
+            <div class="text-sm font-bold text-cyan-300 mb-3">~ 입체 인생역전 하드코어 러너 ~</div>
+            <p class="text-slate-300 text-xs sm:text-sm mb-4 leading-relaxed">
+                3차선 입체 거리를 질주하며 동전·은괴·금괴·다이아를 줍고,<br>
+                <b>점프와 슬라이딩</b>으로 장애물을 피해 부자 동네로 이사하세요!
+            </p>
+            <div class="bg-slate-800/90 rounded-2xl p-3 mb-5 text-xs text-left text-slate-200 space-y-1.5 border border-slate-700">
+                <p>🕹️ <b>입체 조작:</b> 좌우 이동(←→) / 점프(↑/Space) / 슬라이드(↓)</p>
+                <p>🚧 <b>하드코어 회피:</b> 낮은 바리케이드는 <b>점프</b>, 높은 레이저·현수막은 <b>슬라이드</b>!</p>
+                <p>💥 <b>충돌 페널티:</b> 부딪히면 자산 <b>25%</b> 손실! 배고픔 탈진 시 <b>30%</b> 손실!</p>
+                <p>⚡ <b>4D 피버:</b> 게이지 100% 시 전방 장애물이 초대형 금·다이아로 변환!</p>
+            </div>
+            <button id="start-game-btn" class="w-full btn-bounce bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold py-3.5 rounded-2xl text-xl shadow-lg border-2 border-yellow-200">
+                4D 질주 시작하기!
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 프로시저럴 4D 입체 사운드 엔진 (Web Audio API)
+ * ============================================================================
+ */
+class SoundManager {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+    }
+
+    playCollect(category = 'coin', combo = 1) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const pitchBoost = Math.min(1.5, 1 + combo * 0.015);
+
+        if (category === 'coin') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(760 * pitchBoost, now);
+            osc.frequency.exponentialRampToValueAtTime(1180 * pitchBoost, now + 0.08);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        } else if (category === 'silver') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1020 * pitchBoost, now);
+            osc.frequency.exponentialRampToValueAtTime(1580 * pitchBoost, now + 0.11);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        } else if (category === 'gold') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1174.66 * pitchBoost, now);
+            osc.frequency.setValueAtTime(1567.98 * pitchBoost, now + 0.05);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1318.5 * pitchBoost, now);
+            osc.frequency.setValueAtTime(1760 * pitchBoost, now + 0.05);
+            osc.frequency.setValueAtTime(2093 * pitchBoost, now + 0.1);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+    }
+
+    playJump() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.18);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+    }
+
+    playSlide() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+    }
+
+    playEat() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [440, 587.33, 880].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.04);
+            gain.gain.setValueAtTime(0.15, now + i * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.15);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.04);
+            osc.stop(now + i * 0.04 + 0.16);
+        });
+    }
+
+    playCrash() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.36);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+    }
+
+    playShieldBreak() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.25);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+    }
+
+    playFever() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.17, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.26);
+        });
+    }
+
+    playUpgrade() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.setValueAtTime(780, now + 0.06);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+    }
+
+    playTruckHorn() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [185, 233].forEach(freq => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.46);
+        });
+    }
+}
+
+const sound = new SoundManager();
+
+/**
+ * ============================================================================
+ * 2. 4단계 동네 데이터, 생존 음식, 능력치 상점 데이터
+ * ============================================================================
+ */
+const NEIGHBORHOODS = [
+    {
+        id: 'slum',
+        stage: 1,
+        name: '달동네 뒷골목',
+        badge: '🏚️',
+        currencyIcon: '🪙',
+        unlockCost: 0,
+        baseSpeed: 24,
+        hungerDrain: 3.4,
+        obstacleRate: 0.48,
+        subtitle: '10원 구리동전 · 100원 은빛동전 · 500원 왕동전',
+        desc: '어두운 벽돌 골목길! 바리케이드는 점프하고 높은 현수막은 슬라이딩으로 통과하세요.',
+        skyHex: 0x1a1625,
+        fogHex: 0x241e33,
+        roadHex: 0x2b2b33,
+        groundHex: 0x1e1b24,
+        wallHex: 0x6b3226,
+        lightHex: 0xffaa44,
+        accentHex: 0xf59e0b,
+        outfit: 'beggar',
+        items: [
+            { id: 'coin_10', name: '10원 구리동전', category: 'coin', shape: 'coin', value: 10, color: 0xd97706, emissive: 0x451a03, weight: 45 },
+            { id: 'coin_100', name: '100원 은빛동전', category: 'coin', shape: 'coin', value: 100, color: 0xe2e8f0, emissive: 0x334155, weight: 35 },
+            { id: 'coin_500', name: '500원 왕동전', category: 'coin', shape: 'coin', value: 500, color: 0xfacc15, emissive: 0x713f12, weight: 20 }
+        ]
+    },
+    {
+        id: 'silver_street',
+        stage: 2,
+        name: '은빛 상가거리',
+        badge: '🏙️',
+        currencyIcon: '🥈',
+        unlockCost: 500000, // 50만 원 해금
+        baseSpeed: 30,
+        hungerDrain: 4.3,
+        obstacleRate: 0.56,
+        subtitle: '순은 은화(1만) · 실버 반지(5만) · 1kg 은괴(25만)',
+        desc: '네온사인이 빛나는 비 젖은 상가거리! 빠른 속도와 순찰 경비원을 돌파하세요.',
+        skyHex: 0x0b192c,
+        fogHex: 0x102a45,
+        roadHex: 0x1e293b,
+        groundHex: 0x0f172a,
+        wallHex: 0x334155,
+        lightHex: 0x38bdf8,
+        accentHex: 0x7dd3fc,
+        outfit: 'casual',
+        items: [
+            { id: 'silver_coin', name: '순은 은화', category: 'silver', shape: 'coin', value: 10000, color: 0xf8fafc, emissive: 0x475569, weight: 45 },
+            { id: 'silver_ring', name: '실버 반지', category: 'silver', shape: 'ring', value: 50000, color: 0xbae6fd, emissive: 0x0369a1, weight: 33 },
+            { id: 'silver_bar', name: '1kg 은괴', category: 'silver', shape: 'ingot', value: 250000, color: 0xcbd5e1, emissive: 0x1e293b, weight: 22 }
+        ]
+    },
+    {
+        id: 'gold_cheongdam',
+        stage: 3,
+        name: '황금 청담타운',
+        badge: '🏛️',
+        currencyIcon: '🥇',
+        unlockCost: 30000000, // 3,000만 원 해금
+        baseSpeed: 36,
+        hungerDrain: 5.2,
+        obstacleRate: 0.64,
+        subtitle: '24K 금화(80만) · 순금 골드바(350만) · 황금 왕관(1,500만)',
+        desc: '대리석 레드카펫과 황금 스포트라이트가 쏟아지는 명품거리! 순금이 바닥에 가득합니다.',
+        skyHex: 0x291808,
+        fogHex: 0x3d230a,
+        roadHex: 0x6b141a,
+        groundHex: 0x2b1b12,
+        wallHex: 0xb45309,
+        lightHex: 0xfacc15,
+        accentHex: 0xfde047,
+        outfit: 'suit',
+        items: [
+            { id: 'gold_coin', name: '24K 금화', category: 'gold', shape: 'coin', value: 800000, color: 0xfacc15, emissive: 0x854d0e, weight: 45 },
+            { id: 'gold_bar', name: '순금 골드바', category: 'gold', shape: 'ingot', value: 3500000, color: 0xfbbf24, emissive: 0x92400e, weight: 35 },
+            { id: 'gold_crown', name: '황금 왕관', category: 'gold', shape: 'crown', value: 15000000, color: 0xfef08a, emissive: 0xb45309, weight: 20 }
+        ]
+    },
+    {
+        id: 'diamond_penthouse',
+        stage: 4,
+        name: '다이아몬드 펜트하우스',
+        badge: '💎',
+        currencyIcon: '💎',
+        unlockCost: 1500000000, // 15억 원 해금
+        baseSpeed: 43,
+        hungerDrain: 6.2,
+        obstacleRate: 0.72,
+        subtitle: '황실 루비(4,000만) · 100캐럿 다이아(1.5억) · 블랙카드(5억)',
+        desc: '오로라가 빛나는 하늘 위 유리 스카이브릿지! 극한의 스피드와 보안 레이저를 뚫으세요.',
+        skyHex: 0x09061f,
+        fogHex: 0x130d38,
+        roadHex: 0x111936,
+        groundHex: 0x070a1c,
+        wallHex: 0x1d4ed8,
+        lightHex: 0x22d3ee,
+        accentHex: 0xa855f7,
+        outfit: 'emperor',
+        items: [
+            { id: 'ruby_gem', name: '황실 루비', category: 'diamond', shape: 'gem', value: 40000000, color: 0xf43f5e, emissive: 0x881337, weight: 42 },
+            { id: 'blue_diamond', name: '100캐럿 다이아', category: 'diamond', shape: 'gem', value: 150000000, color: 0x67e8f9, emissive: 0x0e7490, weight: 38 },
+            { id: 'black_card', name: 'VVIP 블랙카드', category: 'diamond', shape: 'card', value: 500000000, color: 0x18181b, emissive: 0xd97706, weight: 20 }
+        ]
+    }
+];
+
+const FOOD_ITEMS = [
+    { id: 'food_gimbap', name: '삼각김밥', restore: 24, emoji: '🍙', color: 0xf8fafc, weight: 10 },
+    { id: 'food_ramen', name: '컵라면', restore: 42, emoji: '🍜', color: 0xf97316, weight: 6 },
+    { id: 'food_bento', name: '황제 도시락', restore: 75, emoji: '🍱', color: 0xef4444, weight: 3 }
+];
+
+const UPGRADES = [
+    {
+        id: 'magnet',
+        name: '자석 범위 (Magnet)',
+        desc: '주변 차선의 동전·은괴·금괴·음식을 입체적으로 끌어당깁니다.',
+        icon: '🧲',
+        level: 1,
+        maxLevel: 20,
+        baseCost: 1500,
+        costMult: 1.9
+    },
+    {
+        id: 'income',
+        name: '수입 배율 (Income Multiplier)',
+        desc: '획득하는 모든 재화의 판매 가치가 대폭 상승합니다.',
+        icon: '💰',
+        level: 1,
+        maxLevel: 25,
+        baseCost: 2000,
+        costMult: 2.0
+    },
+    {
+        id: 'stamina',
+        name: '체력 효율 (Stamina)',
+        desc: '배고픔 소모 속도를 줄이고 음식 체력 회복량을 높입니다.',
+        icon: '🍙',
+        level: 1,
+        maxLevel: 15,
+        baseCost: 1200,
+        costMult: 1.85
+    },
+    {
+        id: 'pet',
+        name: '줍기 강아지 펫 (말티즈)',
+        desc: '검정 가죽 재킷 & 금목걸이를 찬 흰 말티즈가 옆 차선 보물을 물어옵니다! (최대 3마리)',
+        icon: '🐕',
+        level: 0,
+        maxLevel: 3,
+        baseCost: 25000,
+        costMult: 5.0
+    },
+    {
+        id: 'shield',
+        name: '방어 보호막 (Shield)',
+        desc: '장애물 충돌 피해를 1회 완벽히 방어합니다! (충돌 시 소모, 재구매 가능)',
+        icon: '🛡️',
+        level: 0,
+        maxLevel: 1,
+        baseCost: 10000,
+        costMult: 1.0
+    }
+];
+
+/**
+ * ============================================================================
+ * 3. 게임 상태 & 저장 관리
+ * ============================================================================
+ */
+const SAVE_KEY = 'beggar_to_rich_4d_v1';
+const LANES = [-2.6, 0, 2.6]; // 3개 입체 차선 X 좌표
+
+const state = {
+    started: false,
+    money: 0,
+    currentTownIndex: 0,
+    unlockedTowns: [true, false, false, false],
+    stamina: 100,
+    combo: 0,
+    feverGauge: 0,
+    feverTimer: 0,
+    stunTimer: 0,
+    hitstopTimer: 0,
+    shakeTimer: 0,
+    vignetteTimer: 0,
+    spawnDistAcc: 0,
+    entities: [],
+    particles3D: [],
+    floatingPopups: [],
+    pets3D: [],
+    keys: {},
+    touchStart: null
+};
+
+const playerState = {
+    laneIndex: 1, // 0: 좌, 1: 중, 2: 우
+    x: 0,
+    y: 0,
+    vy: 0,
+    isJumping: false,
+    slideTimer: 0,
+    runCycle: 0,
+    tiltZ: 0
+};
+
+function formatMoney(amount) {
+    amount = Math.floor(amount);
+    if (amount >= 100000000) {
+        const eok = Math.floor(amount / 100000000);
+        const man = Math.floor((amount % 100000000) / 10000);
+        return man > 0 ? `${eok}억 ${man.toLocaleString()}만원` : `${eok}억원`;
+    }
+    return `${amount.toLocaleString()}원`;
+}
+
+function saveGame() {
+    try {
+        const data = {
+            money: state.money,
+            currentTownIndex: state.currentTownIndex,
+            unlockedTowns: state.unlockedTowns,
+            upgrades: UPGRADES.map(u => ({ id: u.id, level: u.level }))
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (e) {}
+}
+
+function loadGame() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.money === 'number') state.money = data.money;
+        if (typeof data.currentTownIndex === 'number') state.currentTownIndex = data.currentTownIndex;
+        if (Array.isArray(data.unlockedTowns)) state.unlockedTowns = data.unlockedTowns;
+        if (Array.isArray(data.upgrades)) {
+            data.upgrades.forEach(saved => {
+                const target = UPGRADES.find(u => u.id === saved.id);
+                if (target) target.level = saved.level;
+            });
+        }
+    } catch (e) {}
+}
+
+function resetGame() {
+    localStorage.removeItem(SAVE_KEY);
+    state.money = 0;
+    state.currentTownIndex = 0;
+    state.unlockedTowns = [true, false, false, false];
+    state.stamina = 100;
+    state.combo = 0;
+    state.feverGauge = 0;
+    state.feverTimer = 0;
+    state.stunTimer = 0;
+    playerState.laneIndex = 1;
+    playerState.x = 0;
+    playerState.y = 0;
+    playerState.vy = 0;
+    playerState.isJumping = false;
+    playerState.slideTimer = 0;
+
+    UPGRADES.forEach(u => {
+        u.level = (u.id === 'pet' || u.id === 'shield') ? 0 : 1;
+    });
+
+    clearAll3DEntities();
+    applyNeighborhoodEnvironment(0);
+    rebuildPlayerMesh();
+    syncPuppyPets();
+    updateHUD();
+}
+
+function getStats() {
+    const magnetLv = UPGRADES.find(u => u.id === 'magnet').level;
+    const incomeLv = UPGRADES.find(u => u.id === 'income').level;
+    const staminaLv = UPGRADES.find(u => u.id === 'stamina').level;
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+
+    let speed = town.baseSpeed;
+    if (state.feverTimer > 0) speed *= 1.48;
+    if (state.stunTimer > 0) speed = 0;
+
+    let magnetRadius = 1.3 + (magnetLv - 1) * 0.25;
+    if (state.feverTimer > 0) magnetRadius = Math.max(magnetRadius * 1.9, 6.2);
+
+    const incomeMult = 1 + (incomeLv - 1) * 0.55;
+    const hungerDrain = Math.max(1.6, town.hungerDrain - (staminaLv - 1) * 0.16);
+    const foodBonus = 1 + (staminaLv - 1) * 0.12;
+
+    return { speed, magnetRadius, incomeMult, hungerDrain, foodBonus };
+}
+
+/**
+ * ============================================================================
+ * 4. Three.js 3D 씬, 조명, 안개, 주인공 & 가죽재킷 말티즈 모델링
+ * ============================================================================
+ */
+const canvas = document.getElementById('gameCanvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1625);
+scene.fog = new THREE.FogExp2(0x241e33, 0.014);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 160);
+camera.position.set(0, 4.8, 7.6);
+camera.lookAt(0, 1.5, -12);
+
+// 조명 시스템
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.75);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffedd5, 1.15);
+dirLight.position.set(12, 24, 14);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+dirLight.shadow.camera.near = 1;
+dirLight.shadow.camera.far = 90;
+const d = 22;
+dirLight.shadow.camera.left = -d;
+dirLight.shadow.camera.right = d;
+dirLight.shadow.camera.top = d;
+dirLight.shadow.camera.bottom = -d;
+scene.add(dirLight);
+
+const feverPointLight = new THREE.PointLight(0xfacc15, 0, 18);
+feverPointLight.position.set(0, 3.5, 1);
+scene.add(feverPointLight);
+
+// 3D 도로 & 주변 배경 그룹
+const envGroup = new THREE.Group();
+scene.add(envGroup);
+
+let roadMesh, groundMesh, laneDividers = [], sideProps = [], ambientDustMesh;
+
+function buildEnvironment() {
+    // 바닥 대지
+    const groundGeo = new THREE.PlaneGeometry(160, 220);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x1e1b24, roughness: 0.9 });
+    groundMesh = new THREE.Mesh(groundGeo, groundMat);
+    groundMesh.rotation.x = -Math.PI / 2;
+    groundMesh.position.set(0, -0.02, -70);
+    groundMesh.receiveShadow = true;
+    envGroup.add(groundMesh);
+
+    // 3차선 메인 도로
+    const roadGeo = new THREE.BoxGeometry(8.6, 0.12, 220);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x2b2b33, roughness: 0.65, metalness: 0.15 });
+    roadMesh = new THREE.Mesh(roadGeo, roadMat);
+    roadMesh.position.set(0, -0.05, -70);
+    roadMesh.receiveShadow = true;
+    envGroup.add(roadMesh);
+
+    // 차선 점선 및 도로 연석
+    const stripeGeo = new THREE.BoxGeometry(0.14, 0.03, 2.4);
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+    for (let z = 10; z > -150; z -= 6) {
+        [-1.3, 1.3].forEach(lx => {
+            const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+            stripe.position.set(lx, 0.02, z);
+            envGroup.add(stripe);
+            laneDividers.push(stripe);
+        });
+    }
+
+    // 도로 양옆 건물/가로등 프롭
+    for (let z = 8; z > -150; z -= 10) {
+        [-1, 1].forEach(side => {
+            const propGroup = new THREE.Group();
+            const bHeight = 5 + ((Math.abs(z) * 7 + (side > 0 ? 3 : 0)) % 9);
+            const bGeo = new THREE.BoxGeometry(4.5, bHeight, 6.5);
+            const bMat = new THREE.MeshStandardMaterial({ color: 0x6b3226, roughness: 0.85 });
+            const building = new THREE.Mesh(bGeo, bMat);
+            building.position.set(side * 7.8, bHeight / 2 - 0.1, 0);
+            building.castShadow = true;
+            building.receiveShadow = true;
+            propGroup.add(building);
+
+            // 가로등 기둥 + 발광 램프
+            const poleGeo = new THREE.CylinderGeometry(0.08, 0.11, 4.4, 8);
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 });
+            const pole = new THREE.Mesh(poleGeo, poleMat);
+            pole.position.set(side * 4.6, 2.2, 2.5);
+            propGroup.add(pole);
+
+            const lampGeo = new THREE.SphereGeometry(0.24, 10, 10);
+            const lampMat = new THREE.MeshStandardMaterial({ color: 0xffaa44, emissive: 0xffaa44, emissiveIntensity: 2.0 });
+            const lamp = new THREE.Mesh(lampGeo, lampMat);
+            lamp.position.set(side * 4.3, 4.35, 2.5);
+            propGroup.add(lamp);
+
+            propGroup.position.z = z;
+            propGroup.userData = { building, lamp };
+            envGroup.add(propGroup);
+            sideProps.push(propGroup);
+        });
+    }
+
+    // 4D 공기 중 부유 먼지/금가루 입자
+    const dustCount = 220;
+    const dustGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 1] = Math.random() * 8;
+        positions[i * 3 + 2] = -Math.random() * 110 + 10;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.16, transparent: true, opacity: 0.7 });
+    ambientDustMesh = new THREE.Points(dustGeo, dustMat);
+    scene.add(ambientDustMesh);
+}
+
+function applyNeighborhoodEnvironment(index) {
+    const town = NEIGHBORHOODS[index];
+    scene.background.setHex(town.skyHex);
+    scene.fog.color.setHex(town.fogHex);
+    roadMesh.material.color.setHex(town.roadHex);
+    roadMesh.material.roughness = town.stage >= 2 ? 0.25 : 0.75;
+    roadMesh.material.metalness = town.stage >= 3 ? 0.35 : 0.1;
+    groundMesh.material.color.setHex(town.groundHex);
+    ambientDustMesh.material.color.setHex(town.accentHex);
+
+    sideProps.forEach(pg => {
+        pg.userData.building.material.color.setHex(town.wallHex);
+        pg.userData.building.material.metalness = town.stage === 4 ? 0.6 : 0.1;
+        pg.userData.lamp.material.color.setHex(town.lightHex);
+        pg.userData.lamp.material.emissive.setHex(town.lightHex);
+    });
+}
+
+// 주인공 3D 캐릭터 조립 (백뷰에서 의상 진화 확인 가능)
+const playerGroup = new THREE.Group();
+scene.add(playerGroup);
+let leftLegMesh, rightLegMesh, leftArmMesh, rightArmMesh, torsoMesh, headMesh, shieldSphereMesh;
+
+function rebuildPlayerMesh() {
+    while (playerGroup.children.length > 0) {
+        playerGroup.remove(playerGroup.children[0]);
+    }
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+
+    let coatColor = 0x78716c; // 거지 누더기
+    let pantsColor = 0x44403c;
+    if (town.outfit === 'casual') { coatColor = 0x0284c7; pantsColor = 0x1e293b; }
+    if (town.outfit === 'suit') { coatColor = 0x111827; pantsColor = 0x090d16; }
+    if (town.outfit === 'emperor') { coatColor = 0xfacc15; pantsColor = 0x1e1b4b; }
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfed7aa, roughness: 0.6 });
+    const coatMat = new THREE.MeshStandardMaterial({
+        color: coatColor,
+        roughness: town.outfit === 'emperor' ? 0.25 : 0.7,
+        metalness: town.outfit === 'emperor' ? 0.6 : 0.05
+    });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
+
+    // 다리
+    const legGeo = new THREE.BoxGeometry(0.28, 0.75, 0.28);
+    leftLegMesh = new THREE.Mesh(legGeo, pantsMat);
+    leftLegMesh.position.set(-0.2, 0.38, 0);
+    leftLegMesh.castShadow = true;
+    playerGroup.add(leftLegMesh);
+
+    rightLegMesh = new THREE.Mesh(legGeo, pantsMat);
+    rightLegMesh.position.set(0.2, 0.38, 0);
+    rightLegMesh.castShadow = true;
+    playerGroup.add(rightLegMesh);
+
+    // 몸통
+    const torsoGeo = new THREE.BoxGeometry(0.76, 0.88, 0.44);
+    torsoMesh = new THREE.Mesh(torsoGeo, coatMat);
+    torsoMesh.position.set(0, 1.15, 0);
+    torsoMesh.castShadow = true;
+    playerGroup.add(torsoMesh);
+
+    // 누더기 기운 패치 (Stage 1)
+    if (town.outfit === 'beggar') {
+        const patch = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.24, 0.04),
+            new THREE.MeshStandardMaterial({ color: 0xa8a29e })
+        );
+        patch.position.set(-0.16, 1.18, 0.23);
+        playerGroup.add(patch);
+    }
+
+    // 황금/왕실 망토 (Stage 3, 4)
+    if (town.outfit === 'suit' || town.outfit === 'emperor') {
+        const capeGeo = new THREE.BoxGeometry(0.84, 1.05, 0.08);
+        const capeMat = new THREE.MeshStandardMaterial({
+            color: town.outfit === 'emperor' ? 0xdc2626 : 0xb45309,
+            roughness: 0.4
+        });
+        const cape = new THREE.Mesh(capeGeo, capeMat);
+        cape.position.set(0, 1.02, 0.25);
+        cape.rotation.x = 0.14;
+        playerGroup.add(cape);
+    }
+
+    // 팔
+    const armGeo = new THREE.BoxGeometry(0.22, 0.72, 0.22);
+    leftArmMesh = new THREE.Mesh(armGeo, coatMat);
+    leftArmMesh.position.set(-0.52, 1.16, 0);
+    leftArmMesh.castShadow = true;
+    playerGroup.add(leftArmMesh);
+
+    rightArmMesh = new THREE.Mesh(armGeo, coatMat);
+    rightArmMesh.position.set(0.52, 1.16, 0);
+    rightArmMesh.castShadow = true;
+    playerGroup.add(rightArmMesh);
+
+    // 머리 & 머리카락
+    const headGeo = new THREE.BoxGeometry(0.56, 0.56, 0.56);
+    headMesh = new THREE.Mesh(headGeo, skinMat);
+    headMesh.position.set(0, 1.88, 0);
+    headMesh.castShadow = true;
+    playerGroup.add(headMesh);
+
+    const hairGeo = new THREE.BoxGeometry(0.6, 0.44, 0.58);
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 });
+    const hair = new THREE.Mesh(hairGeo, hairMat);
+    hair.position.set(0, 1.96, 0.03);
+    playerGroup.add(hair);
+
+    // 황금 왕관 (Stage 4)
+    if (town.outfit === 'emperor') {
+        const crownGeo = new THREE.CylinderGeometry(0.26, 0.22, 0.24, 6);
+        const crownMat = new THREE.MeshStandardMaterial({
+            color: 0xfacc15,
+            emissive: 0x854d0e,
+            metalness: 0.85,
+            roughness: 0.15
+        });
+        const crown = new THREE.Mesh(crownGeo, crownMat);
+        crown.position.set(0, 2.28, 0);
+        playerGroup.add(crown);
+    }
+
+    // 방어 보호막 구체 (Shield 보유 시 표시)
+    const shieldGeo = new THREE.SphereGeometry(1.45, 20, 20);
+    const shieldMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.24,
+        wireframe: true
+    });
+    shieldSphereMesh = new THREE.Mesh(shieldGeo, shieldMat);
+    shieldSphereMesh.position.set(0, 1.15, 0);
+    shieldSphereMesh.visible = UPGRADES.find(u => u.id === 'shield').level > 0;
+    playerGroup.add(shieldSphereMesh);
+}
+
+/**
+ * 검정 가죽 바이커 재킷 + 금목걸이를 착용한 흰 말티즈 강아지 3D 모델
+ */
+function createLeatherJacketMaltese() {
+    const dog = new THREE.Group();
+    const whiteFur = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.28, metalness: 0.45 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x713f12, metalness: 0.9, roughness: 0.15 });
+
+    // 검정 가죽 바이커 재킷을 입은 몸통
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.62), leatherMat);
+    body.position.set(0, 0.34, 0);
+    body.castShadow = true;
+    dog.add(body);
+
+    // 가죽 재킷 은색 지퍼/벨트 디테일
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.1), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }));
+    belt.position.set(0, 0.24, 0.12);
+    dog.add(belt);
+
+    // 블링블링 금목걸이 체인
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 8, 16), goldMat);
+    chain.rotation.x = Math.PI / 2.3;
+    chain.position.set(0, 0.44, -0.22);
+    dog.add(chain);
+
+    // 흰 말티즈 머리 & 접힌 귀
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.36), whiteFur);
+    head.position.set(0, 0.56, -0.26);
+    head.castShadow = true;
+    dog.add(head);
+
+    const earGeo = new THREE.BoxGeometry(0.1, 0.22, 0.14);
+    const earL = new THREE.Mesh(earGeo, whiteFur);
+    earL.position.set(-0.22, 0.52, -0.24);
+    dog.add(earL);
+    const earR = new THREE.Mesh(earGeo, whiteFur);
+    earR.position.set(0.22, 0.52, -0.24);
+    dog.add(earR);
+
+    // 다리 4개
+    const legGeo = new THREE.BoxGeometry(0.1, 0.22, 0.1);
+    [[-0.13, -0.18], [0.13, -0.18], [-0.13, 0.18], [0.13, 0.18]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(legGeo, whiteFur);
+        leg.position.set(lx, 0.11, lz);
+        dog.add(leg);
+    });
+
+    // 흰 꼬리
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.2, 0.09), whiteFur);
+    tail.position.set(0, 0.48, 0.34);
+    tail.rotation.x = 0.45;
+    dog.add(tail);
+
+    return dog;
+}
+
+function syncPuppyPets() {
+    const petLv = UPGRADES.find(u => u.id === 'pet').level;
+    while (state.pets3D.length < petLv) {
+        const idx = state.pets3D.length;
+        const mesh = createLeatherJacketMaltese();
+        const offsetX = idx === 0 ? -1.15 : idx === 1 ? 1.15 : -2.2;
+        mesh.position.set(playerState.x + offsetX, 0, 0.4);
+        scene.add(mesh);
+        state.pets3D.push({
+            mesh,
+            offsetX,
+            dartTarget: null,
+            phase: idx * 1.7
+        });
+    }
+}
+
+/**
+ * ============================================================================
+ * 5. 3D 재화 · 음식 · 하드코어 장애물(점프/슬라이드/순찰) 스폰 및 파티클
+ * ============================================================================
+ */
+function clearAll3DEntities() {
+    state.entities.forEach(e => scene.remove(e.mesh));
+    state.entities = [];
+    state.particles3D.forEach(p => scene.remove(p.mesh));
+    state.particles3D = [];
+}
+
+function createTreasureMesh(itemDef, isGiantFever = false) {
+    const group = new THREE.Group();
+    const scale = isGiantFever ? 1.55 : 1.0;
+    const mat = new THREE.MeshStandardMaterial({
+        color: itemDef.color,
+        emissive: itemDef.emissive,
+        emissiveIntensity: 0.45,
+        metalness: 0.85,
+        roughness: 0.18
+    });
+
+    let mesh;
+    if (itemDef.shape === 'ingot') {
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(0.95 * scale, 0.42 * scale, 0.55 * scale), mat);
+    } else if (itemDef.shape === 'gem') {
+        mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55 * scale, 0), mat);
+    } else if (itemDef.shape === 'crown') {
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.5 * scale, 0.38 * scale, 0.48 * scale, 6), mat);
+    } else if (itemDef.shape === 'ring') {
+        mesh = new THREE.Mesh(new THREE.TorusGeometry(0.38 * scale, 0.11 * scale, 10, 20), mat);
+    } else if (itemDef.shape === 'card') {
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9 * scale, 0.58 * scale, 0.08 * scale), mat);
+    } else {
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * scale, 0.46 * scale, 0.14 * scale, 18), mat);
+        mesh.rotation.x = Math.PI / 2;
+    }
+
+    mesh.castShadow = true;
+    group.add(mesh);
+    return group;
+}
+
+function createFoodMesh(foodDef) {
+    const group = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({
+        color: foodDef.color,
+        emissive: 0x166534,
+        emissiveIntensity: 0.35,
+        roughness: 0.4
+    });
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.72, 3), mat);
+    body.castShadow = true;
+    group.add(body);
+
+    const nori = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.34, 0.35),
+        new THREE.MeshStandardMaterial({ color: 0x090d16 })
+    );
+    nori.position.y = -0.15;
+    group.add(nori);
+    return group;
+}
+
+function createObstacleMesh(type) {
+    const group = new THREE.Group();
+    if (type === 'low_barricade') {
+        // 낮은 바리케이드 (점프 회피)
+        const bar = new THREE.Mesh(
+            new THREE.BoxGeometry(2.1, 0.85, 0.45),
+            new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 })
+        );
+        bar.position.y = 0.45;
+        bar.castShadow = true;
+        group.add(bar);
+
+        const stripe = new THREE.Mesh(
+            new THREE.BoxGeometry(2.14, 0.25, 0.48),
+            new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x713f12 })
+        );
+        stripe.position.y = 0.52;
+        group.add(stripe);
+    } else if (type === 'high_laser') {
+        // 높은 현수막 / 레이저 게이트 (슬라이딩 회피)
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 });
+        const pL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.7, 0.24), pillarMat);
+        pL.position.set(-1.05, 1.35, 0);
+        const pR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.7, 0.24), pillarMat);
+        pR.position.set(1.05, 1.35, 0);
+        group.add(pL, pR);
+
+        // 바닥에서 0.95m 위에 떠있는 위험 빔/현수막
+        const beam = new THREE.Mesh(
+            new THREE.BoxGeometry(2.2, 1.45, 0.25),
+            new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.75 })
+        );
+        beam.position.set(0, 1.72, 0);
+        beam.castShadow = true;
+        group.add(beam);
+    } else {
+        // 차선을 이동하는 순찰 경비원
+        const guardBody = new THREE.Mesh(
+            new THREE.BoxGeometry(0.85, 1.4, 0.55),
+            new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })
+        );
+        guardBody.position.y = 0.8;
+        guardBody.castShadow = true;
+        group.add(guardBody);
+
+        const guardHead = new THREE.Mesh(
+            new THREE.BoxGeometry(0.55, 0.55, 0.55),
+            new THREE.MeshStandardMaterial({ color: 0xfed7aa })
+        );
+        guardHead.position.y = 1.8;
+        group.add(guardHead);
+
+        const cap = new THREE.Mesh(
+            new THREE.BoxGeometry(0.62, 0.18, 0.68),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a })
+        );
+        cap.position.y = 2.12;
+        group.add(cap);
+    }
+    return group;
+}
+
+function spawn3DRow() {
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    const isFever = state.feverTimer > 0;
+    const spawnZ = -105;
+    const laneIndices = [0, 1, 2];
+    // 셔플
+    for (let i = laneIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [laneIndices[i], laneIndices[j]] = [laneIndices[j], laneIndices[i]];
+    }
+
+    // 1. 재화 아이템 스폰 (1~2개 차선)
+    const treasureCount = isFever ? 3 : (Math.random() < 0.45 ? 2 : 1);
+    for (let k = 0; k < treasureCount; k++) {
+        const lIdx = laneIndices[k];
+        const totalW = town.items.reduce((s, it) => s + it.weight, 0);
+        let r = Math.random() * totalW;
+        let chosen = town.items[0];
+        for (const it of town.items) {
+            if (r < it.weight) { chosen = it; break; }
+            r -= it.weight;
+        }
+        const mesh = createTreasureMesh(chosen, isFever);
+        const yPos = (Math.random() < 0.25 && !isFever) ? 1.85 : 0.72; // 일부는 점프로 먹는 공중 보물
+        mesh.position.set(LANES[lIdx], yPos, spawnZ);
+        scene.add(mesh);
+
+        state.entities.push({
+            kind: 'treasure',
+            data: chosen,
+            laneIndex: lIdx,
+            mesh,
+            rotSpeed: 2.6 + Math.random() * 1.5,
+            baseY: yPos,
+            phase: Math.random() * Math.PI * 2,
+            valueMult: isFever ? 2.0 : 1.0
+        });
+    }
+
+    // 2. 남은 차선에 하드코어 장애물 또는 생존 음식 스폰
+    const remLane = laneIndices[treasureCount];
+    if (remLane !== undefined && !isFever) {
+        if (Math.random() < town.obstacleRate) {
+            const obsTypes = ['low_barricade', 'high_laser', 'moving_guard'];
+            const obsType = obsTypes[Math.floor(Math.random() * obsTypes.length)];
+            const mesh = createObstacleMesh(obsType);
+            mesh.position.set(LANES[remLane], 0, spawnZ);
+            scene.add(mesh);
+
+            state.entities.push({
+                kind: 'obstacle',
+                obsType,
+                laneIndex: remLane,
+                targetLane: obsType === 'moving_guard' ? Math.max(0, Math.min(2, remLane + (Math.random() < 0.5 ? 1 : -1))) : remLane,
+                switched: false,
+                mesh
+            });
+        } else if (Math.random() < 0.26 || state.stamina < 45) {
+            const totalFoodW = FOOD_ITEMS.reduce((s, f) => s + f.weight, 0);
+            let rf = Math.random() * totalFoodW;
+            let chosenFood = FOOD_ITEMS[0];
+            for (const f of FOOD_ITEMS) {
+                if (rf < f.weight) { chosenFood = f; break; }
+                rf -= f.weight;
+            }
+            const mesh = createFoodMesh(chosenFood);
+            mesh.position.set(LANES[remLane], 0.75, spawnZ);
+            scene.add(mesh);
+
+            state.entities.push({
+                kind: 'food',
+                data: chosenFood,
+                laneIndex: remLane,
+                mesh,
+                rotSpeed: 2.2,
+                baseY: 0.75,
+                phase: 0
+            });
+        }
+    }
+}
+
+// 4D 하이퍼 피버 발동 시 전방 장애물을 초대형 최고급 보물로 즉시 변환!
+function convertObstaclesToFeverRewards() {
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    const topItem = town.items[town.items.length - 1];
+
+    state.entities.forEach(ent => {
+        if (ent.kind === 'obstacle') {
+            const pos = ent.mesh.position.clone();
+            scene.remove(ent.mesh);
+            const goldMesh = createTreasureMesh(topItem, true);
+            goldMesh.position.set(pos.x, 0.9, pos.z);
+            scene.add(goldMesh);
+
+            ent.kind = 'treasure';
+            ent.data = topItem;
+            ent.mesh = goldMesh;
+            ent.rotSpeed = 4.5;
+            ent.baseY = 0.9;
+            ent.phase = 0;
+            ent.valueMult = 2.5;
+            spawn3DBurst(pos, 0xfacc15, 10);
+        }
+    });
+}
+
+function spawn3DBurst(pos, hexColor, count = 12) {
+    const geo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    const mat = new THREE.MeshBasicMaterial({ color: hexColor });
+    for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(pos);
+        scene.add(m);
+        state.particles3D.push({
+            mesh: m,
+            vx: (Math.random() - 0.5) * 9,
+            vy: 3 + Math.random() * 7,
+            vz: (Math.random() - 0.5) * 9,
+            life: 0.55 + Math.random() * 0.25
+        });
+    }
+}
+
+function add3DFloatingPopup(worldPos, text, color = '#fde047', sizePx = 19) {
+    const vec = worldPos.clone().project(camera);
+    const x = (vec.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-(vec.y * 0.5) + 0.5) * window.innerHeight;
+
+    const el = document.createElement('div');
+    el.className = 'floating-popup';
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.color = color;
+    el.style.fontSize = `${sizePx}px`;
+    document.getElementById('floating-layer').appendChild(el);
+
+    state.floatingPopups.push({ el, x, y, life: 1.0 });
+}
+
+/**
+ * ============================================================================
+ * 6. UI / 모달 / 동네 이사 트랜지션
+ * ============================================================================
+ */
+function updateHUD() {
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    document.getElementById('money-display').textContent = formatMoney(state.money);
+    document.getElementById('shop-money-display').textContent = formatMoney(state.money);
+    document.getElementById('move-modal-money').textContent = formatMoney(state.money);
+
+    document.getElementById('town-stage-num').textContent = town.stage;
+    document.getElementById('town-badge-icon').textContent = town.badge;
+    document.getElementById('town-title').textContent = town.name;
+    document.getElementById('hud-currency-icon').textContent = town.currencyIcon;
+    document.getElementById('town-resource-desc').textContent = town.subtitle;
+
+    // 다음 동네 해금 게이지
+    const nextLockedIdx = state.unlockedTowns.findIndex(u => !u);
+    const moveBtn = document.getElementById('open-move-btn');
+    const moveDot = document.getElementById('move-ready-dot');
+
+    if (nextLockedIdx === -1) {
+        document.getElementById('next-town-progress').style.width = '100%';
+        document.getElementById('next-town-label').textContent = '최상위 펜트하우스 입주 완료!';
+        document.getElementById('next-town-goal').textContent = 'MAX';
+        moveBtn.classList.remove('unlock-ready');
+        moveDot.classList.add('hidden');
+    } else {
+        const nextTown = NEIGHBORHOODS[nextLockedIdx];
+        const prevCost = NEIGHBORHOODS[nextLockedIdx - 1].unlockCost;
+        const pct = Math.min(100, (Math.max(0, state.money - prevCost) / Math.max(1, nextTown.unlockCost - prevCost)) * 100);
+        document.getElementById('next-town-progress').style.width = `${pct}%`;
+        document.getElementById('next-town-label').textContent = `다음: ${nextTown.name}`;
+        document.getElementById('next-town-goal').textContent = formatMoney(nextTown.unlockCost);
+
+        if (state.money >= nextTown.unlockCost) {
+            moveBtn.classList.add('unlock-ready');
+            moveDot.classList.remove('hidden');
+        } else {
+            moveBtn.classList.remove('unlock-ready');
+            moveDot.classList.add('hidden');
+        }
+    }
+
+    // 배고픔 게이지
+    const staminaPct = Math.max(0, Math.min(100, Math.round(state.stamina)));
+    const staminaBar = document.getElementById('stamina-bar');
+    staminaBar.style.width = `${staminaPct}%`;
+    document.getElementById('stamina-text').textContent = `${staminaPct}%`;
+    staminaBar.className = staminaPct < 30
+        ? 'bg-red-500 h-full transition-all duration-150 animate-pulse'
+        : 'bg-gradient-to-r from-emerald-400 to-lime-400 h-full transition-all duration-150';
+
+    // 피버 게이지
+    const feverPct = state.feverTimer > 0 ? Math.round((state.feverTimer / 8) * 100) : Math.round(state.feverGauge);
+    document.getElementById('fever-bar').style.width = `${feverPct}%`;
+    document.getElementById('fever-label').textContent = state.feverTimer > 0 ? '⚡ 4D 하이퍼 피버!' : '⚡ 4D 하이퍼 피버';
+    document.getElementById('fever-text').textContent = state.feverTimer > 0 ? `${state.feverTimer.toFixed(1)}s` : `${feverPct}%`;
+
+    // 보호막 & 콤보 배지
+    const shieldLv = UPGRADES.find(u => u.id === 'shield').level;
+    const shieldBadge = document.getElementById('shield-badge');
+    if (shieldLv > 0) shieldBadge.classList.remove('hidden');
+    else shieldBadge.classList.add('hidden');
+
+    const comboBadge = document.getElementById('combo-badge');
+    if (state.combo >= 2) {
+        comboBadge.classList.remove('hidden');
+        comboBadge.textContent = `${state.combo} COMBO!`;
+    } else {
+        comboBadge.classList.add('hidden');
+    }
+
+    // 상점 구매 가능 알림
+    const canBuyAny = UPGRADES.some(u => {
+        if (u.level >= u.maxLevel) return false;
+        const offset = (u.id === 'pet' || u.id === 'shield') ? 0 : 1;
+        const cost = Math.floor(u.baseCost * Math.pow(u.costMult, u.level - offset));
+        return state.money >= cost;
+    });
+    const shopBadge = document.getElementById('shop-badge');
+    if (canBuyAny) shopBadge.classList.remove('hidden');
+    else shopBadge.classList.add('hidden');
+}
+
+function moveToNeighborhood(index) {
+    if (index < 0 || index >= NEIGHBORHOODS.length) return;
+    const targetTown = NEIGHBORHOODS[index];
+
+    if (!state.unlockedTowns[index]) {
+        if (state.money < targetTown.unlockCost) return;
+        state.unlockedTowns[index] = true;
+    }
+
+    document.getElementById('move-modal').classList.add('hidden');
+    const overlay = document.getElementById('moving-overlay');
+    const truckBox = document.getElementById('moving-truck-box');
+    document.getElementById('moving-dest-name').textContent = `${targetTown.badge} ${targetTown.name}`;
+
+    overlay.classList.remove('hidden');
+    truckBox.classList.remove('animate-truck');
+    void truckBox.offsetWidth;
+    truckBox.classList.add('animate-truck');
+
+    sound.playTruckHorn();
+
+    setTimeout(() => {
+        state.currentTownIndex = index;
+        state.stamina = 100;
+        state.stunTimer = 0;
+        clearAll3DEntities();
+        applyNeighborhoodEnvironment(index);
+        rebuildPlayerMesh();
+        saveGame();
+        updateHUD();
+    }, 750);
+
+    setTimeout(() => {
+        overlay.classList.add('hidden');
+    }, 1650);
+}
+
+function renderNeighborhoodModal() {
+    const list = document.getElementById('neighborhood-list');
+    list.innerHTML = '';
+
+    NEIGHBORHOODS.forEach((town, idx) => {
+        const isCurrent = state.currentTownIndex === idx;
+        const isUnlocked = state.unlockedTowns[idx];
+        const canUnlock = !isUnlocked && state.money >= town.unlockCost;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3.5 border-2 transition-all ${
+            isCurrent
+                ? 'bg-sky-50 border-sky-500 shadow-md'
+                : isUnlocked
+                    ? 'bg-white border-emerald-300'
+                    : canUnlock
+                        ? 'bg-amber-50 border-amber-400 shadow-md'
+                        : 'bg-gray-100 border-gray-200 opacity-85'
+        }`;
+
+        let btnHtml = '';
+        if (isCurrent) {
+            btnHtml = `<span class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0">현재 질주 중</span>`;
+        } else if (isUnlocked) {
+            btnHtml = `<button data-idx="${idx}" class="move-select-btn btn-bounce px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow shrink-0">이동하기</button>`;
+        } else if (canUnlock) {
+            btnHtml = `<button data-idx="${idx}" class="move-select-btn btn-bounce px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold shadow-md animate-bounce shrink-0">🚚 이사 가기!</button>`;
+        } else {
+            btnHtml = `<div class="text-right shrink-0">
+                <div class="text-[10px] text-gray-500">해금 조건</div>
+                <div class="text-xs font-bold text-gray-700">🔒 ${formatMoney(town.unlockCost)}</div>
+            </div>`;
+        }
+
+        card.innerHTML = `
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-11 h-11 rounded-2xl bg-white shadow-sm border border-gray-200 flex items-center justify-center text-2xl shrink-0">
+                        ${town.badge}
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-white">STAGE ${town.stage}</span>
+                            <h3 class="font-bold text-gray-800 text-sm sm:text-base">${town.name}</h3>
+                        </div>
+                        <div class="text-xs font-bold text-amber-700 mt-0.5">✨ ${town.subtitle}</div>
+                        <p class="text-[11px] text-gray-500 mt-0.5">${town.desc}</p>
+                    </div>
+                </div>
+                ${btnHtml}
+            </div>
+        `;
+        list.appendChild(card);
+    });
+
+    document.querySelectorAll('.move-select-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            moveToNeighborhood(parseInt(e.currentTarget.getAttribute('data-idx'), 10));
+        });
+    });
+}
+
+function renderShop() {
+    const list = document.getElementById('upgrade-list');
+    list.innerHTML = '';
+
+    UPGRADES.forEach(upg => {
+        const isMax = upg.level >= upg.maxLevel;
+        const lvOffset = (upg.id === 'pet' || upg.id === 'shield') ? 0 : 1;
+        const cost = Math.floor(upg.baseCost * Math.pow(upg.costMult, upg.level - lvOffset));
+        const canAfford = !isMax && state.money >= cost;
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-3.5 border-2 ${canAfford ? 'border-amber-400 shadow-sm' : 'border-gray-200'} flex items-center justify-between gap-3`;
+
+        card.innerHTML = `
+            <div class="flex items-center gap-3 flex-1">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl shrink-0 border border-amber-200">
+                    ${upg.icon}
+                </div>
+                <div>
+                    <div class="font-bold text-gray-800 text-sm sm:text-base">${upg.name}</div>
+                    <p class="text-xs text-gray-500 mt-0.5">${upg.desc}</p>
+                    <div class="text-xs font-bold text-amber-600 mt-1">
+                        ${upg.id === 'shield' ? (upg.level > 0 ? '보호막 장착 완료' : '미보유') : `Lv.${upg.level} / ${upg.maxLevel}`}
+                    </div>
+                </div>
+            </div>
+            <button
+                data-id="${upg.id}"
+                class="buy-btn btn-bounce shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+                    isMax
+                    ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                    : canAfford
+                        ? 'bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-md'
+                        : 'bg-gray-100 text-gray-400 border border-gray-300 cursor-not-allowed'
+                }"
+                ${!canAfford ? 'disabled' : ''}
+            >
+                ${isMax ? (upg.id === 'shield' ? '장착중' : 'MAX') : formatMoney(cost)}
+            </button>
+        `;
+        list.appendChild(card);
+    });
+
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            buyUpgrade(e.currentTarget.getAttribute('data-id'));
+        });
+    });
+}
+
+function buyUpgrade(id) {
+    const upg = UPGRADES.find(u => u.id === id);
+    if (!upg || upg.level >= upg.maxLevel) return;
+
+    const lvOffset = (upg.id === 'pet' || upg.id === 'shield') ? 0 : 1;
+    const cost = Math.floor(upg.baseCost * Math.pow(upg.costMult, upg.level - lvOffset));
+
+    if (state.money >= cost) {
+        state.money -= cost;
+        upg.level += 1;
+        sound.playUpgrade();
+
+        if (id === 'pet') syncPuppyPets();
+        if (id === 'shield' && shieldSphereMesh) shieldSphereMesh.visible = true;
+
+        saveGame();
+        updateHUD();
+        renderShop();
+    }
+}
+
+/**
+ * ============================================================================
+ * 7. 입체 입력 제어 (3차선 이동 + 점프 + 슬라이딩)
+ * ============================================================================
+ */
+function moveLane(delta) {
+    if (!state.started || state.stunTimer > 0) return;
+    const nextIdx = Math.max(0, Math.min(2, playerState.laneIndex + delta));
+    if (nextIdx !== playerState.laneIndex) {
+        playerState.laneIndex = nextIdx;
+        playerState.tiltZ = -delta * 0.26;
+    }
+}
+
+function triggerJump() {
+    if (!state.started || state.stunTimer > 0) return;
+    if (!playerState.isJumping) {
+        playerState.isJumping = true;
+        playerState.vy = 13.8;
+        playerState.slideTimer = 0;
+        sound.playJump();
+    }
+}
+
+function triggerSlide() {
+    if (!state.started || state.stunTimer > 0) return;
+    if (playerState.isJumping) {
+        // 공중에서 빠른 급강하 슬라이딩
+        playerState.vy = -22;
+    }
+    playerState.slideTimer = 0.68;
+    sound.playSlide();
+}
+
+window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'KeyA'].includes(e.code)) moveLane(-1);
+    if (['ArrowRight', 'KeyD'].includes(e.code)) moveLane(1);
+    if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) {
+        e.preventDefault();
+        triggerJump();
+    }
+    if (['ArrowDown', 'KeyS'].includes(e.code)) {
+        e.preventDefault();
+        triggerSlide();
+    }
+});
+
+// 모바일 터치 스와이프 (좌/우/위/아래)
+canvas.addEventListener('touchstart', (e) => {
+    if (!state.started) return;
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    state.touchStart = { x: t.clientX, y: t.clientY };
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+    if (!state.started || !state.touchStart) return;
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    const dx = t.clientX - state.touchStart.x;
+    const dy = t.clientY - state.touchStart.y;
+    state.touchStart = null;
+
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+        moveLane(dx > 0 ? 1 : -1);
+    } else {
+        if (dy < 0) triggerJump();
+        else triggerSlide();
+    }
+}, { passive: false });
+
+// 데스크톱 마우스 드래그 스와이프 지원
+canvas.addEventListener('mousedown', (e) => {
+    if (!state.started) return;
+    state.touchStart = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('mouseup', (e) => {
+    if (!state.started || !state.touchStart) return;
+    const dx = e.clientX - state.touchStart.x;
+    const dy = e.clientY - state.touchStart.y;
+    state.touchStart = null;
+
+    if (Math.abs(dx) < 25 && Math.abs(dy) < 25) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+        moveLane(dx > 0 ? 1 : -1);
+    } else {
+        if (dy < 0) triggerJump();
+        else triggerSlide();
+    }
+});
+
+/**
+ * ============================================================================
+ * 8. 4D 시뮬레이션 메인 업데이트 & 렌더링 루프
+ * ============================================================================
+ */
+let autoSaveAcc = 0;
+
+function update(rawDt) {
+    if (!state.started) return;
+
+    // 4D 히트스톱(충돌 순간 짧은 슬로우모션 충격 연출)
+    if (state.hitstopTimer > 0) {
+        state.hitstopTimer = Math.max(0, state.hitstopTimer - rawDt);
+        rawDt *= 0.18;
+    }
+
+    const stats = getStats();
+    autoSaveAcc += rawDt;
+    if (autoSaveAcc >= 5) {
+        autoSaveAcc = 0;
+        saveGame();
+    }
+
+    // 타이머 및 비네트 업데이트
+    if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - rawDt);
+    if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - rawDt);
+    if (state.vignetteTimer > 0) state.vignetteTimer = Math.max(0, state.vignetteTimer - rawDt);
+
+    const vignetteEl = document.getElementById('fx-vignette');
+    if (state.vignetteTimer > 0) {
+        vignetteEl.className = 'vignette-damage';
+    } else if (state.feverTimer > 0) {
+        vignetteEl.className = 'vignette-fever';
+    } else {
+        vignetteEl.className = '';
+    }
+
+    if (state.feverTimer > 0) {
+        state.feverTimer = Math.max(0, state.feverTimer - rawDt);
+        feverPointLight.intensity = 2.8;
+        if (state.feverTimer === 0) {
+            state.feverGauge = 0;
+            feverPointLight.intensity = 0;
+        }
+    }
+
+    // 배고픔(체력) 소모
+    if (state.stunTimer === 0 && state.feverTimer === 0) {
+        state.stamina -= stats.hungerDrain * rawDt;
+        if (state.stamina <= 0) {
+            const penalty = Math.floor(state.money * 0.30);
+            state.money = Math.max(0, state.money - penalty);
+            state.stamina = 75;
+            state.stunTimer = 1.25;
+            state.combo = 0;
+            state.feverGauge = 0;
+            state.shakeTimer = 0.5;
+            state.vignetteTimer = 0.55;
+            sound.playCrash();
+            add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.5, 0)), `😵 배고픔 탈진! -${formatMoney(penalty)}`, '#f87171', 21);
+            spawn3DBurst(playerGroup.position.clone().add(new THREE.Vector3(0, 1, 0)), 0xef4444, 18);
+        }
+    }
+
+    // 플레이어 차선 이동, 점프, 슬라이딩 물리
+    const targetX = LANES[playerState.laneIndex];
+    playerState.x += (targetX - playerState.x) * Math.min(1, rawDt * 15);
+    playerState.tiltZ *= Math.pow(0.05, rawDt);
+
+    if (playerState.isJumping) {
+        playerState.y += playerState.vy * rawDt;
+        playerState.vy -= 36 * rawDt;
+        if (playerState.y <= 0) {
+            playerState.y = 0;
+            playerState.vy = 0;
+            playerState.isJumping = false;
+        }
+    }
+
+    if (playerState.slideTimer > 0) {
+        playerState.slideTimer = Math.max(0, playerState.slideTimer - rawDt);
+    }
+
+    playerGroup.position.set(playerState.x, playerState.y, 0);
+    playerGroup.rotation.z = playerState.tiltZ;
+
+    // 슬라이딩 / 기절 / 달리기 자세 애니메이션
+    if (state.stunTimer > 0) {
+        playerGroup.rotation.x = -0.9;
+        playerGroup.scale.set(1, 1, 1);
+    } else if (playerState.slideTimer > 0) {
+        playerGroup.rotation.x = -0.65;
+        playerGroup.scale.set(1.05, 0.52, 1.05);
+    } else {
+        playerGroup.rotation.x = 0.08;
+        playerGroup.scale.set(1, 1, 1);
+        playerState.runCycle += rawDt * (stats.speed * 0.58);
+        const swing = Math.sin(playerState.runCycle) * 0.75;
+        if (leftLegMesh) leftLegMesh.rotation.x = swing;
+        if (rightLegMesh) rightLegMesh.rotation.x = -swing;
+        if (leftArmMesh) leftArmMesh.rotation.x = -swing * 0.8;
+        if (rightArmMesh) rightArmMesh.rotation.x = swing * 0.8;
+    }
+
+    // 4D 다이나믹 카메라 (차선 틸팅 + 피버 FOV 워프 + 충돌 쉐이크)
+    const targetFov = state.feverTimer > 0 ? 78 : 62;
+    camera.fov += (targetFov - camera.fov) * Math.min(1, rawDt * 7);
+    camera.updateProjectionMatrix();
+
+    let camX = playerState.x * 0.55;
+    let camY = 4.7 + playerState.y * 0.35;
+    let camZ = state.feverTimer > 0 ? 8.3 : 7.5;
+    if (state.shakeTimer > 0) {
+        const mag = state.shakeTimer * 0.9;
+        camX += (Math.random() - 0.5) * mag;
+        camY += (Math.random() - 0.5) * mag;
+    }
+    camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, rawDt * 12));
+    camera.rotation.z = -playerState.x * 0.035;
+    camera.lookAt(playerState.x * 0.35, 1.5 + playerState.y * 0.25, -14);
+
+    // 도로 & 가로등 전진 스크롤
+    const dz = stats.speed * rawDt;
+    laneDividers.forEach(s => {
+        s.position.z += dz;
+        if (s.position.z > 14) s.position.z -= 160;
+    });
+    sideProps.forEach(pg => {
+        pg.position.z += dz;
+        if (pg.position.z > 14) pg.position.z -= 160;
+    });
+
+    // 공기 중 부유 입자 전진
+    const dustPos = ambientDustMesh.geometry.attributes.position.array;
+    for (let i = 0; i < dustPos.length; i += 3) {
+        dustPos[i + 2] += dz * 1.25;
+        if (dustPos[i + 2] > 12) dustPos[i + 2] = -105;
+    }
+    ambientDustMesh.geometry.attributes.position.needsUpdate = true;
+
+    // 가죽재킷 흰 말티즈 강아지 펫 AI (옆 차선 보물로 재빠르게 대시해 물어오기)
+    state.pets3D.forEach(pet => {
+        pet.phase += rawDt * 16;
+        let targetPetX = playerState.x + pet.offsetX;
+        let targetPetZ = 0.5;
+
+        // 전방 14m 이내 가장 가까운 재화 탐색
+        let nearestCoin = null;
+        let minDist = 14;
+        for (const ent of state.entities) {
+            if (ent.kind === 'treasure' && ent.mesh.position.z > -14 && ent.mesh.position.z < 1.5) {
+                const d = Math.abs(ent.mesh.position.z);
+                if (d < minDist) {
+                    minDist = d;
+                    nearestCoin = ent;
+                }
+            }
+        }
+        if (nearestCoin) {
+            targetPetX = nearestCoin.mesh.position.x;
+            targetPetZ = nearestCoin.mesh.position.z;
+        }
+
+        pet.mesh.position.x += (targetPetX - pet.mesh.position.x) * Math.min(1, rawDt * 12);
+        pet.mesh.position.z += (targetPetZ - pet.mesh.position.z) * Math.min(1, rawDt * 10);
+        pet.mesh.position.y = Math.abs(Math.sin(pet.phase)) * 0.16;
+    });
+
+    // 엔티티 스폰
+    state.spawnDistAcc += dz;
+    const spawnStep = state.feverTimer > 0 ? 11.5 : 17.5;
+    if (state.spawnDistAcc >= spawnStep) {
+        state.spawnDistAcc = 0;
+        spawn3DRow();
+    }
+
+    // 엔티티 전진 및 3D 히트박스 판정
+    for (let i = state.entities.length - 1; i >= 0; i--) {
+        const ent = state.entities[i];
+        ent.mesh.position.z += dz;
+
+        if (ent.kind === 'treasure' || ent.kind === 'food') {
+            ent.mesh.rotation.y += ent.rotSpeed * rawDt;
+            ent.phase += rawDt * 5;
+            ent.mesh.position.y = ent.baseY + Math.sin(ent.phase) * 0.14;
+
+            // 자석 흡입 효과
+            if (ent.mesh.position.z > -16 && ent.mesh.position.z < 2.2) {
+                const distXZ = Math.hypot(ent.mesh.position.x - playerState.x, ent.mesh.position.z);
+                if (distXZ < stats.magnetRadius) {
+                    ent.mesh.position.x += (playerState.x - ent.mesh.position.x) * Math.min(1, rawDt * 11);
+                    ent.mesh.position.y += ((playerState.y + 0.9) - ent.mesh.position.y) * Math.min(1, rawDt * 11);
+                }
+            }
+
+            // 플레이어 또는 강아지 펫 수집 판정
+            const hitPlayer = Math.abs(ent.mesh.position.z) < 1.25
+                && Math.abs(ent.mesh.position.x - playerState.x) < 1.05
+                && Math.abs(ent.mesh.position.y - (playerState.y + 0.9)) < 1.35;
+
+            const hitPet = state.pets3D.some(p =>
+                Math.hypot(ent.mesh.position.x - p.mesh.position.x, ent.mesh.position.z - p.mesh.position.z) < 1.1
+            );
+
+            if (hitPlayer || hitPet) {
+                if (ent.kind === 'treasure') {
+                    state.combo += 1;
+                    const comboBonus = 1 + Math.min(0.6, state.combo * 0.012);
+                    const earned = Math.round(ent.data.value * stats.incomeMult * comboBonus * (ent.valueMult || 1));
+                    state.money += earned;
+
+                    if (state.feverTimer === 0) {
+                        state.feverGauge = Math.min(100, state.feverGauge + 4.8);
+                        if (state.feverGauge >= 100) {
+                            state.feverTimer = 8.0;
+                            sound.playFever();
+                            convertObstaclesToFeverRewards();
+                            add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.8, 0)), '⚡ 4D 하이퍼 피버 발동! ⚡', '#fde047', 23);
+                        }
+                    }
+
+                    sound.playCollect(ent.data.category, state.combo);
+                    const popColor = ent.data.category === 'diamond' ? '#67e8f9'
+                                   : ent.data.category === 'gold' ? '#fde047'
+                                   : ent.data.category === 'silver' ? '#f8fafc'
+                                   : '#fef08a';
+                    add3DFloatingPopup(ent.mesh.position, `+${formatMoney(earned)}`, popColor, 19);
+                    spawn3DBurst(ent.mesh.position, ent.data.color, 10);
+                } else {
+                    const healed = Math.round(ent.data.restore * stats.foodBonus);
+                    state.stamina = Math.min(100, state.stamina + healed);
+                    sound.playEat();
+                    add3DFloatingPopup(ent.mesh.position, `${ent.data.emoji} 체력 +${healed}%`, '#4ade80', 19);
+                    spawn3DBurst(ent.mesh.position, 0x4ade80, 10);
+                }
+
+                scene.remove(ent.mesh);
+                state.entities.splice(i, 1);
+                continue;
+            }
+        } else if (ent.kind === 'obstacle') {
+            // 순찰 경비원은 접근 시 옆 차선으로 돌발 이동
+            if (ent.obsType === 'moving_guard' && ent.mesh.position.z > -32 && !ent.switched) {
+                ent.switched = true;
+            }
+            if (ent.switched) {
+                const tx = LANES[ent.targetLane];
+                ent.mesh.position.x += (tx - ent.mesh.position.x) * Math.min(1, rawDt * 5.5);
+            }
+
+            // 충돌 판정 (Z: -0.8 ~ +0.8)
+            if (Math.abs(ent.mesh.position.z) < 0.85 && Math.abs(ent.mesh.position.x - playerState.x) < 0.92 && state.stunTimer === 0 && state.feverTimer === 0) {
+                let dodged = false;
+                if (ent.obsType === 'low_barricade' && playerState.y > 0.85) dodged = true;
+                if (ent.obsType === 'high_laser' && playerState.slideTimer > 0) dodged = true;
+
+                if (!dodged) {
+                    const shieldUpg = UPGRADES.find(u => u.id === 'shield');
+                    if (shieldUpg.level > 0) {
+                        // 방어 보호막으로 충돌 무효화!
+                        shieldUpg.level = 0;
+                        if (shieldSphereMesh) shieldSphereMesh.visible = false;
+                        state.shakeTimer = 0.25;
+                        sound.playShieldBreak();
+                        add3DFloatingPopup(ent.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0)), '🛡️ 보호막 방어 성공!', '#22d3ee', 21);
+                        spawn3DBurst(ent.mesh.position, 0x22d3ee, 16);
+                        saveGame();
+                    } else {
+                        // 하드코어 충돌 페널티 (자산 25% 손실 + 4D 히트스톱/충격파)
+                        const lost = Math.floor(state.money * 0.25);
+                        state.money = Math.max(0, state.money - lost);
+                        state.stamina = Math.max(5, state.stamina - 14);
+                        state.stunTimer = 1.05;
+                        state.hitstopTimer = 0.14;
+                        state.shakeTimer = 0.5;
+                        state.vignetteTimer = 0.5;
+                        state.combo = 0;
+                        state.feverGauge = Math.max(0, state.feverGauge - 40);
+                        sound.playCrash();
+                        add3DFloatingPopup(ent.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0)), `💥 충돌! -${formatMoney(lost)}`, '#f87171', 22);
+                        spawn3DBurst(ent.mesh.position, 0xfacc15, 22);
+                    }
+                    scene.remove(ent.mesh);
+                    state.entities.splice(i, 1);
+                    continue;
+                }
+            }
+        }
+
+        if (ent.mesh.position.z > 10) {
+            scene.remove(ent.mesh);
+            state.entities.splice(i, 1);
+        }
+    }
+
+    // 3D 파티클 업데이트
+    for (let i = state.particles3D.length - 1; i >= 0; i--) {
+        const p = state.particles3D[i];
+        p.mesh.position.x += p.vx * rawDt;
+        p.mesh.position.y += p.vy * rawDt;
+        p.mesh.position.z += p.vz * rawDt;
+        p.vy -= 18 * rawDt;
+        p.life -= rawDt;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.4));
+        if (p.life <= 0) {
+            scene.remove(p.mesh);
+            state.particles3D.splice(i, 1);
+        }
+    }
+
+    // 플로팅 팝업 DOM 업데이트
+    for (let i = state.floatingPopups.length - 1; i >= 0; i--) {
+        const fp = state.floatingPopups[i];
+        fp.y -= 55 * rawDt;
+        fp.life -= rawDt * 1.25;
+        fp.el.style.top = `${fp.y}px`;
+        fp.el.style.opacity = Math.max(0, fp.life);
+        if (fp.life <= 0) {
+            fp.el.remove();
+            state.floatingPopups.splice(i, 1);
+        }
+    }
+
+    updateHUD();
+}
+
+let lastTimestamp = 0;
+function animateLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const rawDt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    update(rawDt);
+    renderer.render(scene, camera);
+    requestAnimationFrame(animateLoop);
+}
+
+/**
+ * ============================================================================
+ * 9. 윈도우 리사이즈 및 모달 버튼 바인딩
+ * ============================================================================
+ */
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+document.getElementById('start-game-btn').addEventListener('click', () => {
+    sound.init();
+    sound.playFever();
+    document.getElementById('start-overlay').classList.add('hidden');
+    state.started = true;
+});
+
+document.getElementById('open-move-btn').addEventListener('click', () => {
+    renderNeighborhoodModal();
+    document.getElementById('move-modal').classList.remove('hidden');
+});
+document.getElementById('close-move-btn').addEventListener('click', () => {
+    document.getElementById('move-modal').classList.add('hidden');
+});
+document.getElementById('move-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'move-modal') document.getElementById('move-modal').classList.add('hidden');
+});
+
+document.getElementById('open-shop-btn').addEventListener('click', () => {
+    renderShop();
+    document.getElementById('shop-modal').classList.remove('hidden');
+});
+document.getElementById('close-shop-btn').addEventListener('click', () => {
+    document.getElementById('shop-modal').classList.add('hidden');
+});
+document.getElementById('shop-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'shop-modal') document.getElementById('shop-modal').classList.add('hidden');
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+    document.getElementById('reset-modal').classList.remove('hidden');
+});
+document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+    document.getElementById('reset-modal').classList.add('hidden');
+});
+document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+    resetGame();
+    document.getElementById('reset-modal').classList.add('hidden');
+});
+
+document.getElementById('sound-btn').addEventListener('click', (e) => {
+    sound.init();
+    const isMuted = sound.toggleMute();
+    e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+});
+
+window.onload = function () {
+    loadGame();
+    buildEnvironment();
+    applyNeighborhoodEnvironment(state.currentTownIndex);
+    rebuildPlayerMesh();
+    syncPuppyPets();
+    updateHUD();
+    requestAnimationFrame(animateLoop);
+};
+</script>
+</body>
+</html>
