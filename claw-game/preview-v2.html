@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>두근두근 인형뽑기 챌린지</title>
+  <style>
+    :root {
+      --bg-top: #fff0f6;
+      --bg-bot: #ffe3ec;
+      --cabinet-main: #ff8fab;
+      --cabinet-dark: #fb6f92;
+      --cabinet-light: #ffc2d1;
+      --accent-mint: #72efdd;
+      --accent-gold: #ffd166;
+      --text-dark: #4a2c3a;
+      --glass-bg: rgba(255, 255, 255, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 10px;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* 상단 HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #ffb3c6;
+      border-radius: 18px;
+      padding: 7px 10px;
+      box-shadow: 0 4px 0 #ff8fab66;
+      z-index: 10;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #a44a66;
+      letter-spacing: -0.3px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.danger {
+      color: #e63946;
+      animation: pulse 0.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    .icon-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      border: 2px solid #ff8fab;
+      background: #fff8fa;
+      color: var(--text-dark);
+      border-radius: 12px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #ff8fab88;
+      transition: transform 0.08s ease;
+    }
+
+    .mini-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* 인형뽑기 기계 프레임 */
+    .machine-frame {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: linear-gradient(180deg, var(--cabinet-main) 0%, var(--cabinet-dark) 100%);
+      border: 3px solid #d9486d;
+      border-radius: 26px;
+      padding: 10px 10px 14px;
+      box-shadow:
+        0 8px 0 #b53254,
+        inset 0 3px 0 rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .marquee {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 #b53254;
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: 3px 12px;
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .play-window {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #fff;
+      box-shadow:
+        inset 0 0 24px rgba(120, 40, 80, 0.14),
+        0 4px 10px rgba(0, 0, 0, 0.12);
+      background: #fff7fa;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* 유리 반사 광택 */
+    .glass-shine {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.08) 26%,
+        transparent 52%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      z-index: 3;
+    }
+
+    /* 콤보 배지 */
+    .combo-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #ffd166, #ff9f1c);
+      color: #4a2c00;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 0 #d47a00;
+      z-index: 4;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.18s ease;
+      pointer-events: none;
+    }
+
+    .combo-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 하단 컨트롤 패드 */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr;
+      gap: 9px;
+      height: 70px;
+      z-index: 10;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      touch-action: none;
+    }
+
+    .move-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe5ec 100%);
+      border: 3px solid #ff8fab;
+      color: #c93b60;
+      font-size: 24px;
+      box-shadow: 0 5px 0 #d9486d;
+    }
+
+    .move-btn:active, .move-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #d9486d;
+      background: #ffd6e0;
+    }
+
+    .drop-btn {
+      background: linear-gradient(180deg, #ff758f 0%, #e6395c 100%);
+      border: 3px solid #fff0f3;
+      color: #fff;
+      font-size: 19px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 0 #9e1934;
+      box-shadow: 0 5px 0 #9e1934;
+    }
+
+    .drop-btn:active, .drop-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #9e1934;
+    }
+
+    .drop-btn:disabled {
+      opacity: 0.55;
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #9e1934;
+      cursor: not-allowed;
+    }
+
+    .ctrl-sub {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    /* 오버레이(시작 / 스테이지 클리어 / 게임오버 / 도감) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(68, 28, 46, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 25;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #fff9fb;
+      border: 4px solid #ff8fab;
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 0 #c93b60;
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #c93b60;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #633b4c;
+    }
+
+    .guide-list {
+      text-align: left;
+      background: #fff0f5;
+      border: 2px solid #ffc2d1;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .guide-list div {
+      margin-bottom: 4px;
+    }
+
+    .guide-list div:last-child {
+      margin-bottom: 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ff758f 0%, #e6395c 100%);
+      border-bottom: 4px solid #9e1934;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(230, 57, 92, 0.35);
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+    }
+
+    .secondary-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #ff8fab;
+      border-radius: 15px;
+      background: #fff;
+      color: #c93b60;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-item {
+      background: #fff0f5;
+      border: 2px solid #ffc2d1;
+      border-radius: 14px;
+      padding: 9px;
+    }
+
+    .summary-item .k {
+      font-size: 11px;
+      color: #9e4762;
+      font-weight: 700;
+    }
+
+    .summary-item .v {
+      font-size: 18px;
+      font-weight: 900;
+      color: #4a2c3a;
+      margin-top: 2px;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .dex-slot {
+      background: #fff0f5;
+      border: 2px solid #ffc2d1;
+      border-radius: 14px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .dex-slot.locked {
+      opacity: 0.55;
+      filter: grayscale(0.85);
+    }
+
+    .dex-emoji {
+      font-size: 26px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 상단 점수 / 목표 / 시간 / 최고기록 / 버튼 -->
+    <header class="hud">
+      <div class="stat-box">
+        <span class="stat-label">점수</span>
+        <span class="stat-value" id="scoreVal">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label" id="goalLabel">목표(ST.1)</span>
+        <span class="stat-value" id="goalVal">300</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">남은시간</span>
+        <span class="stat-value" id="timeVal">45</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">최고기록</span>
+        <span class="stat-value" id="bestVal">0</span>
+      </div>
+      <div class="icon-btns">
+        <button class="mini-btn" id="dexBtn" title="인형 도감">📖</button>
+        <button class="mini-btn" id="soundBtn" title="소리 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- 인형뽑기 기계 본체 -->
+    <main class="machine-frame">
+      <div class="marquee" id="marqueeText">🎀 스테이지 1 · 귀여운 인형을 쏙쏙 뽑아보세요!</div>
+      <div class="play-window" id="playWindow">
+        <canvas id="gameCanvas"></canvas>
+        <div class="combo-badge" id="comboBadge">2 COMBO!</div>
+        <div class="glass-shine"></div>
+      </div>
+    </main>
+
+    <!-- 하단 조작 버튼 -->
+    <footer class="controls">
+      <button class="ctrl-btn move-btn" id="leftBtn" aria-label="왼쪽 이동">
+        ◀
+        <span class="ctrl-sub">LEFT</span>
+      </button>
+      <button class="ctrl-btn move-btn" id="rightBtn" aria-label="오른쪽 이동">
+        ▶
+        <span class="ctrl-sub">RIGHT</span>
+      </button>
+      <button class="ctrl-btn drop-btn" id="dropBtn" aria-label="집게 내리기">
+        뽑기!
+        <span class="ctrl-sub">DROP</span>
+      </button>
+    </footer>
+
+    <!-- 시작 / 클리어 / 게임오버 모달 -->
+    <div class="overlay" id="mainOverlay">
+      <div class="modal-card" id="modalCard">
+        <h1 class="modal-title" id="modalTitle">🧸 두근두근 인형뽑기</h1>
+        <p class="modal-desc" id="modalDesc">
+          시간 안에 목표 점수를 달성하고 스테이지를 돌파하세요!<br/>
+          방해꾼들을 피하면서 귀여운 인형을 많이 모을수록 점수가 쑥쑥!
+        </p>
+        <div class="guide-list" id="guideList">
+          <div>🕹️ <b>조작:</b> 하단 버튼이나 화면 터치·드래그로 이동 후 <b>뽑기!</b></div>
+          <div>💖 <b>인형:</b> 토끼·곰·고양이·우파루파·시바·푸딩, 그리고 <b>황금왕관·무지개유니콘</b>은 고득점+시간 보너스!</div>
+          <div>👻 <b>유령냥 UFO:</b> 스테이지 2부터 천천히 나타나요. 인형에 살짝 닿으면 집게가 살랑 흔들리기만 해요.</div>
+          <div>🐡 <b>화난 복어:</b> 잡으면 뿡! 연기를 뿜으며 감점(-80점) &amp; 엉뚱한 곳으로 튕겨요.</div>
+          <div>🍰 <b>생크림 구름:</b> 화면을 가리면 <b>손가락으로 문질러서</b> 닦아내세요!</div>
+          <div>🌸 <b>벚꽃 바람:</b> 스테이지가 오르면 산들바람이 불어 집게가 살짝 흔들려요.</div>
+        </div>
+        <div class="summary-grid" id="summaryGrid" style="display:none;">
+          <div class="summary-item">
+            <div class="k">최종 점수</div>
+            <div class="v" id="sumScore">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">도달 스테이지</div>
+            <div class="v" id="sumStage">1</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">뽑은 인형</div>
+            <div class="v" id="sumCaught">0개</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">최대 콤보</div>
+            <div class="v" id="sumCombo">0</div>
+          </div>
+        </div>
+        <button class="primary-btn" id="startBtn">게임 시작하기</button>
+        <button class="secondary-btn" id="openDexFromModal">📖 귀여운 인형 도감 보기</button>
+      </div>
+    </div>
+
+    <!-- 도감 모달 -->
+    <div class="overlay hidden" id="dexOverlay">
+      <div class="modal-card">
+        <h2 class="modal-title">📖 인형 스티커 도감</h2>
+        <p class="modal-desc" id="dexProgressText">수집 현황: 0 / 7</p>
+        <div class="dex-grid" id="dexGrid"></div>
+        <button class="primary-btn" id="closeDexBtn">돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_BEST_KEY = 'claw_kawaii_best_v1';
+      const STORAGE_DEX_KEY = 'claw_kawaii_dex_v1';
+
+      // 인형 종류 정의
+      const DOLL_TYPES = [
+        { id: 'bunny', name: '딸기토끼', emoji: '🐰', points: 80, weight: 0.9, radius: 22, tier: 'common',
+          color: '#ffd3de', hi: '#fff4f8', shade: '#ffabc2', accent: '#ff7c9c', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 0 },
+        { id: 'bear', name: '꿀곰돌이', emoji: '🧸', points: 90, weight: 1.0, radius: 23, tier: 'common',
+          color: '#f7dcbb', hi: '#fff6e8', shade: '#e2b88a', accent: '#c08f5e', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 0 },
+        { id: 'cat', name: '모찌냥이', emoji: '🐱', points: 100, weight: 0.95, radius: 22, tier: 'common',
+          color: '#fff3e4', hi: '#fffdf8', shade: '#f6d9ba', accent: '#f0a86a', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 0 },
+        { id: 'axolotl', name: '핑쿠파루파', emoji: '🩷', points: 120, weight: 1.05, radius: 22, tier: 'common',
+          color: '#ffc9de', hi: '#fff2f7', shade: '#ff9ec2', accent: '#ff6fa0', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 1 },
+        { id: 'shiba', name: '시바댕댕', emoji: '🐶', points: 130, weight: 1.15, radius: 24, tier: 'common',
+          color: '#ffe2b0', hi: '#fff7e2', shade: '#f0bf75', accent: '#d9964a', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 1 },
+        { id: 'pudding', name: '푸딩푸딩', emoji: '🍮', points: 110, weight: 0.95, radius: 23, tier: 'common', faceY: 0.14,
+          color: '#ffe7b8', hi: '#fff8e6', shade: '#f3ca8a', accent: '#c99356', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 1 },
+        { id: 'crown', name: '황금왕관', emoji: '👑', points: 220, weight: 1.35, radius: 21, tier: 'rare',
+          color: '#fff3b0', hi: '#fffce2', shade: '#f5d94e', accent: '#e0a800', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 3 },
+        { id: 'unicorn', name: '무지개유니콘', emoji: '🦄', points: 280, weight: 1.25, radius: 24, tier: 'rare',
+          color: '#eddcff', hi: '#fbf3ff', shade: '#cfa9f4', accent: '#a06ad8', eye: '#4a2c3a', mouth: '#7d4f5f', bonusSec: 4 },
+      ];
+
+      const DOLL_BY_ID = (id) => DOLL_TYPES.find((t) => t.id === id);
+
+      // DOM 참조
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const playWindow = document.getElementById('playWindow');
+
+      const scoreVal = document.getElementById('scoreVal');
+      const goalLabel = document.getElementById('goalLabel');
+      const goalVal = document.getElementById('goalVal');
+      const timeVal = document.getElementById('timeVal');
+      const bestVal = document.getElementById('bestVal');
+      const marqueeText = document.getElementById('marqueeText');
+      const comboBadge = document.getElementById('comboBadge');
+
+      const leftBtn = document.getElementById('leftBtn');
+      const rightBtn = document.getElementById('rightBtn');
+      const dropBtn = document.getElementById('dropBtn');
+      const dexBtn = document.getElementById('dexBtn');
+      const soundBtn = document.getElementById('soundBtn');
+
+      const mainOverlay = document.getElementById('mainOverlay');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const guideList = document.getElementById('guideList');
+      const summaryGrid = document.getElementById('summaryGrid');
+      const sumScore = document.getElementById('sumScore');
+      const sumStage = document.getElementById('sumStage');
+      const sumCaught = document.getElementById('sumCaught');
+      const sumCombo = document.getElementById('sumCombo');
+      const startBtn = document.getElementById('startBtn');
+      const openDexFromModal = document.getElementById('openDexFromModal');
+
+      const dexOverlay = document.getElementById('dexOverlay');
+      const dexGrid = document.getElementById('dexGrid');
+      const dexProgressText = document.getElementById('dexProgressText');
+      const closeDexBtn = document.getElementById('closeDexBtn');
+
+      // 사운드 (Web Audio API)
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, type = 'sine', duration = 0.12, gainPeak = 0.12, slideTo = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function sfxMove() { playTone(520, 'triangle', 0.04, 0.04, 590); }
+      function sfxDrop() { playTone(440, 'sine', 0.16, 0.09, 210); }
+      function sfxGrab() { playTone(660, 'triangle', 0.11, 0.11, 880); }
+      function sfxWin() {
+        playTone(587.33, 'triangle', 0.11, 0.12);
+        setTimeout(() => playTone(783.99, 'triangle', 0.12, 0.12), 90);
+        setTimeout(() => playTone(1046.5, 'triangle', 0.22, 0.14), 180);
+      }
+      function sfxPuffer() { playTone(190, 'sawtooth', 0.24, 0.12, 75); }
+      function sfxBump() { playTone(310, 'square', 0.1, 0.07, 180); }
+      function sfxStageUp() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+          setTimeout(() => playTone(n, 'triangle', 0.15, 0.13), idx * 85);
+        });
+      }
+      function sfxGameOver() {
+        [392, 349.23, 311.13, 261.63].forEach((n, idx) => {
+          setTimeout(() => playTone(n, 'sine', 0.18, 0.12), idx * 120);
+        });
+      }
+
+      // 저장 데이터
+      let bestScore = Number(localStorage.getItem(STORAGE_BEST_KEY) || 0);
+      let unlockedDex = new Set(JSON.parse(localStorage.getItem(STORAGE_DEX_KEY) || '[]'));
+
+      function saveBest() {
+        if (state.score > bestScore) {
+          bestScore = state.score;
+          localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
+        }
+        bestVal.textContent = bestScore.toLocaleString();
+      }
+
+      function unlockDoll(id) {
+        if (!unlockedDex.has(id)) {
+          unlockedDex.add(id);
+          localStorage.setItem(STORAGE_DEX_KEY, JSON.stringify([...unlockedDex]));
+        }
+      }
+
+      // 캔버스 크기 관리
+      let width = 360;
+      let height = 520;
+      let chuteWidth = 74;
+      let chuteHeight = 64;
+      let floorY = 460;
+      let railY = 54;
+
+      function resizeCanvas() {
+        const rect = playWindow.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        width = Math.max(280, rect.width);
+        height = Math.max(360, rect.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        chuteWidth = Math.min(82, Math.max(62, width * 0.21));
+        chuteHeight = 62;
+        railY = 52;
+        floorY = height - 18;
+
+        if (state) {
+          state.claw.x = Math.max(chuteWidth + 28, Math.min(width - 28, state.claw.x));
+          state.claw.minCable = 34;
+          state.claw.maxCable = Math.max(140, floorY - railY - 62);
+          if (state.claw.phase === 'idle') {
+            state.claw.cableLen = state.claw.minCable;
+          }
+          for (const d of state.dolls) {
+            d.x = Math.max(chuteWidth + d.radius + 4, Math.min(width - d.radius - 4, d.x));
+            d.y = Math.min(floorY - d.radius, d.y);
+          }
+          for (const u of state.ufos) {
+            const bandTop = railY + 132;
+            const bandBottom = Math.max(bandTop + 40, floorY - 132);
+            u.baseY = Math.min(bandBottom, Math.max(bandTop, u.baseY));
+            u.x = Math.max(chuteWidth + u.radius + 8, Math.min(width - u.radius - 8, u.x));
+          }
+          for (const p of state.puffers) {
+            p.x = Math.max(chuteWidth + p.radius + 6, Math.min(width - p.radius - 6, p.x));
+            p.y = Math.min(floorY - p.radius, p.y);
+          }
+        }
+      }
+
+      // 게임 상태
+      const state = {
+        running: false,
+        paused: false,
+        stage: 1,
+        score: 0,
+        goal: 300,
+        timeLeft: 45,
+        combo: 0,
+        maxCombo: 0,
+        caughtCount: 0,
+        elapsed: 0,
+        stageBannerTimer: 0,
+        windForce: 0,
+        windTarget: 0,
+        windTimer: 0,
+        shakeTimer: 0,
+        shakePower: 0,
+        input: {
+          left: false,
+          right: false,
+          pointerDragging: false,
+        },
+        claw: {
+          x: 200,
+          vx: 0,
+          cableLen: 34,
+          minCable: 34,
+          maxCable: 320,
+          phase: 'idle', // 'idle' | 'dropping' | 'closing' | 'lifting' | 'returning'
+          openAmount: 0.75, // 0(닫힘) ~ 1(활짝)
+          caughtDoll: null,
+          caughtPuffer: false,
+          mood: 'happy', // 'happy' | 'surprised' | 'effort' | 'love' | 'dizzy'
+          moodTimer: 0,
+          bumpCooldown: 0,
+          wobble: 0,
+        },
+        dolls: [],
+        puffers: [],
+        ufos: [],
+        clouds: [],
+        petals: [],
+        particles: [],
+        popups: [],
+      };
+
+      function getGoalForStage(stage) {
+        return Math.round(300 + (stage - 1) * 260 + Math.pow(stage - 1, 1.45) * 75);
+      }
+
+      function setClawMood(mood, sec = 1.2) {
+        state.claw.mood = mood;
+        state.claw.moodTimer = sec;
+      }
+
+      function showCombo(combo) {
+        if (combo >= 2) {
+          comboBadge.textContent = `${combo} COMBO!`;
+          comboBadge.classList.add('show');
+        } else {
+          comboBadge.classList.remove('show');
+        }
+      }
+
+      function addPopup(x, y, text, color = '#c93b60') {
+        state.popups.push({
+          x,
+          y,
+          vy: -48,
+          text,
+          color,
+          alpha: 1,
+          life: 1.0,
+        });
+      }
+
+      function spawnParticles(x, y, colors, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = 45 + Math.random() * 115;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            size: 4 + Math.random() * 5,
+            color: colors[i % colors.length],
+            alpha: 1,
+            life: 0.65 + Math.random() * 0.3,
+          });
+        }
+      }
+
+      function pickDollType(stage) {
+        const r = Math.random();
+        if (stage >= 2 && r < 0.08) return DOLL_BY_ID('unicorn'); // 무지개유니콘
+        if (r < 0.18) return DOLL_BY_ID('crown'); // 황금왕관
+        const commonPool = DOLL_TYPES.filter((t) => t.tier === 'common');
+        return commonPool[Math.floor(Math.random() * commonPool.length)];
+      }
+
+      function createDoll(stage, xPos = null, yPos = null) {
+        const type = pickDollType(stage);
+        const minX = chuteWidth + type.radius + 10;
+        const maxX = Math.max(minX + 20, width - type.radius - 10);
+        const x = xPos !== null ? xPos : minX + Math.random() * (maxX - minX);
+        const y = yPos !== null ? yPos : floorY - type.radius - Math.random() * 50;
+        return {
+          uid: Math.random().toString(36).slice(2),
+          type,
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 35,
+          vy: 0,
+          radius: type.radius,
+          angle: (Math.random() - 0.5) * 0.35,
+          wobblePhase: Math.random() * Math.PI * 2,
+          grabbed: false,
+          slipCooldown: 0,
+        };
+      }
+
+      function createPuffer() {
+        const radius = 21;
+        const minX = chuteWidth + radius + 14;
+        const maxX = Math.max(minX + 24, width - radius - 14);
+        return {
+          x: minX + Math.random() * (maxX - minX),
+          y: floorY - radius - Math.random() * 35,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (42 + state.stage * 8),
+          vy: 0,
+          radius,
+          puffTimer: Math.random() * 4,
+          grabbed: false,
+        };
+      }
+
+      function createUfo(index = 0, count = 1) {
+        // 상단 레일 바로 아래(집게 줄이 지나가는 구간)가 아니라, 인형들 위쪽의 중간 높이에서만 떠돌게
+        const bandTop = railY + 132;
+        const bandBottom = Math.max(bandTop + 40, floorY - 132);
+        const y = bandTop + ((index + 0.5) / Math.max(1, count)) * (bandBottom - bandTop);
+        const speed = 26 + state.stage * 6 + index * 10; // 예전(65 + stage*16)보다 훨씬 느긋하게
+        return {
+          x: chuteWidth + 60 + (index * 90) % Math.max(60, width - chuteWidth - 120),
+          y,
+          baseY: y,
+          vx: (index % 2 === 0 ? 1 : -1) * speed,
+          radius: 20,
+          bobPhase: index * 1.7,
+        };
+      }
+
+      function createCreamCloud() {
+        const w = Math.min(138, width * 0.34);
+        const h = 76;
+        const minX = chuteWidth + w * 0.5 + 8;
+        const maxX = Math.max(minX + 10, width - w * 0.5 - 8);
+        return {
+          x: minX + Math.random() * (maxX - minX),
+          y: 120 + Math.random() * Math.max(90, height - 250),
+          vx: (Math.random() < 0.5 ? -1 : 1) * (22 + state.stage * 5),
+          w,
+          h,
+          wipeProgress: 0, // 0 ~ 1 (1이 되면 사라짐)
+          life: 9.5,
+        };
+      }
+
+      function populateStage(stage, isNewGame = false) {
+        const dollCount = Math.min(13, 8 + stage);
+        state.dolls = [];
+        for (let i = 0; i < dollCount; i++) {
+          const d = createDoll(stage);
+          // 겹침 완화
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const overlap = state.dolls.some(other => Math.hypot(other.x - d.x, other.y - d.y) < other.radius + d.radius + 6);
+            if (!overlap) break;
+            d.x = chuteWidth + d.radius + 10 + Math.random() * Math.max(20, width - chuteWidth - d.radius * 2 - 20);
+            d.y = floorY - d.radius - Math.random() * 65;
+          }
+          state.dolls.push(d);
+        }
+
+        const pufferCount = Math.min(4, Math.floor((stage + 1) / 2));
+        state.puffers = [];
+        for (let i = 0; i < pufferCount; i++) {
+          state.puffers.push(createPuffer());
+        }
+
+        // 유령냥 UFO는 스테이지 2부터, 최대 2마리까지만
+        const ufoCount = stage >= 2 ? Math.min(2, Math.floor(stage / 2)) : 0;
+        state.ufos = [];
+        for (let i = 0; i < ufoCount; i++) {
+          state.ufos.push(createUfo(i, ufoCount));
+        }
+
+        if (isNewGame) {
+          state.clouds = [];
+        }
+        if (stage >= 2 && state.clouds.length < Math.min(2, stage - 1)) {
+          state.clouds.push(createCreamCloud());
+        }
+
+        // 벚꽃/하트 배경 입자
+        state.petals = [];
+        const petalCount = Math.min(18, 6 + stage * 2);
+        for (let i = 0; i < petalCount; i++) {
+          state.petals.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 3.5 + Math.random() * 4,
+            speedY: 18 + Math.random() * 24,
+            drift: Math.random() * Math.PI * 2,
+            isHeart: Math.random() < 0.35,
+          });
+        }
+      }
+
+      function updateHud() {
+        scoreVal.textContent = state.score.toLocaleString();
+        goalLabel.textContent = `목표(ST.${state.stage})`;
+        goalVal.textContent = state.goal.toLocaleString();
+        const sec = Math.max(0, Math.ceil(state.timeLeft));
+        timeVal.textContent = sec;
+        timeVal.classList.toggle('danger', state.running && sec <= 8);
+        bestVal.textContent = bestScore.toLocaleString();
+        showCombo(state.combo);
+      }
+
+      function startNewGame() {
+        ensureAudio();
+        resizeCanvas();
+        state.running = true;
+        state.paused = false;
+        state.stage = 1;
+        state.score = 0;
+        state.goal = getGoalForStage(1);
+        state.timeLeft = 45;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.caughtCount = 0;
+        state.elapsed = 0;
+        state.stageBannerTimer = 1.8;
+        state.windForce = 0;
+        state.windTarget = 0;
+        state.windTimer = 4;
+        state.shakeTimer = 0;
+        state.particles = [];
+        state.popups = [];
+
+        state.claw.x = Math.min(width - 42, chuteWidth + (width - chuteWidth) * 0.5);
+        state.claw.vx = 0;
+        state.claw.cableLen = state.claw.minCable;
+        state.claw.phase = 'idle';
+        state.claw.openAmount = 0.75;
+        state.claw.caughtDoll = null;
+        state.claw.caughtPuffer = false;
+        state.claw.bumpCooldown = 0;
+        setClawMood('happy', 2);
+
+        populateStage(1, true);
+        marqueeText.textContent = '🎀 스테이지 1 · 목표 300점을 달성하세요!';
+        mainOverlay.classList.add('hidden');
+        dropBtn.disabled = false;
+        updateHud();
+        sfxStageUp();
+      }
+
+      function advanceStage() {
+        state.stage += 1;
+        state.goal = getGoalForStage(state.stage);
+        state.timeLeft = Math.min(55, state.timeLeft + 14);
+        state.stageBannerTimer = 2.1;
+        state.windTimer = 2.5;
+        marqueeText.textContent = `✨ 스테이지 ${state.stage} 돌파! 보너스 +14초 & 새 방해꾼 등장!`;
+        addPopup(width * 0.55, height * 0.36, `STAGE ${state.stage}! +14s`, '#ff4d6d');
+        spawnParticles(width * 0.55, height * 0.38, ['#ff8fab', '#ffd166', '#72efdd', '#c77dff'], 24);
+        populateStage(state.stage, false);
+        updateHud();
+        sfxStageUp();
+      }
+
+      function finishGame() {
+        state.running = false;
+        state.input.left = false;
+        state.input.right = false;
+        dropBtn.disabled = true;
+        saveBest();
+        updateHud();
+        sfxGameOver();
+
+        modalTitle.textContent = '⏰ 시간 종료! 수고했어요';
+        modalDesc.innerHTML = state.score >= state.goal
+          ? `목표 점수를 넘겼어요! 최고 기록을 향해 다시 도전해 볼까요?`
+          : `아쉽지만 목표 점수까지 조금 모자랐어요. 다시 한 번 도전해 보세요!`;
+        guideList.style.display = 'none';
+        summaryGrid.style.display = 'grid';
+        sumScore.textContent = state.score.toLocaleString();
+        sumStage.textContent = `ST.${state.stage}`;
+        sumCaught.textContent = `${state.caughtCount}개`;
+        sumCombo.textContent = `${state.maxCombo} COMBO`;
+        startBtn.textContent = '다시 도전하기';
+        mainOverlay.classList.remove('hidden');
+      }
+
+      // 집게 조작 함수
+      function triggerDrop() {
+        if (!state.running || state.paused) return;
+        if (state.claw.phase !== 'idle') return;
+        ensureAudio();
+        state.claw.phase = 'dropping';
+        state.claw.openAmount = 0.95;
+        setClawMood('surprised', 1.1);
+        sfxDrop();
+      }
+
+      function getClawTipPos() {
+        return {
+          x: state.claw.x + (state.claw.wobble || 0),
+          y: railY + state.claw.cableLen + 26,
+        };
+      }
+
+      function releaseGrabbed(reasonText = '앗, 놓쳤어요!', color = '#7d4f62') {
+        if (state.claw.caughtDoll) {
+          const d = state.claw.caughtDoll;
+          d.grabbed = false;
+          d.slipCooldown = 0.65;
+          d.vy = -25;
+          d.vx = (Math.random() - 0.5) * 90;
+          state.claw.caughtDoll = null;
+          state.combo = 0;
+          showCombo(0);
+          addPopup(d.x, d.y - 16, reasonText, color);
+          setClawMood('dizzy', 1.1);
+        }
+      }
+
+      // 업데이트 루프
+      function update(dt) {
+        state.elapsed += dt;
+
+        // 배경 꽃잎/하트 업데이트 (항상 살짝 움직임)
+        for (const p of state.petals) {
+          p.drift += dt * 2.2;
+          p.y += p.speedY * dt;
+          p.x += (Math.sin(p.drift) * 18 + state.windForce * 0.25) * dt;
+          if (p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+        }
+
+        if (!state.running || state.paused) return;
+
+        // 타이머
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          finishGame();
+          return;
+        }
+
+        if (state.stageBannerTimer > 0) {
+          state.stageBannerTimer = Math.max(0, state.stageBannerTimer - dt);
+        }
+        if (state.shakeTimer > 0) {
+          state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        }
+        if (state.claw.moodTimer > 0) {
+          state.claw.moodTimer -= dt;
+          if (state.claw.moodTimer <= 0 && state.claw.phase === 'idle') {
+            state.claw.mood = 'happy';
+          }
+        }
+        if (state.claw.bumpCooldown > 0) {
+          state.claw.bumpCooldown -= dt;
+        }
+        if (state.claw.wobble) {
+          state.claw.wobble *= Math.pow(0.05, dt);
+          if (Math.abs(state.claw.wobble) < 0.2) state.claw.wobble = 0;
+        }
+
+        // 스테이지 2 이상부터 벚꽃 산들바람
+        if (state.stage >= 2) {
+          state.windTimer -= dt;
+          if (state.windTimer <= 0) {
+            state.windTimer = 3.2 + Math.random() * 2.5;
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            const strength = Math.min(75, 24 + (state.stage - 2) * 11);
+            state.windTarget = dir * strength;
+            if (Math.abs(state.windTarget) > 25) {
+              marqueeText.textContent = dir > 0
+                ? '🌸 오른쪽으로 벚꽃 바람이 살랑 불어요!'
+                : '🌸 왼쪽으로 벚꽃 바람이 살랑 불어요!';
+            }
+          }
+        } else {
+          state.windTarget = 0;
+        }
+        state.windForce += (state.windTarget - state.windForce) * Math.min(1, dt * 3);
+
+        // 인형 물리 & 바닥 배치
+        for (const d of state.dolls) {
+          d.wobblePhase += dt * 3.4;
+          if (d.slipCooldown > 0) d.slipCooldown -= dt;
+
+          if (d.grabbed) {
+            const tip = getClawTipPos();
+            d.x = tip.x;
+            d.y = tip.y + d.radius * 0.55;
+            d.vx = 0;
+            d.vy = 0;
+            d.angle = Math.sin(state.elapsed * 14) * 0.14;
+          } else {
+            d.vy += 420 * dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.vx *= Math.pow(0.15, dt);
+            d.angle += (Math.sin(d.wobblePhase) * 0.08 - d.angle) * Math.min(1, dt * 6);
+
+            const minX = chuteWidth + d.radius + 4;
+            const maxX = width - d.radius - 4;
+            if (d.x < minX) {
+              d.x = minX;
+              d.vx = Math.abs(d.vx) * 0.5;
+            } else if (d.x > maxX) {
+              d.x = maxX;
+              d.vx = -Math.abs(d.vx) * 0.5;
+            }
+
+            if (d.y > floorY - d.radius) {
+              d.y = floorY - d.radius;
+              d.vy = 0;
+            }
+          }
+        }
+
+        // 인형끼리 겹침 부드럽게 밀어내기
+        for (let i = 0; i < state.dolls.length; i++) {
+          const a = state.dolls[i];
+          if (a.grabbed) continue;
+          for (let j = i + 1; j < state.dolls.length; j++) {
+            const b = state.dolls[j];
+            if (b.grabbed) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = (a.radius + b.radius) * 0.88;
+            if (dist > 0.0001 && dist < minDist) {
+              const push = (minDist - dist) * 0.5;
+              const nx = dx / (dist || 1);
+              const ny = dy / (dist || 1);
+              a.x -= nx * push * 0.7;
+              a.y -= ny * push * 0.3;
+              b.x += nx * push * 0.7;
+              b.y += ny * push * 0.3;
+            }
+          }
+        }
+
+        for (const d of state.dolls) {
+          d.x = Math.max(chuteWidth + d.radius + 4, Math.min(width - d.radius - 4, d.x));
+          d.y = Math.min(floorY - d.radius, d.y);
+        }
+
+        // 집게
+        updateClaw(dt);
+
+        // 화난 복어
+        for (const p of state.puffers) {
+          p.x += p.vx * dt;
+          p.vy += 380 * dt;
+          p.y += p.vy * dt;
+          const minX = chuteWidth + p.radius + 6;
+          const maxX = width - p.radius - 6;
+          if (p.x < minX) { p.x = minX; p.vx = Math.abs(p.vx); }
+          if (p.x > maxX) { p.x = maxX; p.vx = -Math.abs(p.vx); }
+          if (p.y > floorY - p.radius) { p.y = floorY - p.radius; p.vy = 0; }
+          p.puffTimer -= dt;
+          if (p.puffTimer <= 0) {
+            p.puffTimer = 2.8 + Math.random() * 2.4;
+            spawnParticles(p.x, p.y - p.radius * 0.6, ['#cfe8cf', '#eaf7ea', '#b7d9b7'], 5);
+          }
+        }
+
+        // 유령냥 UFO — 스테이지 2부터, 아주 살짝만 방해
+        for (const u of state.ufos) {
+          u.x += u.vx * dt;
+          u.bobPhase += dt * 1.5;
+          u.y = u.baseY + Math.sin(u.bobPhase) * 6;
+          const minX = chuteWidth + u.radius + 8;
+          const maxX = width - u.radius - 8;
+          if (u.x < minX) { u.x = minX; u.vx = Math.abs(u.vx); }
+          if (u.x > maxX) { u.x = maxX; u.vx = -Math.abs(u.vx); }
+
+          // 집게 줄 전체가 아니라, 들고 있는 '인형 몸통'이 UFO 본체에 직접 닿을 때만
+          if (state.claw.caughtDoll && state.claw.bumpCooldown <= 0) {
+            const d = state.claw.caughtDoll;
+            const reach = u.radius * 0.55 + d.radius * 0.5;
+            if (Math.hypot(d.x - u.x, d.y - u.y) < reach) {
+              state.claw.bumpCooldown = 8 + Math.random() * 5; // 쿨다운을 아주 길게
+              state.claw.wobble = (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 10);
+              state.shakeTimer = 0.14;
+              state.shakePower = 3;
+              playTone(560, 'sine', 0.14, 0.05, 400);
+              if (Math.random() < 0.12) {
+                // 정말 가끔만 툭 떨어뜨림
+                releaseGrabbed('유령냥이 톡!', '#8e6fd8');
+              } else {
+                addPopup(d.x, d.y - d.radius - 8, '유령냥이 살랑~', '#8e6fd8');
+                setClawMood('surprised', 0.6);
+              }
+            }
+          }
+        }
+
+        // 생크림 구름
+        for (const c of state.clouds) {
+          c.x += c.vx * dt;
+          c.life -= dt;
+          const minX = chuteWidth + c.w * 0.5 + 6;
+          const maxX = width - c.w * 0.5 - 6;
+          if (c.x < minX) { c.x = minX; c.vx = Math.abs(c.vx); }
+          if (c.x > maxX) { c.x = maxX; c.vx = -Math.abs(c.vx); }
+          if (c.life <= 0) c.wipeProgress = 1;
+        }
+        state.clouds = state.clouds.filter(c => c.wipeProgress < 1);
+
+        // 파티클
+        for (const p of state.particles) {
+          p.life -= dt;
+          p.vy += 210 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha = Math.max(0, p.life * 1.6);
+        }
+        state.particles = state.particles.filter(p => p.life > 0);
+
+        // 팝업 텍스트
+        for (const p of state.popups) {
+          p.life -= dt * 1.05;
+          p.y += p.vy * dt;
+          p.vy *= Math.pow(0.2, dt);
+          p.alpha = Math.max(0, p.life);
+        }
+        state.popups = state.popups.filter(p => p.life > 0);
+
+        // 목표 달성 → 다음 스테이지
+        if (state.score >= state.goal) {
+          advanceStage();
+        }
+
+        updateHud();
+      }
+
+      // ---------- 집게 상태 머신 ----------
+      let moveSfxTimer = 0;
+
+      function updateClaw(dt) {
+        const claw = state.claw;
+        const minX = chuteWidth + 18;
+        const maxX = width - 22;
+
+        if (moveSfxTimer > 0) moveSfxTimer -= dt;
+
+        if (claw.phase === 'idle') {
+          let dir = 0;
+          if (state.input.left) dir -= 1;
+          if (state.input.right) dir += 1;
+
+          if (dir !== 0) {
+            claw.vx = dir * 235;
+            if (moveSfxTimer <= 0) { sfxMove(); moveSfxTimer = 0.13; }
+          } else {
+            claw.vx *= Math.pow(0.004, dt);
+          }
+          claw.x += (claw.vx + state.windForce * 0.5) * dt;
+          claw.openAmount += (0.75 - claw.openAmount) * Math.min(1, dt * 8);
+        } else if (claw.phase === 'dropping') {
+          claw.cableLen += 480 * dt;
+          if (getClawTipPos().y >= floorY - 4) {
+            claw.phase = 'closing';
+            setClawMood('effort', 0.8);
+          }
+        } else if (claw.phase === 'closing') {
+          claw.openAmount = Math.max(0.05, claw.openAmount - dt * 3.6);
+          if (claw.openAmount <= 0.06) {
+            grabTarget();
+          }
+        } else if (claw.phase === 'lifting') {
+          claw.cableLen -= 360 * dt;
+          if (claw.caughtDoll) {
+            const weight = claw.caughtDoll.type.weight;
+            // 무거운 인형 미끄러짐도 아주 약하게 (예전의 1/4 수준)
+            if (Math.random() < Math.max(0, weight - 1.0) * 0.16 * dt) {
+              const dropped = claw.caughtDoll;
+              dropped.grabbed = false;
+              dropped.slipCooldown = 0.6;
+              dropped.vy = -20;
+              dropped.vx = (Math.random() - 0.5) * 70;
+              claw.caughtDoll = null;
+              state.combo = 0;
+              showCombo(0);
+              addPopup(dropped.x, dropped.y - 18, '앗, 놓쳤어요!', '#7d4f62');
+              setClawMood('dizzy', 1.1);
+            }
+          }
+          if (claw.cableLen <= claw.minCable) {
+            claw.cableLen = claw.minCable;
+            claw.phase = 'returning';
+            claw.openAmount = Math.max(claw.openAmount, 0.3);
+          }
+        } else if (claw.phase === 'returning') {
+          const targetX = Math.max(minX, Math.min(maxX, chuteWidth * 0.55));
+          const gap = targetX - claw.x;
+          if (Math.abs(gap) > 4) {
+            claw.x += Math.sign(gap) * Math.min(Math.abs(gap), 280 * dt);
+          } else {
+            claw.x = targetX;
+            claw.phase = 'releasing';
+          }
+        } else if (claw.phase === 'releasing') {
+          claw.openAmount = Math.min(0.95, claw.openAmount + dt * 4.2);
+          if (claw.openAmount >= 0.9) {
+            if (claw.caughtDoll) awardDoll(claw.caughtDoll);
+            claw.caughtDoll = null;
+            claw.caughtPuffer = false;
+            claw.phase = 'idle';
+            claw.cableLen = claw.minCable;
+            claw.vx = 0;
+            setClawMood('happy', 1);
+          }
+        }
+
+        claw.x = Math.max(minX, Math.min(maxX, claw.x));
+        claw.cableLen = Math.max(claw.minCable, Math.min(claw.maxCable + 40, claw.cableLen));
+      }
+
+      function grabTarget() {
+        const claw = state.claw;
+        const tip = getClawTipPos();
+
+        let puffer = null;
+        for (const p of state.puffers) {
+          if (p.grabbed) continue;
+          if (Math.hypot(tip.x - p.x, tip.y - p.y) < p.radius + 14) { puffer = p; break; }
+        }
+        if (puffer) {
+          state.score = Math.max(0, state.score - 80);
+          state.combo = 0;
+          showCombo(0);
+          state.shakeTimer = 0.42;
+          state.shakePower = 9;
+          addPopup(puffer.x, puffer.y - 22, '-80 😤', '#4f7a4f');
+          spawnParticles(puffer.x, puffer.y, ['#b7d9b7', '#eaf7ea', '#8fbf8f'], 20);
+          setClawMood('dizzy', 1.5);
+          sfxPuffer();
+          claw.phase = 'lifting';
+          updateHud();
+          return;
+        }
+
+        let best = null;
+        let bestDist = Infinity;
+        for (const d of state.dolls) {
+          if (d.grabbed) continue;
+          const dist = Math.hypot(tip.x - d.x, tip.y - (d.y - d.radius * 0.35));
+          if (dist < d.radius + 18 && dist < bestDist) {
+            best = d;
+            bestDist = dist;
+          }
+        }
+
+        if (best) {
+          best.grabbed = true;
+          claw.caughtDoll = best;
+          setClawMood('effort', 1.4);
+          sfxGrab();
+        } else {
+          addPopup(tip.x, tip.y - 6, '허공!', '#9a7b88');
+          setClawMood('dizzy', 0.9);
+        }
+        claw.phase = 'lifting';
+      }
+
+      function awardDoll(d) {
+        d.grabbed = false;
+        state.dolls = state.dolls.filter(item => item !== d);
+        state.score += d.type.points;
+        state.caughtCount += 1;
+        state.combo += 1;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        if (d.type.bonusSec > 0) {
+          state.timeLeft = Math.min(75, state.timeLeft + d.type.bonusSec);
+        }
+        unlockDoll(d.type.id);
+
+        const cx = chuteWidth * 0.55 + 26;
+        addPopup(cx, floorY - 86, `+${d.type.points}`, '#e0447a');
+        if (d.type.bonusSec > 0) {
+          addPopup(cx, floorY - 112, `+${d.type.bonusSec}초`, '#2f9e8f');
+        }
+        spawnParticles(cx, floorY - 70, [d.type.accent, d.type.color, '#ffffff', '#ffd166'], 18);
+        setClawMood('love', 1.4);
+        sfxWin();
+        updateHud();
+      }
+
+      // ---------- 그리기 ----------
+      function roundRect(x, y, w, h, r) {
+        const rad = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawScene() {
+        ctx.save();
+        if (state.shakeTimer > 0) {
+          const power = state.shakePower * (state.shakeTimer / 0.42);
+          ctx.translate((Math.random() - 0.5) * power, (Math.random() - 0.5) * power);
+        }
+
+        drawBackground();
+        drawChute();
+        for (const c of state.clouds) drawCloud(c);
+        for (const d of state.dolls) {
+          if (!d.grabbed) drawDoll(d, false);
+        }
+        for (const p of state.puffers) drawPuffer(p);
+        drawRail();
+        drawClaw();
+        if (state.claw.caughtDoll) drawDoll(state.claw.caughtDoll, true);
+        for (const u of state.ufos) drawUfo(u);
+        drawParticles();
+        drawPopups();
+        drawPetals();
+        drawStageBanner();
+
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#fff5f9');
+        g.addColorStop(0.62, '#ffe9f1');
+        g.addColorStop(1, '#ffd6e3');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = 'rgba(255, 194, 209, 0.5)';
+        ctx.fillRect(0, floorY - 1, width, height - floorY + 1);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.beginPath();
+        ctx.moveTo(width * 0.66, 0);
+        ctx.lineTo(width * 0.9, 0);
+        ctx.lineTo(width * 0.52, height);
+        ctx.lineTo(width * 0.3, height);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawChute() {
+        const x = 6;
+        const y = railY + 44;
+        const w = chuteWidth;
+        const h = height - y - 4;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.strokeStyle = 'rgba(251, 111, 146, 0.55)';
+        ctx.lineWidth = 3;
+        roundRect(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(74, 44, 58, 0.28)';
+        roundRect(x + 8, height - 46, w - 16, 34, 10);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = '700 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('경품구', x + w / 2, y + 16);
+        ctx.restore();
+      }
+
+      function drawRail() {
+        ctx.fillStyle = '#ffc2d1';
+        ctx.fillRect(0, railY - 8, width, 11);
+        ctx.fillStyle = '#fb6f92';
+        ctx.fillRect(0, railY + 2, width, 3);
+
+        ctx.fillStyle = '#ff8fab';
+        roundRect(state.claw.x - 23, railY - 13, 46, 21, 8);
+        ctx.fill();
+        ctx.fillStyle = '#fff0f6';
+        roundRect(state.claw.x - 9, railY - 8, 18, 10, 4);
+        ctx.fill();
+      }
+
+      function drawClaw() {
+        const claw = state.claw;
+        const tipY = railY + claw.cableLen + 26;
+        const sway = (state.stage >= 2 ? Math.sin(state.elapsed * 2.6) * 2.2 : 0) + (claw.wobble || 0);
+
+        ctx.strokeStyle = '#d1a318';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(claw.x, railY + 6);
+        ctx.lineTo(claw.x + sway, tipY - 16);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(claw.x + sway, tipY - 18);
+        ctx.rotate(sway * 0.01);
+
+        const open = claw.openAmount;
+        ctx.strokeStyle = '#e0a800';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * 7, 7);
+          ctx.quadraticCurveTo(side * (13 + open * 13), 17 + open * 8, side * (5 + open * 7), 29);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#ffd166';
+        ctx.strokeStyle = '#d9a400';
+        ctx.lineWidth = 2;
+        roundRect(-14, -9, 28, 21, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        drawClawFace(claw.mood);
+        ctx.restore();
+      }
+
+      function drawClawFace(mood) {
+        ctx.fillStyle = '#5a3a12';
+        const eyeY = 0;
+        if (mood === 'dizzy') {
+          ctx.strokeStyle = '#5a3a12';
+          ctx.lineWidth = 1.6;
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(side * 6 - 2.5, eyeY - 2.5);
+            ctx.lineTo(side * 6 + 2.5, eyeY + 2.5);
+            ctx.moveTo(side * 6 + 2.5, eyeY - 2.5);
+            ctx.lineTo(side * 6 - 2.5, eyeY + 2.5);
+            ctx.stroke();
+          }
+        } else if (mood === 'love') {
+          ctx.fillStyle = '#ff4d6d';
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(side * 6, eyeY, 3, Math.PI, 0);
+            ctx.fill();
+          }
+        } else if (mood === 'surprised') {
+          ctx.beginPath();
+          for (const side of [-1, 1]) {
+            ctx.arc(side * 6, eyeY, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          ctx.beginPath();
+          for (const side of [-1, 1]) {
+            ctx.arc(side * 6, eyeY, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.strokeStyle = '#5a3a12';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (mood === 'effort') {
+          ctx.arc(0, 8, 3, Math.PI * 1.1, Math.PI * 1.9);
+        } else {
+          ctx.arc(0, 4, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+        }
+        ctx.stroke();
+      }
+
+      // ---------- 인형 그리기 (2026 카와이 리디자인) ----------
+      const dollGradCache = new Map();
+
+      function cachedGradient(key, make) {
+        let g = dollGradCache.get(key);
+        if (!g) {
+          g = make();
+          dollGradCache.set(key, g);
+        }
+        return g;
+      }
+
+      function dollBodyGradient(t, r) {
+        return cachedGradient(`${t.id}:body:${r}`, () => {
+          const g = ctx.createRadialGradient(-r * 0.32, -r * 0.44, r * 0.1, 0, 0, r * 1.12);
+          g.addColorStop(0, t.hi);
+          g.addColorStop(0.52, t.color);
+          g.addColorStop(1, t.shade);
+          return g;
+        });
+      }
+
+      function blushGradient(r) {
+        return cachedGradient(`blush:${r}`, () => {
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.32);
+          g.addColorStop(0, 'rgba(255, 128, 162, 0.58)');
+          g.addColorStop(0.6, 'rgba(255, 140, 175, 0.3)');
+          g.addColorStop(1, 'rgba(255, 150, 180, 0)');
+          return g;
+        });
+      }
+
+      function drawSparkle(x, y, size, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.quadraticCurveTo(x + size * 0.2, y - size * 0.2, x + size, y);
+        ctx.quadraticCurveTo(x + size * 0.2, y + size * 0.2, x, y + size);
+        ctx.quadraticCurveTo(x - size * 0.2, y + size * 0.2, x - size, y);
+        ctx.quadraticCurveTo(x - size * 0.2, y - size * 0.2, x, y - size);
+        ctx.fill();
+      }
+
+      function drawDoll(d, held) {
+        const t = d.type;
+        const r = d.radius;
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.angle);
+
+        if (!held) {
+          ctx.fillStyle = 'rgba(120, 60, 90, 0.14)';
+          ctx.beginPath();
+          ctx.ellipse(0, r * 1.02, r * 0.82, r * 0.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawDollBack(t, r);
+        drawDollEars(t, r);
+        drawDollBody(t, r);
+        drawDollFace(t, r);
+        drawDollFront(t, r);
+
+        ctx.restore();
+      }
+
+      function drawDollBack(t, r) {
+        if (t.id === 'unicorn') {
+          // 파스텔 무지개 갈기
+          const colors = ['#ffc2d1', '#ffd9a8', '#fff3a3', '#b8ecc8', '#b9e0ff', '#dcc6ff'];
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let i = 0; i < colors.length; i++) {
+            const k = i / (colors.length - 1);
+            ctx.strokeStyle = colors[i];
+            ctx.lineWidth = r * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(-r * (0.08 + k * 0.1), -r * (0.88 - k * 0.05));
+            ctx.bezierCurveTo(
+              -r * (0.92 + k * 0.12), -r * (0.98 - k * 0.08),
+              -r * (1.16 + k * 0.06), -r * (0.18 + k * 0.12),
+              -r * (0.9 + k * 0.08), r * (0.28 + k * 0.28)
+            );
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (t.id === 'axolotl') {
+          // 꼬리 지느러미
+          ctx.fillStyle = 'rgba(255, 152, 192, 0.7)';
+          ctx.beginPath();
+          ctx.ellipse(r * 0.98, r * 0.42, r * 0.28, r * 0.46, 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawDollEars(t, r) {
+        const lw = Math.max(1.2, r * 0.065);
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = t.accent;
+
+        if (t.id === 'bunny') {
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(side * r * 0.42, -r * 0.66);
+            ctx.rotate(side * 0.2);
+            ctx.fillStyle = t.color;
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.52, r * 0.23, r * 0.58, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 152, 184, 0.62)';
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.54, r * 0.11, r * 0.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (t.id === 'bear' || t.id === 'crown') {
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.color;
+            ctx.beginPath();
+            ctx.arc(side * r * 0.68, -r * 0.66, r * 0.29, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 246, 232, 0.85)';
+            ctx.beginPath();
+            ctx.arc(side * r * 0.68, -r * 0.66, r * 0.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (t.id === 'cat') {
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.color;
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.86, -r * 0.34);
+            ctx.quadraticCurveTo(side * r * 1.02, -r * 1.12, side * r * 0.3, -r * 0.8);
+            ctx.quadraticCurveTo(side * r * 0.42, -r * 0.6, side * r * 0.4, -r * 0.36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 158, 190, 0.55)';
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.75, -r * 0.45);
+            ctx.quadraticCurveTo(side * r * 0.86, -r * 0.92, side * r * 0.45, -r * 0.72);
+            ctx.quadraticCurveTo(side * r * 0.52, -r * 0.58, side * r * 0.5, -r * 0.45);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (t.id === 'shiba') {
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.color;
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.78, -r * 0.4);
+            ctx.quadraticCurveTo(side * r * 0.88, -r * 1.06, side * r * 0.36, -r * 0.82);
+            ctx.quadraticCurveTo(side * r * 0.44, -r * 0.62, side * r * 0.44, -r * 0.42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 238, 208, 0.92)';
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.68, -r * 0.5);
+            ctx.quadraticCurveTo(side * r * 0.76, -r * 0.9, side * r * 0.48, -r * 0.72);
+            ctx.quadraticCurveTo(side * r * 0.54, -r * 0.6, side * r * 0.54, -r * 0.5);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (t.id === 'unicorn') {
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.color;
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.74, -r * 0.5);
+            ctx.quadraticCurveTo(side * r * 0.86, -r * 1.0, side * r * 0.36, -r * 0.8);
+            ctx.quadraticCurveTo(side * r * 0.42, -r * 0.62, side * r * 0.4, -r * 0.44);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (t.id === 'axolotl') {
+          // 핑크 아가미
+          ctx.lineCap = 'round';
+          for (const side of [-1, 1]) {
+            for (let i = 0; i < 3; i++) {
+              const ay = -r * 0.42 + i * r * 0.34;
+              const tipX = side * r * (1.14 + (i === 1 ? 0.06 : 0));
+              const tipY = ay - r * 0.18 + i * r * 0.07;
+              ctx.strokeStyle = '#ff8fbb';
+              ctx.lineWidth = r * 0.16;
+              ctx.beginPath();
+              ctx.moveTo(side * r * 0.76, ay);
+              ctx.lineTo(tipX, tipY);
+              ctx.stroke();
+              ctx.fillStyle = '#ff6fa5';
+              ctx.beginPath();
+              ctx.arc(tipX, tipY, r * 0.09, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function drawDollBody(t, r) {
+        if (t.id === 'pudding') {
+          drawPuddingBody(t, r);
+          return;
+        }
+        ctx.fillStyle = dollBodyGradient(t, r);
+        ctx.strokeStyle = t.accent;
+        ctx.lineWidth = Math.max(1.3, r * 0.07);
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.02, r, r * 0.95, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 부드러운 광택
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.36, -r * 0.46, r * 0.3, r * 0.16, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawPuddingBody(t, r) {
+        const lw = Math.max(1.3, r * 0.07);
+
+        // 접시
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.strokeStyle = 'rgba(214, 178, 140, 0.9)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.84, r * 0.94, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 푸딩 몸통
+        const g = ctx.createLinearGradient(-r * 0.9, -r * 0.6, r * 0.9, r * 0.9);
+        g.addColorStop(0, '#fff8e4');
+        g.addColorStop(0.55, '#ffe6ad');
+        g.addColorStop(1, '#f2c67e');
+        ctx.fillStyle = g;
+        ctx.strokeStyle = '#c99356';
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.62, -r * 0.46);
+        ctx.quadraticCurveTo(-r * 0.92, -r * 0.1, -r * 0.92, r * 0.6);
+        ctx.quadraticCurveTo(-r * 0.92, r * 0.86, -r * 0.6, r * 0.86);
+        ctx.lineTo(r * 0.6, r * 0.86);
+        ctx.quadraticCurveTo(r * 0.92, r * 0.86, r * 0.92, r * 0.6);
+        ctx.quadraticCurveTo(r * 0.92, -r * 0.1, r * 0.62, -r * 0.46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 캐러멜 윗면
+        ctx.fillStyle = '#c98344';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.46, r * 0.63, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 캐러멜 흘러내림
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.62, -r * 0.46);
+        ctx.quadraticCurveTo(-r * 0.52, -r * 0.14, -r * 0.34, -r * 0.46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(r * 0.18, -r * 0.46);
+        ctx.quadraticCurveTo(r * 0.32, -r * 0.1, r * 0.46, -r * 0.46);
+        ctx.closePath();
+        ctx.fill();
+        // 캐러멜 광택
+        ctx.fillStyle = 'rgba(255, 244, 220, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.22, -r * 0.52, r * 0.2, r * 0.06, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 생크림
+        ctx.fillStyle = '#fffaf1';
+        ctx.strokeStyle = 'rgba(226, 206, 184, 0.9)';
+        ctx.lineWidth = Math.max(1, r * 0.045);
+        const cream = [
+          [-r * 0.16, -r * 0.62, r * 0.2],
+          [r * 0.14, -r * 0.64, r * 0.17],
+          [-r * 0.02, -r * 0.78, r * 0.14],
+        ];
+        for (const [cx, cy, cr] of cream) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 체리
+        ctx.fillStyle = '#f0444f';
+        ctx.strokeStyle = '#c62b39';
+        ctx.lineWidth = Math.max(1, r * 0.045);
+        ctx.beginPath();
+        ctx.arc(r * 0.04, -r * 0.94, r * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.arc(r * 0.0, -r * 0.99, r * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+        // 체리 꼭지
+        ctx.strokeStyle = '#6b8f4e';
+        ctx.lineWidth = Math.max(1, r * 0.05);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.04, -r * 1.06);
+        ctx.quadraticCurveTo(r * 0.16, -r * 1.2, r * 0.1, -r * 1.26);
+        ctx.stroke();
+      }
+
+      function drawDollFace(t, r) {
+        const fy = (t.faceY || 0) * r;
+
+        // 곰돌이 주둥이
+        if (t.id === 'bear') {
+          ctx.fillStyle = 'rgba(255, 249, 238, 0.92)';
+          ctx.beginPath();
+          ctx.ellipse(0, fy + r * 0.3, r * 0.36, r * 0.26, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 시바 흰 얼굴 + 눈썹 점
+        if (t.id === 'shiba') {
+          ctx.fillStyle = 'rgba(255, 252, 242, 0.94)';
+          ctx.beginPath();
+          ctx.ellipse(0, fy + r * 0.3, r * 0.42, r * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(188, 128, 68, 0.85)';
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(side * r * 0.34, fy - r * 0.36, r * 0.06, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 볼터치
+        const blush = blushGradient(r);
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(side * r * 0.58, fy + r * 0.22);
+          ctx.scale(1, 0.7);
+          ctx.fillStyle = blush;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 반짝이는 큰 눈 (이중 하이라이트)
+        const ex = r * 0.34;
+        const ey = fy - r * 0.08;
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = t.eye || '#3f2431';
+          ctx.beginPath();
+          ctx.ellipse(side * ex, ey, r * 0.147, r * 0.183, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+          ctx.beginPath();
+          ctx.arc(side * ex - r * 0.05, ey - r * 0.064, r * 0.072, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.beginPath();
+          ctx.arc(side * ex + r * 0.062, ey + r * 0.078, r * 0.036, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 168, 198, 0.5)';
+          ctx.beginPath();
+          ctx.ellipse(side * ex, ey + r * 0.11, r * 0.055, r * 0.03, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 코
+        if (t.id === 'cat' || t.id === 'shiba' || t.id === 'bunny' || t.id === 'pudding') {
+          ctx.fillStyle = t.id === 'bunny' ? '#ff9db8' : '#ff8fa8';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.075, fy + r * 0.13);
+          ctx.quadraticCurveTo(0, fy + r * 0.04, r * 0.075, fy + r * 0.13);
+          ctx.quadraticCurveTo(0, fy + r * 0.21, -r * 0.075, fy + r * 0.13);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // ω 모양 입
+        const mY = fy + r * 0.25;
+        const mW = r * 0.088;
+        ctx.strokeStyle = t.mouth || '#6b4453';
+        ctx.lineWidth = Math.max(1.1, r * 0.062);
+        ctx.lineCap = 'round';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(side * mW * 0.92, mY, mW, 0, Math.PI);
+          ctx.stroke();
+        }
+
+        // 수염
+        if (t.id === 'cat' || t.id === 'shiba') {
+          ctx.strokeStyle = 'rgba(156, 112, 92, 0.55)';
+          ctx.lineWidth = Math.max(0.8, r * 0.032);
+          for (const side of [-1, 1]) {
+            for (let i = -1; i <= 1; i++) {
+              ctx.beginPath();
+              ctx.moveTo(side * r * 0.52, fy + r * (0.24 + i * 0.08));
+              ctx.lineTo(side * r * 0.96, fy + r * (0.17 + i * 0.14));
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function drawDollFront(t, r) {
+        if (t.id === 'bunny') {
+          // 귀 리본
+          ctx.save();
+          ctx.translate(-r * 0.62, -r * 0.98);
+          ctx.rotate(-0.28);
+          ctx.fillStyle = '#ff8fab';
+          ctx.strokeStyle = '#f2658a';
+          ctx.lineWidth = Math.max(1, r * 0.045);
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(side * r * 0.36, -r * 0.3, side * r * 0.42, r * 0.02);
+            ctx.quadraticCurveTo(side * r * 0.36, r * 0.3, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // 꼬마 딸기
+          ctx.save();
+          ctx.translate(r * 0.66, -r * 0.94);
+          ctx.rotate(0.3);
+          ctx.fillStyle = '#ff5d73';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.13, -r * 0.05);
+          ctx.quadraticCurveTo(0, r * 0.24, r * 0.13, -r * 0.05);
+          ctx.quadraticCurveTo(0, -r * 0.2, -r * 0.13, -r * 0.05);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fff3c4';
+          for (const [sx, sy] of [[-0.05, 0.02], [0.05, 0.02], [0, 0.1]]) {
+            ctx.beginPath();
+            ctx.arc(r * sx, r * sy, r * 0.018, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#7ac16b';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.1, -r * 0.08);
+          ctx.lineTo(0, -r * 0.2);
+          ctx.lineTo(r * 0.1, -r * 0.08);
+          ctx.quadraticCurveTo(0, -r * 0.02, -r * 0.1, -r * 0.08);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else if (t.id === 'crown') {
+          // 왕관
+          const cg = ctx.createLinearGradient(-r * 0.6, -r * 1.2, r * 0.6, -r * 0.4);
+          cg.addColorStop(0, '#fff0a8');
+          cg.addColorStop(0.5, '#ffd85e');
+          cg.addColorStop(1, '#f0b400');
+          ctx.fillStyle = cg;
+          ctx.strokeStyle = '#d99b00';
+          ctx.lineWidth = Math.max(1.1, r * 0.055);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.6, -r * 0.5);
+          ctx.lineTo(-r * 0.5, -r * 1.16);
+          ctx.lineTo(-r * 0.2, -r * 0.78);
+          ctx.lineTo(0, -r * 1.3);
+          ctx.lineTo(r * 0.2, -r * 0.78);
+          ctx.lineTo(r * 0.5, -r * 1.16);
+          ctx.lineTo(r * 0.6, -r * 0.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ff7aa2';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.68, r * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#6fc8ff';
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(side * r * 0.33, -r * 0.66, r * 0.06, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          drawSparkle(r * 0.9, -r * 1.0, r * 0.16, 'rgba(255, 216, 94, 0.9)');
+        } else if (t.id === 'unicorn') {
+          // 금빛 뿔
+          const hg = ctx.createLinearGradient(-r * 0.14, -r * 0.8, r * 0.14, -r * 1.5);
+          hg.addColorStop(0, '#ffe98a');
+          hg.addColorStop(1, '#ffc93c');
+          ctx.fillStyle = hg;
+          ctx.strokeStyle = '#e0a800';
+          ctx.lineWidth = Math.max(1, r * 0.05);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.14, -r * 0.8);
+          ctx.lineTo(0, -r * 1.52);
+          ctx.lineTo(r * 0.14, -r * 0.8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = Math.max(0.8, r * 0.04);
+          for (let i = 1; i <= 2; i++) {
+            const y = -r * (0.95 + i * 0.16);
+            const w = r * (0.1 - i * 0.024);
+            ctx.beginPath();
+            ctx.moveTo(-w, y);
+            ctx.lineTo(w, y - r * 0.03);
+            ctx.stroke();
+          }
+          // 별 볼터치
+          drawSparkle(-r * 0.6, r * 0.14, r * 0.13, 'rgba(255, 214, 120, 0.95)');
+          drawSparkle(r * 0.62, r * 0.2, r * 0.09, 'rgba(255, 255, 255, 0.85)');
+        }
+      }
+
+      function drawPuffer(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        const puff = 1 + Math.sin(state.elapsed * 6 + p.puffTimer) * 0.045;
+        ctx.scale(puff, puff);
+        const r = p.radius;
+
+        // 바늘 (부드러운 파스텔)
+        ctx.strokeStyle = '#8fbc86';
+        ctx.lineWidth = Math.max(1.6, r * 0.09);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92);
+          ctx.lineTo(Math.cos(a) * (r + r * 0.2), Math.sin(a) * (r + r * 0.2));
+          ctx.stroke();
+        }
+
+        // 몸통
+        const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.1);
+        g.addColorStop(0, '#dcf2d2');
+        g.addColorStop(0.55, '#b3dda6');
+        g.addColorStop(1, '#8ec283');
+        ctx.fillStyle = g;
+        ctx.strokeStyle = '#6f9f68';
+        ctx.lineWidth = Math.max(1.3, r * 0.07);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 볼터치
+        ctx.fillStyle = 'rgba(255, 150, 160, 0.32)';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(side * r * 0.55, r * 0.28, r * 0.2, r * 0.13, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 눈 (조금 화난 눈썹 + 반짝 하이라이트)
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = '#3f5d3a';
+          ctx.beginPath();
+          ctx.ellipse(side * r * 0.32, -r * 0.12, r * 0.14, r * 0.17, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.beginPath();
+          ctx.arc(side * r * 0.32 - r * 0.045, -r * 0.18, r * 0.065, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#4d6b45';
+          ctx.lineWidth = Math.max(1.2, r * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(side * r * 0.18, -r * 0.42);
+          ctx.lineTo(side * r * 0.46, -r * 0.32);
+          ctx.stroke();
+        }
+
+        // 삐친 입
+        ctx.strokeStyle = '#3f5d3a';
+        ctx.lineWidth = Math.max(1.1, r * 0.07);
+        ctx.lineCap = 'round';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(side * r * 0.1, r * 0.26, r * 0.1, 0, Math.PI);
+          ctx.stroke();
+        }
+
+        // 광택
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.42, -r * 0.5, r * 0.18, r * 0.12, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawUfo(u) {
+        const bob = Math.sin(u.bobPhase) * 4;
+        const r = u.radius;
+        ctx.save();
+        ctx.translate(u.x, u.y + bob);
+
+        // 은은한 빛무리
+        const halo = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.2);
+        halo.addColorStop(0, 'rgba(186, 158, 240, 0.26)');
+        halo.addColorStop(1, 'rgba(186, 158, 240, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 아래로 내려오는 부드러운 빛
+        ctx.fillStyle = 'rgba(160, 130, 220, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.5, r * 0.4);
+        ctx.lineTo(r * 0.5, r * 0.4);
+        ctx.lineTo(r * 0.9, r * 1.7);
+        ctx.lineTo(-r * 0.9, r * 1.7);
+        ctx.closePath();
+        ctx.fill();
+
+        // 유령 몸 (둥근 반투명)
+        ctx.fillStyle = 'rgba(232, 222, 255, 0.94)';
+        ctx.strokeStyle = 'rgba(150, 120, 210, 0.85)';
+        ctx.lineWidth = Math.max(1.2, r * 0.08);
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.18, r * 0.62, Math.PI, 0);
+        ctx.lineTo(r * 0.62, r * 0.16);
+        ctx.quadraticCurveTo(r * 0.42, r * 0.36, r * 0.2, r * 0.16);
+        ctx.quadraticCurveTo(0, -r * 0.04, -r * 0.2, r * 0.16);
+        ctx.quadraticCurveTo(-r * 0.42, r * 0.36, -r * 0.62, r * 0.16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 고양이 귀
+        ctx.fillStyle = 'rgba(240, 232, 255, 0.96)';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * r * 0.52, -r * 0.5);
+          ctx.lineTo(side * r * 0.62, -r * 0.92);
+          ctx.lineTo(side * r * 0.22, -r * 0.66);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 얼굴
+        ctx.fillStyle = '#5a3f7a';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(side * r * 0.22, -r * 0.2, r * 0.09, r * 0.11, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(side * r * 0.22 - r * 0.03, -r * 0.24, r * 0.035, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#5a3f7a';
+        ctx.lineWidth = Math.max(1, r * 0.06);
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(side * r * 0.075, -r * 0.02, r * 0.07, 0, Math.PI);
+          ctx.stroke();
+        }
+        // 볼터치
+        ctx.fillStyle = 'rgba(210, 160, 220, 0.4)';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(side * r * 0.4, -r * 0.02, r * 0.12, r * 0.07, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 접시(비행접시) 테두리
+        ctx.fillStyle = 'rgba(201, 182, 242, 0.95)';
+        ctx.strokeStyle = '#8e6fd8';
+        ctx.lineWidth = Math.max(1.2, r * 0.08);
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.22, r * 1.02, r * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 접시 불빛
+        for (let i = -2; i <= 2; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#ffd166' : '#ff9ecb';
+          ctx.beginPath();
+          ctx.arc(i * r * 0.38, r * 0.28 + Math.abs(i) * r * 0.02, r * 0.075, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawCloud(c) {
+        const alpha = Math.max(0, 0.92 * (1 - c.wipeProgress));
+        if (alpha <= 0.02) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#fff8ec';
+        ctx.strokeStyle = '#f3ddc0';
+        ctx.lineWidth = 2;
+        const bubbles = [
+          [-c.w * 0.3, 0, c.h * 0.42],
+          [0, -c.h * 0.18, c.h * 0.5],
+          [c.w * 0.3, 0, c.h * 0.42],
+          [0, c.h * 0.16, c.h * 0.46],
+        ];
+        for (const [bx, by, br] of bubbles) {
+          ctx.beginPath();
+          ctx.arc(c.x + bx, c.y + by, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const p of state.particles) {
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawPopups() {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const p of state.popups) {
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = '900 15px "Apple SD Gothic Neo", sans-serif';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.strokeText(p.text, p.x, p.y);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawPetals() {
+        for (const p of state.petals) {
+          ctx.globalAlpha = 0.65;
+          ctx.fillStyle = p.isHeart ? '#ff9ebb' : '#ffd6e3';
+          ctx.beginPath();
+          if (p.isHeart) {
+            const s = p.r * 0.5;
+            ctx.moveTo(p.x, p.y + s);
+            ctx.bezierCurveTo(p.x + s * 1.6, p.y - s * 0.4, p.x + s * 0.2, p.y - s * 1.5, p.x, p.y - s * 0.4);
+            ctx.bezierCurveTo(p.x - s * 0.2, p.y - s * 1.5, p.x - s * 1.6, p.y - s * 0.4, p.x, p.y + s);
+          } else {
+            ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawStageBanner() {
+        if (state.stageBannerTimer <= 0) return;
+        const alpha = Math.min(1, state.stageBannerTimer / 0.6);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 26px "Apple SD Gothic Neo", sans-serif';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        const text = `STAGE ${state.stage}`;
+        ctx.strokeText(text, width * 0.58, height * 0.3);
+        ctx.fillStyle = '#e0447a';
+        ctx.fillText(text, width * 0.58, height * 0.3);
+        ctx.font = '900 12px "Apple SD Gothic Neo", sans-serif';
+        ctx.strokeText('START!', width * 0.58, height * 0.3 + 24);
+        ctx.fillStyle = '#7d4f62';
+        ctx.fillText('START!', width * 0.58, height * 0.3 + 24);
+        ctx.restore();
+      }
+
+      // ---------- 도감 ----------
+      function renderDex() {
+        dexGrid.innerHTML = '';
+        DOLL_TYPES.forEach(t => {
+          const unlocked = unlockedDex.has(t.id);
+          const slot = document.createElement('div');
+          slot.className = 'dex-slot' + (unlocked ? '' : ' locked');
+          const emoji = document.createElement('div');
+          emoji.className = 'dex-emoji';
+          emoji.textContent = unlocked ? t.emoji : '❔';
+          const name = document.createElement('div');
+          name.textContent = unlocked ? t.name : '???';
+          const points = document.createElement('div');
+          points.textContent = unlocked ? `${t.points}점` : '미발견';
+          slot.appendChild(emoji);
+          slot.appendChild(name);
+          slot.appendChild(points);
+          dexGrid.appendChild(slot);
+        });
+        dexProgressText.textContent = `수집 현황: ${unlockedDex.size} / ${DOLL_TYPES.length}`;
+      }
+
+      function openDex() {
+        renderDex();
+        dexOverlay.classList.remove('hidden');
+        state.paused = true;
+        state.input.left = false;
+        state.input.right = false;
+      }
+
+      function closeDex() {
+        dexOverlay.classList.add('hidden');
+        if (state.running) state.paused = false;
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        soundBtn.title = soundEnabled ? '소리 켜기/끄기' : '소리 꺼짐';
+        if (soundEnabled) {
+          ensureAudio();
+          playTone(700, 'sine', 0.1, 0.1, 900);
+        }
+      }
+
+      // ---------- 입력 ----------
+      function beginGame() {
+        modalTitle.textContent = '🧸 두근두근 인형뽑기';
+        guideList.style.display = '';
+        summaryGrid.style.display = 'none';
+        startBtn.textContent = '게임 시작하기';
+        startNewGame();
+      }
+
+      function bindHold(el, key) {
+        const start = (e) => {
+          e.preventDefault();
+          if (state.running) ensureAudio();
+          state.input[key] = true;
+        };
+        const end = (e) => {
+          e.preventDefault();
+          state.input[key] = false;
+        };
+        el.addEventListener('pointerdown', start);
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        el.addEventListener('pointerleave', end);
+      }
+      bindHold(leftBtn, 'left');
+      bindHold(rightBtn, 'right');
+
+      dropBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        triggerDrop();
+      });
+      soundBtn.addEventListener('click', toggleSound);
+      dexBtn.addEventListener('click', openDex);
+      openDexFromModal.addEventListener('click', openDex);
+      closeDexBtn.addEventListener('click', closeDex);
+      startBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        beginGame();
+      });
+
+      function moveClawToPointer(clientX) {
+        if (!state.running || state.paused) return;
+        if (state.claw.phase !== 'idle' && state.claw.phase !== 'returning') return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const minX = chuteWidth + 18;
+        const maxX = width - 22;
+        state.claw.x = Math.max(minX, Math.min(maxX, x));
+        state.claw.vx = 0;
+      }
+
+      function wipeCloudsAt(clientX, clientY) {
+        if (!state.clouds.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        for (const c of state.clouds) {
+          if (Math.abs(x - c.x) < c.w * 0.62 && Math.abs(y - c.y) < c.h * 0.62) {
+            c.wipeProgress = Math.min(1, c.wipeProgress + 0.11);
+            if (Math.random() < 0.35) spawnParticles(x, y, ['#fff8ec', '#ffe9c9'], 3);
+          }
+        }
+      }
+
+      playWindow.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        ensureAudio();
+        state.input.pointerDragging = true;
+        wipeCloudsAt(e.clientX, e.clientY);
+        moveClawToPointer(e.clientX);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (state.input.pointerDragging) moveClawToPointer(e.clientX);
+        if (state.clouds.length) wipeCloudsAt(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointerup', () => {
+        state.input.pointerDragging = false;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') state.input.left = true;
+        else if (e.key === 'ArrowRight') state.input.right = true;
+        else if (e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          triggerDrop();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft') state.input.left = false;
+        if (e.key === 'ArrowRight') state.input.right = false;
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+      });
+      window.addEventListener('load', () => {
+        resizeCanvas();
+      });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(resizeCanvas, 120);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvas);
+      }
+      if (window.ResizeObserver) {
+        try {
+          const ro = new ResizeObserver(() => resizeCanvas());
+          ro.observe(playWindow);
+        } catch (err) {
+          /* ResizeObserver 없이도 동작 */
+        }
+      }
+
+      // ---------- 메인 루프 ----------
+      let lastTime = 0;
+
+      function frame(now) {
+        if (!lastTime) lastTime = now;
+        let dt = (now - lastTime) / 1000;
+        lastTime = now;
+        dt = Math.max(0, Math.min(0.05, dt));
+        update(dt);
+        drawScene();
+        requestAnimationFrame(frame);
+      }
+
+      // ---------- 초기화 ----------
+      resizeCanvas();
+      bestVal.textContent = bestScore.toLocaleString();
+      populateStage(1, true);
+      updateHud();
+      drawScene();
+      requestAnimationFrame(frame);
+
+      window.__clawGame = {
+        state,
+        beginGame,
+        triggerDrop,
+        get running() { return state.running; },
+      };
+    })();
+  </script>
+</body>
+</html>
