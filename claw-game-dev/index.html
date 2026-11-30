@@ -2035,8 +2035,22 @@ window.addEventListener('error', function(e){ window.__errs.push((e.message||'')
       window.addEventListener('resize', () => {
         resizeCanvas();
       });
+      window.addEventListener('load', () => {
+        resizeCanvas();
+      });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(resizeCanvas, 120);
+      });
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', resizeCanvas);
+      }
+      if (window.ResizeObserver) {
+        try {
+          const ro = new ResizeObserver(() => resizeCanvas());
+          ro.observe(playWindow);
+        } catch (err) {
+          /* ResizeObserver 없이도 동작 */
+        }
       }
 
       // ---------- 메인 루프 ----------
