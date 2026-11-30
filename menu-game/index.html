@@ -1028,6 +1028,7 @@ const ART = {
   const CHARACTERS = {
     euna: {
       name: '조은아',
+      josa: '가',
       idle: '오늘 점심은 나 조은아가 직접 정한다!',
       charge: '영차~ 기 모으는 중! (준비...)',
       push: '받아라! 풀스윙 회전!!',
@@ -1037,6 +1038,7 @@ const ART = {
     },
     seoyeon: {
       name: '박서연',
+      josa: '이',
       idle: '데이터 분석 완료! 맛있는 게 나올 확률 99%!',
       charge: '각도와 힘 계산 중... 하나, 둘!',
       push: '정밀 타격! 얍!!',
@@ -1046,6 +1048,7 @@ const ART = {
     },
     juyeon: {
       name: '한주연',
+      josa: '이',
       idle: '배고파서 현기증 나요~ 빨리 돌려요!',
       charge: '배고픔 파워 충전 중!! 으라차차!',
       push: '와앙!! 맛있어져라 얍!!',
@@ -1173,7 +1176,7 @@ const ART = {
     const char = CHARACTERS[selectedCharKey];
     actorSvgWrap.innerHTML = char.svg;
     speechBubble.textContent = char.idle;
-    spinBtn.textContent = `${char.name}가 힘껏 돌리기!`;
+    spinBtn.textContent = `${char.name}${char.josa} 힘껏 돌리기!`;
   }
 
   // 메뉴 칩 렌더링
