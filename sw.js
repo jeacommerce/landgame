@@ -1,7 +1,7 @@
 /* 땅거지 부자되기 4D: 인생역전 — 서비스워커
    최소 구성: 설치 시 핵심 파일 캐시, 활성화 즉시 제어(skipWaiting/clients.claim),
    탐색 요청은 네트워크 우선(실패 시 캐시), 정적 파일은 캐시 우선 + 백그라운드 갱신. */
-const CACHE = 'landgame-v1';
+const CACHE = 'landgame-v2';
 const PRECACHE = [
   './',
   './index.html',

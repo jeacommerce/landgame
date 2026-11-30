@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>땅거지 부자되기 4D: 인생역전</title>
+    <title>땅거지 부자되기 4D: 거리 승부사</title>
+
     <meta name="description" content="달동네에서 다이아몬드 펜트하우스까지! 3D 러너 인생역전 웹 게임">
 
     <!-- 카카오톡/페이스북 등 공유 미리보기 (Open Graph) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="땅거지 부자되기 4D">
     <meta property="og:url" content="https://jeacommerce.github.io/landgame/">
-    <meta property="og:title" content="땅거지 부자되기 4D: 인생역전">
+    <meta property="og:title" content="땅거지 부자되기 4D: 거리 승부사">
     <meta property="og:description" content="달동네에서 다이아몬드 펜트하우스까지! 3D 러너 인생역전 웹 게임">
     <meta property="og:image" content="https://jeacommerce.github.io/landgame/og-image.png">
     <meta property="og:image:secure_url" content="https://jeacommerce.github.io/landgame/og-image.png">
@@ -22,7 +23,7 @@
 
     <!-- 트위터/X 카드 -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="땅거지 부자되기 4D: 인생역전">
+    <meta name="twitter:title" content="땅거지 부자되기 4D: 거리 승부사">
     <meta name="twitter:description" content="달동네에서 다이아몬드 펜트하우스까지! 3D 러너 인생역전 웹 게임">
     <meta name="twitter:image" content="https://jeacommerce.github.io/landgame/og-image.png">
     <meta name="twitter:image:alt" content="땅거지 부자되기 4D 게임 플레이 화면">
@@ -67,7 +68,7 @@
             height: 100%;
             touch-action: none;
         }
-        /* 4D 감각 오버레이 (피버 스피드 라인 / 충돌 충격파 비네트) */
+        /* 4D 감각 오버레이 (피버 / 충돌 / 경찰 사이렌 경광등) */
         #fx-vignette {
             position: absolute;
             inset: 0;
@@ -77,13 +78,21 @@
             opacity: 0;
         }
         .vignette-damage {
-            background: radial-gradient(circle, transparent 45%, rgba(239, 68, 68, 0.78) 100%);
+            background: radial-gradient(circle, transparent 45%, rgba(239, 68, 68, 0.8) 100%);
             opacity: 1 !important;
         }
         .vignette-fever {
             background: radial-gradient(circle, transparent 52%, rgba(250, 204, 21, 0.45) 85%, rgba(56, 189, 248, 0.65) 100%);
             opacity: 1 !important;
             animation: feverPulse 0.6s infinite alternate;
+        }
+        .vignette-siren {
+            opacity: 1 !important;
+            animation: sirenFlash 0.55s infinite alternate;
+        }
+        @keyframes sirenFlash {
+            0% { background: radial-gradient(circle, transparent 52%, rgba(239, 68, 68, 0.55) 100%); }
+            100% { background: radial-gradient(circle, transparent 52%, rgba(59, 130, 246, 0.55) 100%); }
         }
         @keyframes feverPulse {
             from { transform: scale(1); }
@@ -97,8 +106,8 @@
             overscroll-behavior: contain;
         }
         .modal-box {
-            max-height: 80vh;
-            max-height: 80dvh;
+            max-height: 82vh;
+            max-height: 82dvh;
             touch-action: pan-y;
         }
         ::-webkit-scrollbar {
@@ -140,6 +149,10 @@
             white-space: nowrap;
             z-index: 8;
         }
+        /* 야바위 컵 애니메이션 */
+        .yabawi-cup {
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
     </style>
     <script>
         // 서비스워커 등록 (PWA: 홈 화면 설치·오프라인 폴백)
@@ -158,13 +171,13 @@
     <!-- Three.js 3D/4D 렌더링 캔버스 -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- 4D 충격파 / 스피드 비네트 레이어 -->
+    <!-- 4D 충격파 / 피버 / 사이렌 경광등 비네트 레이어 -->
     <div id="fx-vignette"></div>
 
     <!-- 3D 좌표 투영 플로팅 텍스트 컨테이너 -->
     <div id="floating-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
 
-    <!-- 상단 HUD: 동네 정보, 이사하기, 자산, 체력(배고픔), 피버 게이지 -->
+    <!-- 상단 HUD: 동네 정보, 이사하기, 자산, 체력/피버/추격경보 -->
     <div class="absolute top-0 left-0 w-full p-2.5 sm:p-4 pointer-events-none flex flex-col gap-2 z-20">
         <div class="flex justify-between items-start gap-2">
             <!-- 좌측: 현재 동네 & 다음 이사 목표 -->
@@ -206,7 +219,7 @@
 
                 <div class="flex items-center gap-1.5">
                     <div id="shield-badge" class="hidden bg-cyan-600/90 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow border border-cyan-300">
-                        🛡️ 보호막 x1
+                        🛡️ 보호막
                     </div>
                     <div id="combo-badge" class="hidden bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow border border-yellow-200">
                         0 COMBO
@@ -221,11 +234,12 @@
             </div>
         </div>
 
-        <!-- 중단 생존 HUD: 배고픔(체력) 게이지 & 4D 하이퍼 피버 게이지 -->
-        <div class="flex gap-2 max-w-md w-full mx-auto">
-            <div class="flex-1 bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2.5 border border-white/15">
+        <!-- 중단 3종 상태 바: 배고픔(체력) / 4D 피버 / 단속 추격 경보 -->
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 max-w-xl w-full mx-auto">
+            <!-- 1. 배고픔 -->
+            <div class="bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2 border border-white/15">
                 <div class="flex justify-between items-center text-[10px] sm:text-xs text-white mb-0.5">
-                    <span class="font-bold text-emerald-300">🍙 배고픔(체력)</span>
+                    <span class="font-bold text-emerald-300 truncate">🍙 체력</span>
                     <span id="stamina-text" class="font-bold">100%</span>
                 </div>
                 <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
@@ -233,26 +247,56 @@
                 </div>
             </div>
 
-            <div class="flex-1 bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2.5 border border-white/15">
+            <!-- 2. 4D 피버 -->
+            <div class="bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2 border border-white/15">
                 <div class="flex justify-between items-center text-[10px] sm:text-xs text-white mb-0.5">
-                    <span id="fever-label" class="font-bold text-amber-300">⚡ 4D 하이퍼 피버</span>
+                    <span id="fever-label" class="font-bold text-amber-300 truncate">⚡ 피버</span>
                     <span id="fever-text" class="font-bold">0%</span>
                 </div>
                 <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
                     <div id="fever-bar" class="bg-gradient-to-r from-amber-400 via-orange-500 to-cyan-400 h-full transition-all duration-150" style="width: 0%"></div>
                 </div>
             </div>
+
+            <!-- 3. 추격 경보 게이지 -->
+            <div class="bg-slate-900/85 backdrop-blur-sm rounded-xl p-1.5 px-2 border border-white/15">
+                <div class="flex justify-between items-center text-[10px] sm:text-xs text-white mb-0.5">
+                    <span id="chase-label" class="font-bold text-rose-400 truncate">🚨 단속위험</span>
+                    <span id="chase-text" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                    <div id="chase-bar" class="bg-gradient-to-r from-rose-500 to-blue-500 h-full transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 보스 추격전 전용 긴급 배너 -->
+        <div id="chase-banner" class="hidden max-w-md w-full mx-auto bg-gradient-to-r from-red-600 via-slate-900 to-blue-600 text-white rounded-2xl p-2 px-3 shadow-2xl border-2 border-yellow-300 flex items-center justify-between gap-2 animate-pulse">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🚨</span>
+                <div>
+                    <div id="chaser-name" class="text-xs sm:text-sm font-bold text-yellow-300">불법노점 단속반 추격 중!</div>
+                    <div class="text-[10px] sm:text-xs text-white">남은 생존: <b id="chase-remain-sec">15.0초</b> · 거리: <b id="chase-dist-text">보통</b></div>
+                </div>
+            </div>
+            <span class="text-xs font-bold bg-black/50 px-2 py-1 rounded-lg">잡히면 -40%</span>
         </div>
     </div>
 
-    <!-- 하단 조작 안내 & 능력치 상점 버튼 -->
-    <div class="absolute bottom-4 left-3 right-3 sm:left-5 sm:right-5 z-20 flex justify-between items-end pointer-events-none">
-        <div class="bg-slate-900/80 backdrop-blur-md text-white px-3 py-2 rounded-2xl text-[11px] sm:text-xs border border-white/15 max-w-[58%] shadow-lg">
+    <!-- 하단 컨트롤 바: 조작 안내 / 추격전 돈다발 투척 / 능력치 상점 -->
+    <div class="absolute bottom-4 left-3 right-3 sm:left-5 sm:right-5 z-20 flex justify-between items-end gap-2 pointer-events-none">
+        <div class="bg-slate-900/80 backdrop-blur-md text-white px-3 py-2 rounded-2xl text-[11px] sm:text-xs border border-white/15 max-w-[44%] sm:max-w-[45%] shadow-lg">
             <div class="text-yellow-300 font-bold truncate" id="town-resource-desc">10원 · 100원 · 500원</div>
-            <div class="text-slate-300 text-[10px] mt-0.5">좌우 스와이프(←→) · 위 점프(↑) · 아래 슬라이드(↓)</div>
+            <div class="text-slate-300 text-[10px] mt-0.5">좌우(←→) · 점프(↑) · 슬라이드(↓)</div>
         </div>
 
-        <button id="open-shop-btn" class="pointer-events-auto btn-bounce bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-bold py-2.5 px-4 sm:py-3.5 sm:px-6 rounded-2xl shadow-[0_5px_0_#b45309] active:shadow-[0_2px_0_#b45309] active:translate-y-1 border-2 border-yellow-200 flex items-center gap-2 text-sm sm:text-lg transition-all">
+        <!-- 보스 추격전 전용: 돈다발 뇌물 투척 버튼 -->
+        <button id="throw-bribe-btn" class="hidden pointer-events-auto btn-bounce bg-gradient-to-b from-rose-500 to-red-700 hover:from-rose-400 hover:to-red-600 text-white font-bold py-2.5 px-3.5 sm:py-3.5 sm:px-5 rounded-2xl shadow-[0_5px_0_#7f1d1d] border-2 border-yellow-300 flex flex-col items-center leading-tight animate-bounce">
+            <span class="text-xs sm:text-base">💸 돈다발 투척!</span>
+            <span id="bribe-cost-label" class="text-[10px] text-yellow-200">-1,000원 (거리벌리기)</span>
+        </button>
+
+        <button id="open-shop-btn" class="pointer-events-auto btn-bounce bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-bold py-2.5 px-4 sm:py-3.5 sm:px-6 rounded-2xl shadow-[0_5px_0_#b45309] active:shadow-[0_2px_0_#b45309] active:translate-y-1 border-2 border-yellow-200 flex items-center gap-2 text-sm sm:text-lg transition-all shrink-0">
             <span>🛒</span>
             <span>능력치 상점</span>
             <span id="shop-badge" class="hidden w-3 h-3 bg-red-500 rounded-full animate-ping"></span>
@@ -260,7 +304,59 @@
     </div>
 
     <!-- ======================================================================
-         모달 1: 동네 이사하기 지도 (모바일 터치 스크롤 지원)
+         모달 1: 길거리 돌발 NPC & 미니 도박(야바위 3컵 / 복권 / 가방 / 자판기)
+         ====================================================================== -->
+    <div id="event-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-40 flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-box bg-slate-900 text-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-purple-400 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 p-4 flex items-center gap-3 shrink-0">
+                <div id="event-npc-icon" class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-3xl shrink-0 border border-white/25">
+                    🎩
+                </div>
+                <div>
+                    <div class="text-[11px] font-bold text-yellow-300">⚡ 길거리 돌발 승부 이벤트!</div>
+                    <h2 id="event-title" class="text-lg sm:text-xl font-bold leading-tight">뒷골목 야바위꾼</h2>
+                </div>
+            </div>
+
+            <div class="modal-scroll-area p-4 sm:p-5 flex-1 flex flex-col gap-4">
+                <p id="event-desc" class="text-sm text-slate-200 leading-relaxed bg-slate-800/90 p-3.5 rounded-2xl border border-slate-700">
+                    "이봐 거지 양반! 딱 한 판만 당겨보겠나? 황금 구슬이 든 컵을 맞추면 판돈의 3배를 주지!"
+                </p>
+
+                <!-- 실제 야바위 3컵 미니게임 영역 -->
+                <div id="yabawi-stage" class="hidden bg-slate-800 rounded-2xl p-4 border-2 border-amber-400/60 text-center">
+                    <div id="yabawi-guide" class="text-xs sm:text-sm font-bold text-yellow-300 mb-3">
+                        황금 구슬 위치를 잘 기억하세요!
+                    </div>
+                    <div class="relative h-28 flex items-center justify-around px-2">
+                        <button data-cup="0" class="yabawi-cup w-20 h-24 rounded-t-3xl rounded-b-lg bg-gradient-to-b from-red-500 to-red-800 border-2 border-yellow-300 shadow-lg flex flex-col items-center justify-center text-3xl font-bold relative">
+                            <span>🥤</span>
+                            <span class="cup-ball hidden absolute -bottom-1 text-xl">🟡</span>
+                        </button>
+                        <button data-cup="1" class="yabawi-cup w-20 h-24 rounded-t-3xl rounded-b-lg bg-gradient-to-b from-red-500 to-red-800 border-2 border-yellow-300 shadow-lg flex flex-col items-center justify-center text-3xl font-bold relative">
+                            <span>🥤</span>
+                            <span class="cup-ball hidden absolute -bottom-1 text-xl">🟡</span>
+                        </button>
+                        <button data-cup="2" class="yabawi-cup w-20 h-24 rounded-t-3xl rounded-b-lg bg-gradient-to-b from-red-500 to-red-800 border-2 border-yellow-300 shadow-lg flex flex-col items-center justify-center text-3xl font-bold relative">
+                            <span>🥤</span>
+                            <span class="cup-ball hidden absolute -bottom-1 text-xl">🟡</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 결과 메시지 표시 박스 -->
+                <div id="event-result-box" class="hidden rounded-2xl p-3.5 text-center font-bold text-base border-2"></div>
+
+                <!-- 선택지 버튼 컨테이너 -->
+                <div id="event-choices" class="flex flex-col gap-2.5">
+                    <!-- JS 동적 버튼 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         모달 2: 동네 이사하기 지도 (모바일 터치 스크롤 지원)
          ====================================================================== -->
     <div id="move-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-4">
         <div class="modal-box bg-slate-50 w-full max-w-lg rounded-3xl shadow-2xl border-4 border-sky-500 overflow-hidden flex flex-col">
@@ -269,7 +365,7 @@
                     <span class="text-2xl">🗺️</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold leading-tight">이사하기 (4D 동네 지도)</h2>
-                        <p class="text-xs text-sky-100">부자 동네일수록 속도·위험도↑ 보상 가치 폭등!</p>
+                        <p class="text-xs text-sky-100">부자 동네일수록 단속이 거세지지만 보상 가치가 폭등합니다!</p>
                     </div>
                 </div>
                 <button id="close-move-btn" class="bg-white/20 hover:bg-white/30 text-white w-9 h-9 rounded-full flex items-center justify-center text-xl font-bold btn-bounce shrink-0">
@@ -289,7 +385,7 @@
     </div>
 
     <!-- ======================================================================
-         모달 2: 능력치 상점 (모바일 터치 스크롤 지원)
+         모달 3: 능력치 상점 (모바일 터치 스크롤 지원)
          ====================================================================== -->
     <div id="shop-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-4">
         <div class="modal-box bg-amber-50 w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-500 overflow-hidden flex flex-col">
@@ -315,7 +411,7 @@
     </div>
 
     <!-- ======================================================================
-         모달 3: 데이터 초기화 확인
+         모달 4: 데이터 초기화 확인
          ====================================================================== -->
     <div id="reset-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-red-500">
@@ -347,21 +443,21 @@
          ====================================================================== -->
     <div id="start-overlay" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-40 flex items-center justify-center p-4">
         <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center shadow-2xl border-4 border-amber-400">
-            <div class="text-4xl sm:text-5xl mb-2">🏃‍♂️🪙 ➡️ 🥈 ➡️ 🥇 ➡️ 💎</div>
+            <div class="text-4xl sm:text-5xl mb-2">🏃‍♂️🪙 🎩 야바위 · 🚨 추격전</div>
             <h1 class="text-2xl sm:text-3xl font-bold text-yellow-400 mb-1">땅거지 부자되기 4D</h1>
-            <div class="text-sm font-bold text-cyan-300 mb-3">~ 입체 인생역전 하드코어 러너 ~</div>
+            <div class="text-sm font-bold text-purple-300 mb-3">~ 거리 승부사 & 보스 추격 에디션 ~</div>
             <p class="text-slate-300 text-xs sm:text-sm mb-4 leading-relaxed">
                 3차선 입체 거리를 질주하며 동전·은괴·금괴·다이아를 줍고,<br>
-                <b>점프와 슬라이딩</b>으로 장애물을 피해 부자 동네로 이사하세요!
+                <b>길거리 도박 승부</b>와 <b>단속반 추격전</b>을 뚫어 부자 동네로 이사하세요!
             </p>
             <div class="bg-slate-800/90 rounded-2xl p-3 mb-5 text-xs text-left text-slate-200 space-y-1.5 border border-slate-700">
-                <p>🕹️ <b>입체 조작:</b> 좌우 이동(←→) / 점프(↑/Space) / 슬라이드(↓)</p>
-                <p>🚧 <b>하드코어 회피:</b> 낮은 바리케이드는 <b>점프</b>, 높은 레이저·현수막은 <b>슬라이드</b>!</p>
-                <p>💥 <b>충돌 페널티:</b> 부딪히면 자산 <b>25%</b> 손실! 배고픔 탈진 시 <b>30%</b> 손실!</p>
-                <p>⚡ <b>4D 피버:</b> 게이지 100% 시 전방 장애물이 초대형 금·다이아로 변환!</p>
+                <p>🕹️ <b>입체 조작:</b> 좌우(←→) / 점프(↑) / 슬라이드(↓)</p>
+                <p>🎩 <b>돌발 NPC 이벤트:</b> 보라색 게이트 통과 시 <b>야바위·복권·가방</b> 승부!</p>
+                <p>🚨 <b>보스 추격전:</b> 사이렌 경보 시 15초 생존하거나 <b>[돈다발 투척]</b>!</p>
+                <p>💥 <b>생존 주의:</b> 충돌 시 자산 25% 손실, 추격자에게 잡히면 40% 압수!</p>
             </div>
             <button id="start-game-btn" class="w-full btn-bounce bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold py-3.5 rounded-2xl text-xl shadow-lg border-2 border-yellow-200">
-                4D 질주 시작하기!
+                4D 거리 승부 시작!
             </button>
         </div>
     </div>
@@ -499,6 +595,41 @@ class SoundManager {
         osc.stop(now + 0.4);
     }
 
+    playSiren() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.linearRampToValueAtTime(920, now + 0.25);
+        osc.frequency.linearRampToValueAtTime(620, now + 0.5);
+        osc.frequency.linearRampToValueAtTime(920, now + 0.75);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.82);
+    }
+
+    playEventEncounter() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.06);
+            gain.gain.setValueAtTime(0.16, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.24);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.25);
+        });
+    }
+
     playShieldBreak() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
@@ -582,10 +713,11 @@ const NEIGHBORHOODS = [
         currencyIcon: '🪙',
         unlockCost: 0,
         baseSpeed: 24,
-        hungerDrain: 3.4,
-        obstacleRate: 0.48,
+        hungerDrain: 3.3,
+        obstacleRate: 0.46,
+        chaserName: '골목 삥뜯기 양아치',
         subtitle: '10원 구리동전 · 100원 은빛동전 · 500원 왕동전',
-        desc: '어두운 벽돌 골목길! 바리케이드는 점프하고 높은 현수막은 슬라이딩으로 통과하세요.',
+        desc: '어두운 벽돌 골목길! 야바위꾼과 골목 양아치 추격전을 뚫고 동전을 모으세요.',
         skyHex: 0x1a1625,
         fogHex: 0x241e33,
         roadHex: 0x2b2b33,
@@ -608,10 +740,11 @@ const NEIGHBORHOODS = [
         currencyIcon: '🥈',
         unlockCost: 500000, // 50만 원 해금
         baseSpeed: 30,
-        hungerDrain: 4.3,
-        obstacleRate: 0.56,
+        hungerDrain: 4.2,
+        obstacleRate: 0.54,
+        chaserName: '불법노점 기동 단속반',
         subtitle: '순은 은화(1만) · 실버 반지(5만) · 1kg 은괴(25만)',
-        desc: '네온사인이 빛나는 비 젖은 상가거리! 빠른 속도와 순찰 경비원을 돌파하세요.',
+        desc: '네온사인이 빛나는 상가거리! 단속반 사이렌을 피해 순은과 은괴를 수집하세요.',
         skyHex: 0x0b192c,
         fogHex: 0x102a45,
         roadHex: 0x1e293b,
@@ -634,10 +767,11 @@ const NEIGHBORHOODS = [
         currencyIcon: '🥇',
         unlockCost: 30000000, // 3,000만 원 해금
         baseSpeed: 36,
-        hungerDrain: 5.2,
-        obstacleRate: 0.64,
+        hungerDrain: 5.1,
+        obstacleRate: 0.62,
+        chaserName: '청담 사설 경호실장',
         subtitle: '24K 금화(80만) · 순금 골드바(350만) · 황금 왕관(1,500만)',
-        desc: '대리석 레드카펫과 황금 스포트라이트가 쏟아지는 명품거리! 순금이 바닥에 가득합니다.',
+        desc: '레드카펫과 황금 조명이 쏟아지는 명품거리! 순금 골드바와 왕관이 떨어집니다.',
         skyHex: 0x291808,
         fogHex: 0x3d230a,
         roadHex: 0x6b141a,
@@ -660,10 +794,11 @@ const NEIGHBORHOODS = [
         currencyIcon: '💎',
         unlockCost: 1500000000, // 15억 원 해금
         baseSpeed: 43,
-        hungerDrain: 6.2,
-        obstacleRate: 0.72,
+        hungerDrain: 6.0,
+        obstacleRate: 0.70,
+        chaserName: '특별 세무조사 특공대',
         subtitle: '황실 루비(4,000만) · 100캐럿 다이아(1.5억) · 블랙카드(5억)',
-        desc: '오로라가 빛나는 하늘 위 유리 스카이브릿지! 극한의 스피드와 보안 레이저를 뚫으세요.',
+        desc: '하늘 위 스카이브릿지! 특공대 추격을 뿌리치고 전설의 보석을 독차지하세요.',
         skyHex: 0x09061f,
         fogHex: 0x130d38,
         roadHex: 0x111936,
@@ -681,9 +816,9 @@ const NEIGHBORHOODS = [
 ];
 
 const FOOD_ITEMS = [
-    { id: 'food_gimbap', name: '삼각김밥', restore: 24, emoji: '🍙', color: 0xf8fafc, weight: 10 },
-    { id: 'food_ramen', name: '컵라면', restore: 42, emoji: '🍜', color: 0xf97316, weight: 6 },
-    { id: 'food_bento', name: '황제 도시락', restore: 75, emoji: '🍱', color: 0xef4444, weight: 3 }
+    { id: 'food_gimbap', name: '삼각김밥', restore: 25, emoji: '🍙', color: 0xf8fafc, weight: 10 },
+    { id: 'food_ramen', name: '컵라면', restore: 44, emoji: '🍜', color: 0xf97316, weight: 6 },
+    { id: 'food_bento', name: '황제 도시락', restore: 78, emoji: '🍱', color: 0xef4444, weight: 3 }
 ];
 
 const UPGRADES = [
@@ -744,11 +879,12 @@ const UPGRADES = [
  * 3. 게임 상태 & 저장 관리
  * ============================================================================
  */
-const SAVE_KEY = 'beggar_to_rich_4d_v1';
-const LANES = [-2.6, 0, 2.6]; // 3개 입체 차선 X 좌표
+const SAVE_KEY = 'beggar_to_rich_4d_v2';
+const LANES = [-2.6, 0, 2.6];
 
 const state = {
     started: false,
+    pausedByEvent: false, // 돌발 NPC 이벤트 팝업 열림 시 일시정지
     money: 0,
     currentTownIndex: 0,
     unlockedTowns: [true, false, false, false],
@@ -756,21 +892,27 @@ const state = {
     combo: 0,
     feverGauge: 0,
     feverTimer: 0,
+    // 2번 시스템: 보스 추격전 상태
+    chaseGauge: 0,      // 0 ~ 100
+    chaseActive: false,
+    chaseTimer: 0,      // 남은 추격 시간 (15초)
+    chaserDistance: 5.5,// 추격자와의 거리 (0 이하면 체포, 10 이상이면 따돌림 성공!)
+    // 타격 & 연출
     stunTimer: 0,
     hitstopTimer: 0,
     shakeTimer: 0,
     vignetteTimer: 0,
     spawnDistAcc: 0,
+    rowCounter: 0,
     entities: [],
     particles3D: [],
     floatingPopups: [],
     pets3D: [],
-    keys: {},
     touchStart: null
 };
 
 const playerState = {
-    laneIndex: 1, // 0: 좌, 1: 중, 2: 우
+    laneIndex: 1,
     x: 0,
     y: 0,
     vy: 0,
@@ -828,6 +970,9 @@ function resetGame() {
     state.combo = 0;
     state.feverGauge = 0;
     state.feverTimer = 0;
+    state.chaseGauge = 0;
+    state.chaseActive = false;
+    state.chaseTimer = 0;
     state.stunTimer = 0;
     playerState.laneIndex = 1;
     playerState.x = 0;
@@ -840,6 +985,7 @@ function resetGame() {
         u.level = (u.id === 'pet' || u.id === 'shield') ? 0 : 1;
     });
 
+    if (chaserGroup) chaserGroup.visible = false;
     clearAll3DEntities();
     applyNeighborhoodEnvironment(0);
     rebuildPlayerMesh();
@@ -855,13 +1001,14 @@ function getStats() {
 
     let speed = town.baseSpeed;
     if (state.feverTimer > 0) speed *= 1.48;
+    else if (state.chaseActive) speed *= 1.24; // 추격전 시 도주 질주 가속
     if (state.stunTimer > 0) speed = 0;
 
     let magnetRadius = 1.3 + (magnetLv - 1) * 0.25;
     if (state.feverTimer > 0) magnetRadius = Math.max(magnetRadius * 1.9, 6.2);
 
     const incomeMult = 1 + (incomeLv - 1) * 0.55;
-    const hungerDrain = Math.max(1.6, town.hungerDrain - (staminaLv - 1) * 0.16);
+    const hungerDrain = Math.max(1.5, town.hungerDrain - (staminaLv - 1) * 0.16);
     const foodBonus = 1 + (staminaLv - 1) * 0.12;
 
     return { speed, magnetRadius, incomeMult, hungerDrain, foodBonus };
@@ -869,7 +1016,7 @@ function getStats() {
 
 /**
  * ============================================================================
- * 4. Three.js 3D 씬, 조명, 안개, 주인공 & 가죽재킷 말티즈 모델링
+ * 4. Three.js 3D 씬, 조명, 추격자 차량, 주인공 & 가죽재킷 말티즈 모델링
  * ============================================================================
  */
 const canvas = document.getElementById('gameCanvas');
@@ -887,7 +1034,6 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 camera.position.set(0, 4.8, 7.6);
 camera.lookAt(0, 1.5, -12);
 
-// 조명 시스템
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.75);
 scene.add(hemiLight);
 
@@ -909,14 +1055,12 @@ const feverPointLight = new THREE.PointLight(0xfacc15, 0, 18);
 feverPointLight.position.set(0, 3.5, 1);
 scene.add(feverPointLight);
 
-// 3D 도로 & 주변 배경 그룹
 const envGroup = new THREE.Group();
 scene.add(envGroup);
 
 let roadMesh, groundMesh, laneDividers = [], sideProps = [], ambientDustMesh;
 
 function buildEnvironment() {
-    // 바닥 대지
     const groundGeo = new THREE.PlaneGeometry(160, 220);
     const groundMat = new THREE.MeshStandardMaterial({ color: 0x1e1b24, roughness: 0.9 });
     groundMesh = new THREE.Mesh(groundGeo, groundMat);
@@ -925,7 +1069,6 @@ function buildEnvironment() {
     groundMesh.receiveShadow = true;
     envGroup.add(groundMesh);
 
-    // 3차선 메인 도로
     const roadGeo = new THREE.BoxGeometry(8.6, 0.12, 220);
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x2b2b33, roughness: 0.65, metalness: 0.15 });
     roadMesh = new THREE.Mesh(roadGeo, roadMat);
@@ -933,7 +1076,6 @@ function buildEnvironment() {
     roadMesh.receiveShadow = true;
     envGroup.add(roadMesh);
 
-    // 차선 점선 및 도로 연석
     const stripeGeo = new THREE.BoxGeometry(0.14, 0.03, 2.4);
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
     for (let z = 10; z > -150; z -= 6) {
@@ -945,7 +1087,6 @@ function buildEnvironment() {
         });
     }
 
-    // 도로 양옆 건물/가로등 프롭
     for (let z = 8; z > -150; z -= 10) {
         [-1, 1].forEach(side => {
             const propGroup = new THREE.Group();
@@ -958,7 +1099,6 @@ function buildEnvironment() {
             building.receiveShadow = true;
             propGroup.add(building);
 
-            // 가로등 기둥 + 발광 램프
             const poleGeo = new THREE.CylinderGeometry(0.08, 0.11, 4.4, 8);
             const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 });
             const pole = new THREE.Mesh(poleGeo, poleMat);
@@ -978,7 +1118,6 @@ function buildEnvironment() {
         });
     }
 
-    // 4D 공기 중 부유 먼지/금가루 입자
     const dustCount = 220;
     const dustGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(dustCount * 3);
@@ -1011,7 +1150,44 @@ function applyNeighborhoodEnvironment(index) {
     });
 }
 
-// 주인공 3D 캐릭터 조립 (백뷰에서 의상 진화 확인 가능)
+// 3D 보스 추격자 차량 & 경광등 메쉬 (플레이어 등 뒤에서 위협적으로 쫓아옴)
+const chaserGroup = new THREE.Group();
+chaserGroup.visible = false;
+scene.add(chaserGroup);
+let sirenRedMesh, sirenBlueMesh;
+
+function buildChaserMesh() {
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 1.05, 3.2),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.6 })
+    );
+    body.position.y = 0.75;
+    chaserGroup.add(body);
+
+    const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(1.85, 0.75, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 })
+    );
+    cabin.position.set(0, 1.55, -0.1);
+    chaserGroup.add(cabin);
+
+    // 적색/청색 경광등
+    sirenRedMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.24, 0.35),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    sirenRedMesh.position.set(-0.42, 2.02, -0.2);
+    chaserGroup.add(sirenRedMesh);
+
+    sirenBlueMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.24, 0.35),
+        new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
+    );
+    sirenBlueMesh.position.set(0.42, 2.02, -0.2);
+    chaserGroup.add(sirenBlueMesh);
+}
+
+// 주인공 3D 캐릭터 조립
 const playerGroup = new THREE.Group();
 scene.add(playerGroup);
 let leftLegMesh, rightLegMesh, leftArmMesh, rightArmMesh, torsoMesh, headMesh, shieldSphereMesh;
@@ -1022,7 +1198,7 @@ function rebuildPlayerMesh() {
     }
     const town = NEIGHBORHOODS[state.currentTownIndex];
 
-    let coatColor = 0x78716c; // 거지 누더기
+    let coatColor = 0x78716c;
     let pantsColor = 0x44403c;
     if (town.outfit === 'casual') { coatColor = 0x0284c7; pantsColor = 0x1e293b; }
     if (town.outfit === 'suit') { coatColor = 0x111827; pantsColor = 0x090d16; }
@@ -1036,7 +1212,6 @@ function rebuildPlayerMesh() {
     });
     const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
 
-    // 다리
     const legGeo = new THREE.BoxGeometry(0.28, 0.75, 0.28);
     leftLegMesh = new THREE.Mesh(legGeo, pantsMat);
     leftLegMesh.position.set(-0.2, 0.38, 0);
@@ -1048,14 +1223,12 @@ function rebuildPlayerMesh() {
     rightLegMesh.castShadow = true;
     playerGroup.add(rightLegMesh);
 
-    // 몸통
     const torsoGeo = new THREE.BoxGeometry(0.76, 0.88, 0.44);
     torsoMesh = new THREE.Mesh(torsoGeo, coatMat);
     torsoMesh.position.set(0, 1.15, 0);
     torsoMesh.castShadow = true;
     playerGroup.add(torsoMesh);
 
-    // 누더기 기운 패치 (Stage 1)
     if (town.outfit === 'beggar') {
         const patch = new THREE.Mesh(
             new THREE.BoxGeometry(0.24, 0.24, 0.04),
@@ -1065,7 +1238,6 @@ function rebuildPlayerMesh() {
         playerGroup.add(patch);
     }
 
-    // 황금/왕실 망토 (Stage 3, 4)
     if (town.outfit === 'suit' || town.outfit === 'emperor') {
         const capeGeo = new THREE.BoxGeometry(0.84, 1.05, 0.08);
         const capeMat = new THREE.MeshStandardMaterial({
@@ -1078,7 +1250,6 @@ function rebuildPlayerMesh() {
         playerGroup.add(cape);
     }
 
-    // 팔
     const armGeo = new THREE.BoxGeometry(0.22, 0.72, 0.22);
     leftArmMesh = new THREE.Mesh(armGeo, coatMat);
     leftArmMesh.position.set(-0.52, 1.16, 0);
@@ -1090,7 +1261,6 @@ function rebuildPlayerMesh() {
     rightArmMesh.castShadow = true;
     playerGroup.add(rightArmMesh);
 
-    // 머리 & 머리카락
     const headGeo = new THREE.BoxGeometry(0.56, 0.56, 0.56);
     headMesh = new THREE.Mesh(headGeo, skinMat);
     headMesh.position.set(0, 1.88, 0);
@@ -1103,7 +1273,6 @@ function rebuildPlayerMesh() {
     hair.position.set(0, 1.96, 0.03);
     playerGroup.add(hair);
 
-    // 황금 왕관 (Stage 4)
     if (town.outfit === 'emperor') {
         const crownGeo = new THREE.CylinderGeometry(0.26, 0.22, 0.24, 6);
         const crownMat = new THREE.MeshStandardMaterial({
@@ -1117,7 +1286,6 @@ function rebuildPlayerMesh() {
         playerGroup.add(crown);
     }
 
-    // 방어 보호막 구체 (Shield 보유 시 표시)
     const shieldGeo = new THREE.SphereGeometry(1.45, 20, 20);
     const shieldMat = new THREE.MeshBasicMaterial({
         color: 0x22d3ee,
@@ -1131,33 +1299,27 @@ function rebuildPlayerMesh() {
     playerGroup.add(shieldSphereMesh);
 }
 
-/**
- * 검정 가죽 바이커 재킷 + 금목걸이를 착용한 흰 말티즈 강아지 3D 모델
- */
+// 검정 가죽 바이커 재킷 + 금목걸이를 착용한 흰 말티즈 강아지 3D 모델
 function createLeatherJacketMaltese() {
     const dog = new THREE.Group();
     const whiteFur = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
     const leatherMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.28, metalness: 0.45 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x713f12, metalness: 0.9, roughness: 0.15 });
 
-    // 검정 가죽 바이커 재킷을 입은 몸통
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.62), leatherMat);
     body.position.set(0, 0.34, 0);
     body.castShadow = true;
     dog.add(body);
 
-    // 가죽 재킷 은색 지퍼/벨트 디테일
     const belt = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.1), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }));
     belt.position.set(0, 0.24, 0.12);
     dog.add(belt);
 
-    // 블링블링 금목걸이 체인
     const chain = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 8, 16), goldMat);
     chain.rotation.x = Math.PI / 2.3;
     chain.position.set(0, 0.44, -0.22);
     dog.add(chain);
 
-    // 흰 말티즈 머리 & 접힌 귀
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.36), whiteFur);
     head.position.set(0, 0.56, -0.26);
     head.castShadow = true;
@@ -1171,7 +1333,6 @@ function createLeatherJacketMaltese() {
     earR.position.set(0.22, 0.52, -0.24);
     dog.add(earR);
 
-    // 다리 4개
     const legGeo = new THREE.BoxGeometry(0.1, 0.22, 0.1);
     [[-0.13, -0.18], [0.13, -0.18], [-0.13, 0.18], [0.13, 0.18]].forEach(([lx, lz]) => {
         const leg = new THREE.Mesh(legGeo, whiteFur);
@@ -1179,7 +1340,6 @@ function createLeatherJacketMaltese() {
         dog.add(leg);
     });
 
-    // 흰 꼬리
     const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.2, 0.09), whiteFur);
     tail.position.set(0, 0.48, 0.34);
     tail.rotation.x = 0.45;
@@ -1199,7 +1359,6 @@ function syncPuppyPets() {
         state.pets3D.push({
             mesh,
             offsetX,
-            dartTarget: null,
             phase: idx * 1.7
         });
     }
@@ -1207,7 +1366,348 @@ function syncPuppyPets() {
 
 /**
  * ============================================================================
- * 5. 3D 재화 · 음식 · 하드코어 장애물(점프/슬라이드/순찰) 스폰 및 파티클
+ * 5. 1번 시스템: 길거리 돌발 NPC & 실제 야바위 3컵 미니게임 로직
+ * ============================================================================
+ */
+let activeEventType = null;
+let yabawiWinningCup = 1;
+let yabawiBetAmount = 0;
+let yabawiLocked = true;
+
+function createEventGateMesh() {
+    const group = new THREE.Group();
+    const archMat = new THREE.MeshStandardMaterial({
+        color: 0xa855f7,
+        emissive: 0x6b21a8,
+        emissiveIntensity: 0.9,
+        metalness: 0.6,
+        roughness: 0.2
+    });
+    const pillarGeo = new THREE.CylinderGeometry(0.16, 0.16, 2.8, 12);
+    const pL = new THREE.Mesh(pillarGeo, archMat);
+    pL.position.set(-1.0, 1.4, 0);
+    const pR = new THREE.Mesh(pillarGeo, archMat);
+    pR.position.set(1.0, 1.4, 0);
+
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.35, 0.35), archMat);
+    topBar.position.set(0, 2.75, 0);
+
+    // 중앙 회전 미스터리 큐브
+    const mysteryBox = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.55, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.8 })
+    );
+    mysteryBox.position.set(0, 1.4, 0);
+    group.add(pL, pR, topBar, mysteryBox);
+    group.userData = { mysteryBox };
+    return group;
+}
+
+function triggerStreetEvent() {
+    state.pausedByEvent = true;
+    sound.playEventEncounter();
+
+    const eventTypes = ['yabawi', 'lottery', 'briefcase', 'vending'];
+    activeEventType = eventTypes[Math.floor(Math.random() * eventTypes.length)];
+
+    const modal = document.getElementById('event-modal');
+    const iconEl = document.getElementById('event-npc-icon');
+    const titleEl = document.getElementById('event-title');
+    const descEl = document.getElementById('event-desc');
+    const yabawiStage = document.getElementById('yabawi-stage');
+    const resultBox = document.getElementById('event-result-box');
+    const choicesEl = document.getElementById('event-choices');
+
+    yabawiStage.classList.add('hidden');
+    resultBox.classList.add('hidden');
+    choicesEl.innerHTML = '';
+
+    // 최소 판돈 계산 (현재 동네 기준 최소 금액 또는 보유 자산의 25%)
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    const minStake = town.items[0].value * 5;
+    const betHalf = Math.max(minStake, Math.floor(state.money * 0.3));
+    const betAll = Math.max(minStake, Math.floor(state.money * 0.7));
+    const canBet = state.money >= minStake;
+
+    if (activeEventType === 'yabawi') {
+        iconEl.textContent = '🎩';
+        titleEl.textContent = '뒷골목 전설의 야바위꾼';
+        descEl.textContent = '"이봐 승부사! 내 손놀림을 따라올 수 있겠나? 황금 구슬이 든 컵을 맞추면 판돈의 3배를 바로 쏴주지!"';
+
+        if (canBet) {
+            addChoiceButton(choicesEl, `🎲 ${formatMoney(betHalf)} 걸고 야바위 도전 (성공 시 3배)`, 'bg-gradient-to-r from-amber-500 to-orange-600 text-white', () => {
+                startYabawiMinigame(betHalf);
+            });
+            addChoiceButton(choicesEl, `🔥 ${formatMoney(betAll)} 크게 걸기 (성공 시 3배)`, 'bg-gradient-to-r from-rose-500 to-pink-600 text-white', () => {
+                startYabawiMinigame(betAll);
+            });
+        } else {
+            descEl.textContent += ` (최소 판돈 ${formatMoney(minStake)}이 부족해 구경만 해야 합니다!)`;
+        }
+        addChoiceButton(choicesEl, '🏃 무시하고 계속 달리기', 'bg-slate-700 hover:bg-slate-600 text-slate-200', closeEventModal);
+
+    } else if (activeEventType === 'lottery') {
+        iconEl.textContent = '🎫';
+        titleEl.textContent = '길거리 황금 즉석복권 노점';
+        const ticketPrice = Math.max(minStake, Math.floor(state.money * 0.2));
+        descEl.textContent = `"행운의 즉석복권 한 장에 ${formatMoney(ticketPrice)}! 1등 당첨 시 최대 5배 대박 상금이 터집니다!"`;
+
+        if (state.money >= ticketPrice) {
+            addChoiceButton(choicesEl, `🎫 복권 긁기 (${formatMoney(ticketPrice)} 지불)`, 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white', () => {
+                state.money -= ticketPrice;
+                const roll = Math.random();
+                if (roll < 0.25) {
+                    const prize = ticketPrice * 5;
+                    state.money += prize;
+                    showEventOutcome(true, `🎉 1등 대박 당첨! +${formatMoney(prize)} 획득!`);
+                } else if (roll < 0.60) {
+                    const prize = Math.floor(ticketPrice * 2);
+                    state.money += prize;
+                    showEventOutcome(true, `✨ 3등 당첨! +${formatMoney(prize)} 획득!`);
+                } else {
+                    showEventOutcome(false, `💸 꽝! 다음 기회를 노리세요... (-${formatMoney(ticketPrice)})`);
+                }
+            });
+        }
+        addChoiceButton(choicesEl, '🏃 지나치기', 'bg-slate-700 hover:bg-slate-600 text-slate-200', closeEventModal);
+
+    } else if (activeEventType === 'briefcase') {
+        iconEl.textContent = '💼';
+        titleEl.textContent = '길바닥에 떨어진 수상한 서류가방';
+        descEl.textContent = '주인 없는 검은 서류가방이 놓여 있습니다. 거액의 현금다발일까요, 아니면 폭탄 잉크 함정일까요?';
+
+        addChoiceButton(choicesEl, '🔓 과감하게 가방을 열어본다 (하이리스크 하이리턴)', 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white', () => {
+            if (Math.random() < 0.55) {
+                const bonus = Math.max(minStake * 4, Math.floor(state.money * 0.45));
+                state.money += bonus;
+                showEventOutcome(true, `💰 잭팟! 비밀 비자금 +${formatMoney(bonus)} 발견!`);
+            } else {
+                const lost = Math.floor(state.money * 0.25);
+                state.money = Math.max(0, state.money - lost);
+                showEventOutcome(false, `💥 보안 염료 폭발! 지폐가 젖어 -${formatMoney(lost)} 손실!`);
+            }
+        });
+        addChoiceButton(choicesEl, '🏃 위험하니 그냥 지나친다', 'bg-slate-700 hover:bg-slate-600 text-slate-200', closeEventModal);
+
+    } else if (activeEventType === 'vending') {
+        iconEl.textContent = '🎰';
+        titleEl.textContent = '스파크 튀는 고장 난 황금 자판기';
+        const kickCost = Math.max(minStake, Math.floor(state.money * 0.15));
+        descEl.textContent = `동전 투입구가 고장 난 자판기입니다. ${formatMoney(kickCost)}을 넣고 발로 차면 체력과 동전이 쏟아질지도 모릅니다!`;
+
+        if (state.money >= kickCost) {
+            addChoiceButton(choicesEl, `🦶 ${formatMoney(kickCost)} 넣고 발로 차기!`, 'bg-gradient-to-r from-amber-500 to-red-600 text-white', () => {
+                state.money -= kickCost;
+                if (Math.random() < 0.65) {
+                    const jackpot = kickCost * 3;
+                    state.money += jackpot;
+                    state.stamina = 100;
+                    showEventOutcome(true, `🥫 대성공! 음료수(체력 100%) + 거스름돈 ${formatMoney(jackpot)} 쏟아짐!`);
+                } else {
+                    state.stamina = Math.max(15, state.stamina - 20);
+                    showEventOutcome(false, `⚡ 감전되었다! 체력 -20% 및 동전 먹힘!`);
+                }
+            });
+        }
+        addChoiceButton(choicesEl, '🏃 그냥 갈 길 간다', 'bg-slate-700 hover:bg-slate-600 text-slate-200', closeEventModal);
+    }
+
+    modal.classList.remove('hidden');
+}
+
+function addChoiceButton(container, label, styleClasses, onClick) {
+    const btn = document.createElement('button');
+    btn.className = `w-full py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm shadow-lg btn-bounce transition-all ${styleClasses}`;
+    btn.textContent = label;
+    btn.addEventListener('click', onClick);
+    container.appendChild(btn);
+}
+
+// 실제 야바위 3컵 셔플 미니게임 실행
+function startYabawiMinigame(betAmount) {
+    state.money -= betAmount;
+    yabawiBetAmount = betAmount;
+    yabawiLocked = true;
+    updateHUD();
+
+    const choicesEl = document.getElementById('event-choices');
+    choicesEl.innerHTML = '';
+
+    const stage = document.getElementById('yabawi-stage');
+    const guide = document.getElementById('yabawi-guide');
+    const cups = Array.from(document.querySelectorAll('.yabawi-cup'));
+    stage.classList.remove('hidden');
+
+    // 정답 컵 선정 및 처음 0.8초간 황금 구슬 공개
+    yabawiWinningCup = Math.floor(Math.random() * 3);
+    cups.forEach((c, idx) => {
+        c.style.transform = idx === yabawiWinningCup ? 'translateY(-22px)' : 'translateY(0px)';
+        const ball = c.querySelector('.cup-ball');
+        if (idx === yabawiWinningCup) ball.classList.remove('hidden');
+        else ball.classList.add('hidden');
+    });
+
+    guide.textContent = '👀 황금 구슬 위치를 기억하세요!';
+
+    // 컵 덮고 5회 빠르게 셔플 애니메이션
+    setTimeout(() => {
+        cups.forEach(c => {
+            c.style.transform = 'translateY(0px)';
+            c.querySelector('.cup-ball').classList.add('hidden');
+        });
+        guide.textContent = '🌀 컵을 섞는 중... 눈을 떼지 마세요!';
+
+        let shuffleCount = 0;
+        const shuffleInterval = setInterval(() => {
+            shuffleCount++;
+            // 시각적 흔들림 & 컵 위치 스왑 연출
+            cups.forEach((c, idx) => {
+                const offsetX = (Math.random() - 0.5) * 44;
+                const offsetY = (idx % 2 === 0 ? -1 : 1) * 10;
+                c.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+            });
+            sound.playCollect('coin', shuffleCount);
+
+            if (shuffleCount >= 6) {
+                clearInterval(shuffleInterval);
+                cups.forEach(c => c.style.transform = 'translate(0px, 0px)');
+                yabawiWinningCup = Math.floor(Math.random() * 3);
+                yabawiLocked = false;
+                guide.textContent = '👇 황금 구슬이 들어있는 컵을 터치하세요!';
+            }
+        }, 240);
+    }, 850);
+}
+
+// 야바위 컵 클릭 핸들러 바인딩
+document.querySelectorAll('.yabawi-cup').forEach(cupBtn => {
+    cupBtn.addEventListener('click', (e) => {
+        if (yabawiLocked) return;
+        yabawiLocked = true;
+        const picked = parseInt(e.currentTarget.getAttribute('data-cup'), 10);
+        const cups = Array.from(document.querySelectorAll('.yabawi-cup'));
+
+        // 모든 컵 들어올려 결과 공개
+        cups.forEach((c, idx) => {
+            c.style.transform = 'translateY(-24px)';
+            const ball = c.querySelector('.cup-ball');
+            if (idx === yabawiWinningCup) ball.classList.remove('hidden');
+            else ball.classList.add('hidden');
+        });
+
+        if (picked === yabawiWinningCup) {
+            const reward = yabawiBetAmount * 3;
+            state.money += reward;
+            showEventOutcome(true, `🏆 정답! 야바위꾼을 이기고 +${formatMoney(reward)} 획득!`);
+        } else {
+            showEventOutcome(false, `😈 아쉽네요! 구슬은 ${yabawiWinningCup + 1}번 컵에 있었습니다! (-${formatMoney(yabawiBetAmount)})`);
+        }
+    });
+});
+
+function showEventOutcome(isWin, msg) {
+    const resultBox = document.getElementById('event-result-box');
+    const choicesEl = document.getElementById('event-choices');
+    choicesEl.innerHTML = '';
+
+    resultBox.classList.remove('hidden');
+    resultBox.className = `rounded-2xl p-3.5 text-center font-bold text-sm sm:text-base border-2 ${
+        isWin ? 'bg-emerald-950/90 border-emerald-400 text-emerald-300' : 'bg-rose-950/90 border-rose-400 text-rose-300'
+    }`;
+    resultBox.textContent = msg;
+
+    if (isWin) sound.playFever();
+    else sound.playCrash();
+
+    saveGame();
+    updateHUD();
+
+    addChoiceButton(choicesEl, '🏃 확인 (다시 질주하기)', 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white', closeEventModal);
+}
+
+function closeEventModal() {
+    document.getElementById('event-modal').classList.add('hidden');
+    state.pausedByEvent = false;
+    lastTimestamp = performance.now();
+}
+
+/**
+ * ============================================================================
+ * 6. 2번 시스템: 경광등 보스 추격전 & 돈다발 뇌물 투척 로직
+ * ============================================================================
+ */
+function startBossChase() {
+    if (state.chaseActive) return;
+    state.chaseActive = true;
+    state.chaseGauge = 100;
+    state.chaseTimer = 15.0; // 15초간 도주 생존
+    state.chaserDistance = 5.5;
+    chaserGroup.visible = true;
+
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    document.getElementById('chaser-name').textContent = `🚨 ${town.chaserName} 추격 중!`;
+    document.getElementById('chase-banner').classList.remove('hidden');
+    document.getElementById('throw-bribe-btn').classList.remove('hidden');
+
+    sound.playSiren();
+    add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.8, 0)), `🚨 ${town.chaserName} 출동! 도망쳐!`, '#f87171', 22);
+}
+
+function endBossChase(escaped) {
+    state.chaseActive = false;
+    state.chaseGauge = 0;
+    state.chaseTimer = 0;
+    chaserGroup.visible = false;
+
+    document.getElementById('chase-banner').classList.add('hidden');
+    document.getElementById('throw-bribe-btn').classList.add('hidden');
+
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    const baseReward = Math.max(town.items[2].value * 3, Math.floor(state.money * 0.25));
+
+    if (escaped) {
+        state.money += baseReward;
+        sound.playFever();
+        add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.8, 0)), `🎉 추격 따돌림 성공! 현상금 +${formatMoney(baseReward)}`, '#4ade80', 22);
+        spawn3DBurst(playerGroup.position.clone().add(new THREE.Vector3(0, 1.5, 0)), 0xfacc15, 22);
+    } else {
+        const seized = Math.floor(state.money * 0.40);
+        state.money = Math.max(0, state.money - seized);
+        state.stunTimer = 1.1;
+        state.shakeTimer = 0.55;
+        state.vignetteTimer = 0.6;
+        sound.playCrash();
+        add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.8, 0)), `🚔 검거됨! 불법 자산 -${formatMoney(seized)} 압수!`, '#f87171', 22);
+    }
+    saveGame();
+    updateHUD();
+}
+
+function throwBribeMoney() {
+    if (!state.chaseActive || state.pausedByEvent) return;
+    const town = NEIGHBORHOODS[state.currentTownIndex];
+    const bribeCost = Math.max(town.items[0].value * 8, Math.floor(state.money * 0.08));
+
+    if (state.money < bribeCost) {
+        add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.3, 0)), '💸 뿌릴 돈이 부족합니다!', '#f87171', 18);
+        return;
+    }
+
+    state.money -= bribeCost;
+    state.chaserDistance = Math.min(11.0, state.chaserDistance + 3.4);
+    sound.playCollect('gold', 5);
+    spawn3DBurst(playerGroup.position.clone().add(new THREE.Vector3(0, 1.2, 1.2)), 0xfacc15, 18);
+    add3DFloatingPopup(playerGroup.position.clone().add(new THREE.Vector3(0, 2.4, 0)), `💸 돈다발 투척! 추격자 주춤! (-${formatMoney(bribeCost)})`, '#fde047', 19);
+
+    if (state.chaserDistance >= 10.0) {
+        endBossChase(true);
+    }
+    updateHUD();
+}
+
+/**
+ * ============================================================================
+ * 7. 3D 재화 · 음식 · 장애물 · 돌발 이벤트 게이트 스폰
  * ============================================================================
  */
 function clearAll3DEntities() {
@@ -1273,7 +1773,6 @@ function createFoodMesh(foodDef) {
 function createObstacleMesh(type) {
     const group = new THREE.Group();
     if (type === 'low_barricade') {
-        // 낮은 바리케이드 (점프 회피)
         const bar = new THREE.Mesh(
             new THREE.BoxGeometry(2.1, 0.85, 0.45),
             new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 })
@@ -1289,7 +1788,6 @@ function createObstacleMesh(type) {
         stripe.position.y = 0.52;
         group.add(stripe);
     } else if (type === 'high_laser') {
-        // 높은 현수막 / 레이저 게이트 (슬라이딩 회피)
         const pillarMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 });
         const pL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.7, 0.24), pillarMat);
         pL.position.set(-1.05, 1.35, 0);
@@ -1297,7 +1795,6 @@ function createObstacleMesh(type) {
         pR.position.set(1.05, 1.35, 0);
         group.add(pL, pR);
 
-        // 바닥에서 0.95m 위에 떠있는 위험 빔/현수막
         const beam = new THREE.Mesh(
             new THREE.BoxGeometry(2.2, 1.45, 0.25),
             new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.75 })
@@ -1306,7 +1803,6 @@ function createObstacleMesh(type) {
         beam.castShadow = true;
         group.add(beam);
     } else {
-        // 차선을 이동하는 순찰 경비원
         const guardBody = new THREE.Mesh(
             new THREE.BoxGeometry(0.85, 1.4, 0.55),
             new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })
@@ -1336,14 +1832,15 @@ function spawn3DRow() {
     const town = NEIGHBORHOODS[state.currentTownIndex];
     const isFever = state.feverTimer > 0;
     const spawnZ = -105;
+    state.rowCounter += 1;
+
     const laneIndices = [0, 1, 2];
-    // 셔플
     for (let i = laneIndices.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [laneIndices[i], laneIndices[j]] = [laneIndices[j], laneIndices[i]];
     }
 
-    // 1. 재화 아이템 스폰 (1~2개 차선)
+    // 1. 재화 아이템 스폰
     const treasureCount = isFever ? 3 : (Math.random() < 0.45 ? 2 : 1);
     for (let k = 0; k < treasureCount; k++) {
         const lIdx = laneIndices[k];
@@ -1355,7 +1852,7 @@ function spawn3DRow() {
             r -= it.weight;
         }
         const mesh = createTreasureMesh(chosen, isFever);
-        const yPos = (Math.random() < 0.25 && !isFever) ? 1.85 : 0.72; // 일부는 점프로 먹는 공중 보물
+        const yPos = (Math.random() < 0.25 && !isFever) ? 1.85 : 0.72;
         mesh.position.set(LANES[lIdx], yPos, spawnZ);
         scene.add(mesh);
 
@@ -1371,10 +1868,20 @@ function spawn3DRow() {
         });
     }
 
-    // 2. 남은 차선에 하드코어 장애물 또는 생존 음식 스폰
+    // 2. 남은 차선에 돌발 NPC 이벤트 게이트 / 장애물 / 음식 스폰
     const remLane = laneIndices[treasureCount];
     if (remLane !== undefined && !isFever) {
-        if (Math.random() < town.obstacleRate) {
+        // 매 9행마다 길거리 돌발 NPC 이벤트 게이트 등장 (추격전 중 제외)
+        if (!state.chaseActive && state.rowCounter % 9 === 0) {
+            const gateMesh = createEventGateMesh();
+            gateMesh.position.set(LANES[remLane], 0, spawnZ);
+            scene.add(gateMesh);
+            state.entities.push({
+                kind: 'event_gate',
+                laneIndex: remLane,
+                mesh: gateMesh
+            });
+        } else if (Math.random() < town.obstacleRate) {
             const obsTypes = ['low_barricade', 'high_laser', 'moving_guard'];
             const obsType = obsTypes[Math.floor(Math.random() * obsTypes.length)];
             const mesh = createObstacleMesh(obsType);
@@ -1414,7 +1921,6 @@ function spawn3DRow() {
     }
 }
 
-// 4D 하이퍼 피버 발동 시 전방 장애물을 초대형 최고급 보물로 즉시 변환!
 function convertObstaclesToFeverRewards() {
     const town = NEIGHBORHOODS[state.currentTownIndex];
     const topItem = town.items[town.items.length - 1];
@@ -1475,7 +1981,7 @@ function add3DFloatingPopup(worldPos, text, color = '#fde047', sizePx = 19) {
 
 /**
  * ============================================================================
- * 6. UI / 모달 / 동네 이사 트랜지션
+ * 8. UI / 모달 / 동네 이사 트랜지션
  * ============================================================================
  */
 function updateHUD() {
@@ -1518,7 +2024,7 @@ function updateHUD() {
         }
     }
 
-    // 배고픔 게이지
+    // 1) 체력 게이지
     const staminaPct = Math.max(0, Math.min(100, Math.round(state.stamina)));
     const staminaBar = document.getElementById('stamina-bar');
     staminaBar.style.width = `${staminaPct}%`;
@@ -1527,11 +2033,24 @@ function updateHUD() {
         ? 'bg-red-500 h-full transition-all duration-150 animate-pulse'
         : 'bg-gradient-to-r from-emerald-400 to-lime-400 h-full transition-all duration-150';
 
-    // 피버 게이지
+    // 2) 피버 게이지
     const feverPct = state.feverTimer > 0 ? Math.round((state.feverTimer / 8) * 100) : Math.round(state.feverGauge);
     document.getElementById('fever-bar').style.width = `${feverPct}%`;
-    document.getElementById('fever-label').textContent = state.feverTimer > 0 ? '⚡ 4D 하이퍼 피버!' : '⚡ 4D 하이퍼 피버';
     document.getElementById('fever-text').textContent = state.feverTimer > 0 ? `${state.feverTimer.toFixed(1)}s` : `${feverPct}%`;
+
+    // 3) 단속 추격 게이지 & 배너
+    const chasePct = Math.min(100, Math.round(state.chaseGauge));
+    document.getElementById('chase-bar').style.width = `${chasePct}%`;
+    document.getElementById('chase-text').textContent = state.chaseActive ? '추격중!' : `${chasePct}%`;
+
+    if (state.chaseActive) {
+        document.getElementById('chase-remain-sec').textContent = `${state.chaseTimer.toFixed(1)}초`;
+        const distLabel = state.chaserDistance < 3.0 ? '⚠️ 코앞 위험!' : state.chaserDistance < 6.5 ? '바짝 추격' : '여유 있음';
+        document.getElementById('chase-dist-text').textContent = distLabel;
+
+        const bribeCost = Math.max(town.items[0].value * 8, Math.floor(state.money * 0.08));
+        document.getElementById('bribe-cost-label').textContent = `-${formatMoney(bribeCost)} (거리벌리기)`;
+    }
 
     // 보호막 & 콤보 배지
     const shieldLv = UPGRADES.find(u => u.id === 'shield').level;
@@ -1542,7 +2061,7 @@ function updateHUD() {
     const comboBadge = document.getElementById('combo-badge');
     if (state.combo >= 2) {
         comboBadge.classList.remove('hidden');
-        comboBadge.textContent = `${state.combo} COMBO!`;
+        comboBadge.textContent = `${state.combo} COMBO`;
     } else {
         comboBadge.classList.add('hidden');
     }
@@ -1584,6 +2103,12 @@ function moveToNeighborhood(index) {
         state.currentTownIndex = index;
         state.stamina = 100;
         state.stunTimer = 0;
+        state.chaseActive = false;
+        state.chaseGauge = 0;
+        chaserGroup.visible = false;
+        document.getElementById('chase-banner').classList.add('hidden');
+        document.getElementById('throw-bribe-btn').classList.add('hidden');
+
         clearAll3DEntities();
         applyNeighborhoodEnvironment(index);
         rebuildPlayerMesh();
@@ -1731,11 +2256,11 @@ function buyUpgrade(id) {
 
 /**
  * ============================================================================
- * 7. 입체 입력 제어 (3차선 이동 + 점프 + 슬라이딩)
+ * 9. 입체 입력 제어 (3차선 이동 + 점프 + 슬라이딩 + 돈다발 투척)
  * ============================================================================
  */
 function moveLane(delta) {
-    if (!state.started || state.stunTimer > 0) return;
+    if (!state.started || state.pausedByEvent || state.stunTimer > 0) return;
     const nextIdx = Math.max(0, Math.min(2, playerState.laneIndex + delta));
     if (nextIdx !== playerState.laneIndex) {
         playerState.laneIndex = nextIdx;
@@ -1744,7 +2269,7 @@ function moveLane(delta) {
 }
 
 function triggerJump() {
-    if (!state.started || state.stunTimer > 0) return;
+    if (!state.started || state.pausedByEvent || state.stunTimer > 0) return;
     if (!playerState.isJumping) {
         playerState.isJumping = true;
         playerState.vy = 13.8;
@@ -1754,9 +2279,8 @@ function triggerJump() {
 }
 
 function triggerSlide() {
-    if (!state.started || state.stunTimer > 0) return;
+    if (!state.started || state.pausedByEvent || state.stunTimer > 0) return;
     if (playerState.isJumping) {
-        // 공중에서 빠른 급강하 슬라이딩
         playerState.vy = -22;
     }
     playerState.slideTimer = 0.68;
@@ -1764,9 +2288,10 @@ function triggerSlide() {
 }
 
 window.addEventListener('keydown', (e) => {
+    if (state.pausedByEvent) return;
     if (['ArrowLeft', 'KeyA'].includes(e.code)) moveLane(-1);
     if (['ArrowRight', 'KeyD'].includes(e.code)) moveLane(1);
-    if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) {
+    if (['ArrowUp', 'KeyW'].includes(e.code)) {
         e.preventDefault();
         triggerJump();
     }
@@ -1774,18 +2299,22 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         triggerSlide();
     }
+    if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.chaseActive) throwBribeMoney();
+        else triggerJump();
+    }
 });
 
-// 모바일 터치 스와이프 (좌/우/위/아래)
 canvas.addEventListener('touchstart', (e) => {
-    if (!state.started) return;
+    if (!state.started || state.pausedByEvent) return;
     e.preventDefault();
     const t = e.changedTouches[0];
     state.touchStart = { x: t.clientX, y: t.clientY };
 }, { passive: false });
 
 canvas.addEventListener('touchend', (e) => {
-    if (!state.started || !state.touchStart) return;
+    if (!state.started || state.pausedByEvent || !state.touchStart) return;
     e.preventDefault();
     const t = e.changedTouches[0];
     const dx = t.clientX - state.touchStart.x;
@@ -1801,13 +2330,12 @@ canvas.addEventListener('touchend', (e) => {
     }
 }, { passive: false });
 
-// 데스크톱 마우스 드래그 스와이프 지원
 canvas.addEventListener('mousedown', (e) => {
-    if (!state.started) return;
+    if (!state.started || state.pausedByEvent) return;
     state.touchStart = { x: e.clientX, y: e.clientY };
 });
 window.addEventListener('mouseup', (e) => {
-    if (!state.started || !state.touchStart) return;
+    if (!state.started || state.pausedByEvent || !state.touchStart) return;
     const dx = e.clientX - state.touchStart.x;
     const dy = e.clientY - state.touchStart.y;
     state.touchStart = null;
@@ -1823,15 +2351,14 @@ window.addEventListener('mouseup', (e) => {
 
 /**
  * ============================================================================
- * 8. 4D 시뮬레이션 메인 업데이트 & 렌더링 루프
+ * 10. 4D 시뮬레이션 메인 업데이트 & 렌더링 루프
  * ============================================================================
  */
 let autoSaveAcc = 0;
 
 function update(rawDt) {
-    if (!state.started) return;
+    if (!state.started || state.pausedByEvent) return;
 
-    // 4D 히트스톱(충돌 순간 짧은 슬로우모션 충격 연출)
     if (state.hitstopTimer > 0) {
         state.hitstopTimer = Math.max(0, state.hitstopTimer - rawDt);
         rawDt *= 0.18;
@@ -1844,7 +2371,7 @@ function update(rawDt) {
         saveGame();
     }
 
-    // 타이머 및 비네트 업데이트
+    // 타이머 및 4D 비네트 업데이트
     if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - rawDt);
     if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - rawDt);
     if (state.vignetteTimer > 0) state.vignetteTimer = Math.max(0, state.vignetteTimer - rawDt);
@@ -1854,6 +2381,8 @@ function update(rawDt) {
         vignetteEl.className = 'vignette-damage';
     } else if (state.feverTimer > 0) {
         vignetteEl.className = 'vignette-fever';
+    } else if (state.chaseActive) {
+        vignetteEl.className = 'vignette-siren';
     } else {
         vignetteEl.className = '';
     }
@@ -1864,6 +2393,32 @@ function update(rawDt) {
         if (state.feverTimer === 0) {
             state.feverGauge = 0;
             feverPointLight.intensity = 0;
+        }
+    }
+
+    // 2번 시스템: 보스 추격전 진행 및 경광등 연출
+    if (state.chaseActive) {
+        state.chaseTimer -= rawDt;
+        // 기절 시 추격자가 급속 접근, 정상 주행 시 서서히 압박
+        const approachRate = state.stunTimer > 0 ? 3.8 : 0.42;
+        state.chaserDistance -= approachRate * rawDt;
+
+        // 추격자 3D 차량 위치 & 경광등 점멸
+        chaserGroup.position.set(playerState.x * 0.85, 0, state.chaserDistance);
+        const blink = Math.floor(performance.now() / 140) % 2 === 0;
+        if (sirenRedMesh) sirenRedMesh.material.color.setHex(blink ? 0xff2222 : 0x450a0a);
+        if (sirenBlueMesh) sirenBlueMesh.material.color.setHex(!blink ? 0x3b82f6 : 0x172554);
+
+        if (state.chaserDistance <= 0.8) {
+            endBossChase(false);
+        } else if (state.chaseTimer <= 0) {
+            endBossChase(true);
+        }
+    } else if (state.feverTimer === 0) {
+        // 일반 주행 시 서서히 단속 경보 게이지 상승
+        state.chaseGauge = Math.min(100, state.chaseGauge + 2.4 * rawDt);
+        if (state.chaseGauge >= 100) {
+            startBossChase();
         }
     }
 
@@ -1907,7 +2462,6 @@ function update(rawDt) {
     playerGroup.position.set(playerState.x, playerState.y, 0);
     playerGroup.rotation.z = playerState.tiltZ;
 
-    // 슬라이딩 / 기절 / 달리기 자세 애니메이션
     if (state.stunTimer > 0) {
         playerGroup.rotation.x = -0.9;
         playerGroup.scale.set(1, 1, 1);
@@ -1925,14 +2479,14 @@ function update(rawDt) {
         if (rightArmMesh) rightArmMesh.rotation.x = swing * 0.8;
     }
 
-    // 4D 다이나믹 카메라 (차선 틸팅 + 피버 FOV 워프 + 충돌 쉐이크)
-    const targetFov = state.feverTimer > 0 ? 78 : 62;
+    // 4D 다이나믹 카메라
+    const targetFov = state.feverTimer > 0 ? 78 : state.chaseActive ? 70 : 62;
     camera.fov += (targetFov - camera.fov) * Math.min(1, rawDt * 7);
     camera.updateProjectionMatrix();
 
     let camX = playerState.x * 0.55;
     let camY = 4.7 + playerState.y * 0.35;
-    let camZ = state.feverTimer > 0 ? 8.3 : 7.5;
+    let camZ = state.feverTimer > 0 ? 8.3 : state.chaseActive ? 8.6 : 7.5;
     if (state.shakeTimer > 0) {
         const mag = state.shakeTimer * 0.9;
         camX += (Math.random() - 0.5) * mag;
@@ -1953,7 +2507,6 @@ function update(rawDt) {
         if (pg.position.z > 14) pg.position.z -= 160;
     });
 
-    // 공기 중 부유 입자 전진
     const dustPos = ambientDustMesh.geometry.attributes.position.array;
     for (let i = 0; i < dustPos.length; i += 3) {
         dustPos[i + 2] += dz * 1.25;
@@ -1961,13 +2514,12 @@ function update(rawDt) {
     }
     ambientDustMesh.geometry.attributes.position.needsUpdate = true;
 
-    // 가죽재킷 흰 말티즈 강아지 펫 AI (옆 차선 보물로 재빠르게 대시해 물어오기)
+    // 가죽재킷 흰 말티즈 강아지 펫 AI
     state.pets3D.forEach(pet => {
         pet.phase += rawDt * 16;
         let targetPetX = playerState.x + pet.offsetX;
         let targetPetZ = 0.5;
 
-        // 전방 14m 이내 가장 가까운 재화 탐색
         let nearestCoin = null;
         let minDist = 14;
         for (const ent of state.entities) {
@@ -2002,12 +2554,22 @@ function update(rawDt) {
         const ent = state.entities[i];
         ent.mesh.position.z += dz;
 
-        if (ent.kind === 'treasure' || ent.kind === 'food') {
+        if (ent.kind === 'event_gate') {
+            if (ent.mesh.userData.mysteryBox) {
+                ent.mesh.userData.mysteryBox.rotation.y += 3.5 * rawDt;
+                ent.mesh.userData.mysteryBox.rotation.x += 2.0 * rawDt;
+            }
+            if (Math.abs(ent.mesh.position.z) < 1.0 && Math.abs(ent.mesh.position.x - playerState.x) < 1.1) {
+                scene.remove(ent.mesh);
+                state.entities.splice(i, 1);
+                triggerStreetEvent();
+                continue;
+            }
+        } else if (ent.kind === 'treasure' || ent.kind === 'food') {
             ent.mesh.rotation.y += ent.rotSpeed * rawDt;
             ent.phase += rawDt * 5;
             ent.mesh.position.y = ent.baseY + Math.sin(ent.phase) * 0.14;
 
-            // 자석 흡입 효과
             if (ent.mesh.position.z > -16 && ent.mesh.position.z < 2.2) {
                 const distXZ = Math.hypot(ent.mesh.position.x - playerState.x, ent.mesh.position.z);
                 if (distXZ < stats.magnetRadius) {
@@ -2016,7 +2578,6 @@ function update(rawDt) {
                 }
             }
 
-            // 플레이어 또는 강아지 펫 수집 판정
             const hitPlayer = Math.abs(ent.mesh.position.z) < 1.25
                 && Math.abs(ent.mesh.position.x - playerState.x) < 1.05
                 && Math.abs(ent.mesh.position.y - (playerState.y + 0.9)) < 1.35;
@@ -2062,7 +2623,6 @@ function update(rawDt) {
                 continue;
             }
         } else if (ent.kind === 'obstacle') {
-            // 순찰 경비원은 접근 시 옆 차선으로 돌발 이동
             if (ent.obsType === 'moving_guard' && ent.mesh.position.z > -32 && !ent.switched) {
                 ent.switched = true;
             }
@@ -2071,7 +2631,6 @@ function update(rawDt) {
                 ent.mesh.position.x += (tx - ent.mesh.position.x) * Math.min(1, rawDt * 5.5);
             }
 
-            // 충돌 판정 (Z: -0.8 ~ +0.8)
             if (Math.abs(ent.mesh.position.z) < 0.85 && Math.abs(ent.mesh.position.x - playerState.x) < 0.92 && state.stunTimer === 0 && state.feverTimer === 0) {
                 let dodged = false;
                 if (ent.obsType === 'low_barricade' && playerState.y > 0.85) dodged = true;
@@ -2080,7 +2639,6 @@ function update(rawDt) {
                 if (!dodged) {
                     const shieldUpg = UPGRADES.find(u => u.id === 'shield');
                     if (shieldUpg.level > 0) {
-                        // 방어 보호막으로 충돌 무효화!
                         shieldUpg.level = 0;
                         if (shieldSphereMesh) shieldSphereMesh.visible = false;
                         state.shakeTimer = 0.25;
@@ -2089,7 +2647,6 @@ function update(rawDt) {
                         spawn3DBurst(ent.mesh.position, 0x22d3ee, 16);
                         saveGame();
                     } else {
-                        // 하드코어 충돌 페널티 (자산 25% 손실 + 4D 히트스톱/충격파)
                         const lost = Math.floor(state.money * 0.25);
                         state.money = Math.max(0, state.money - lost);
                         state.stamina = Math.max(5, state.stamina - 14);
@@ -2160,7 +2717,7 @@ function animateLoop(timestamp) {
 
 /**
  * ============================================================================
- * 9. 윈도우 리사이즈 및 모달 버튼 바인딩
+ * 11. 윈도우 리사이즈 및 모달/추격전 버튼 바인딩
  * ============================================================================
  */
 window.addEventListener('resize', () => {
@@ -2174,6 +2731,10 @@ document.getElementById('start-game-btn').addEventListener('click', () => {
     sound.playFever();
     document.getElementById('start-overlay').classList.add('hidden');
     state.started = true;
+});
+
+document.getElementById('throw-bribe-btn').addEventListener('click', () => {
+    throwBribeMoney();
 });
 
 document.getElementById('open-move-btn').addEventListener('click', () => {
@@ -2218,6 +2779,7 @@ document.getElementById('sound-btn').addEventListener('click', (e) => {
 window.onload = function () {
     loadGame();
     buildEnvironment();
+    buildChaserMesh();
     applyNeighborhoodEnvironment(state.currentTownIndex);
     rebuildPlayerMesh();
     syncPuppyPets();
