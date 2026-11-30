@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>두근두근 인형뽑기 챌린지</title>
+  <style>
+    :root {
+      --bg-top: #fff0f6;
+      --bg-bot: #ffe3ec;
+      --cabinet-main: #ff8fab;
+      --cabinet-dark: #fb6f92;
+      --cabinet-light: #ffc2d1;
+      --accent-mint: #72efdd;
+      --accent-gold: #ffd166;
+      --text-dark: #4a2c3a;
+      --glass-bg: rgba(255, 255, 255, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 10px;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* 상단 HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #ffb3c6;
+      border-radius: 18px;
+      padding: 7px 10px;
+      box-shadow: 0 4px 0 #ff8fab66;
+      z-index: 10;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #a44a66;
+      letter-spacing: -0.3px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.danger {
+      color: #e63946;
+      animation: pulse 0.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    .icon-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      border: 2px solid #ff8fab;
+      background: #fff8fa;
+      color: var(--text-dark);
+      border-radius: 12px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #ff8fab88;
+      transition: transform 0.08s ease;
+    }
+
+    .mini-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* 인형뽑기 기계 프레임 */
+    .machine-frame {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: linear-gradient(180deg, var(--cabinet-main) 0%, var(--cabinet-dark) 100%);
+      border: 3px solid #d9486d;
+      border-radius: 26px;
+      padding: 10px 10px 14px;
+      box-shadow:
+        0 8px 0 #b53254,
+        inset 0 3px 0 rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .marquee {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 #b53254;
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: 3px 12px;
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .play-window {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #fff;
+      box-shadow:
+        inset 0 0 24px rgba(120, 40, 80, 0.14),
+        0 4px 10px rgba(0, 0, 0, 0.12);
+      background: #fff7fa;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* 유리 반사 광택 */
+    .glass-shine {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.08) 26%,
+        transparent 52%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      z-index: 3;
+    }
+
+    /* 콤보 배지 */
+    .combo-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #ffd166, #ff9f1c);
+      color: #4a2c00;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 0 #d47a00;
+      z-index: 4;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.18s ease;
+      pointer-events: none;
+    }
+
+    .combo-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 하단 컨트롤 패드 */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr;
+      gap: 9px;
+      height: 70px;
+      z-index: 10;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      touch-action: none;
+    }
+
+    .move-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe5ec 100%);
+      border: 3px solid #ff8fab;
+      color: #c93b60;
+      font-size: 24px;
+      box-shadow: 0 5px 0 #d9486d;
+    }
+
+    .move-btn:active, .move-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #d9486d;
+      background: #ffd6e0;
+    }
+
+    .drop-btn {
+      background: linear-gradient(180deg, #ff758f 0%, #e6395c 100%);
+      border: 3px solid #fff0f3;
+      color: #fff;
+      font-size: 19px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 0 #9e1934;
+      box-shadow: 0 5px 0 #9e1934;
+    }
+
+    .drop-btn:active, .drop-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #9e1934;
+    }
+
+    .drop-btn:disabled {
+      opacity: 0.55;
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #9e1934;
+      cursor: not-allowed;
+    }
+
+    .ctrl-sub {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    /* 오버레이(시작 / 스테이지 클리어 / 게임오버 / 도감) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(68, 28, 46, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 25;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #fff9fb;
+      border: 4px solid #ff8fab;
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 0 #c93b60;
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #c93b60;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #633b4c;
+    }
+
+    .guide-list {
+      text-align: left;
+      background: #fff0f5;
+      border: 2px solid #ffc2d1;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .guide-list div {
+      margin-bottom: 4px;
+    }
+
+    .guide-list div:last-child {
+      margin-bottom: 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ff758f 0%, #e6395c 100%);
+      border-bottom: 4px solid #9e1934;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(230, 57, 92, 0.35);
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+    }
+
+    .secondary-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #ff8fab;
+      border-radius: 15px;
+      background: #fff;
+      color: #c93b60;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-item {
+      background: #fff0f5;
+      border: 2px solid #ffc2d1;
+      border-radius: 14px;
+      padding: 9px;
+    }
+
+    .summary-item .k {
+      font-size: 11px;
+      color: #9e4762;
+      font-weight: 700;
+    }
+
+    .summary-item .v {
+      font-size: 18px;
+      font-weight: 900;
+      color: #4a2c3a;
+      margin-top: 2px;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .dex-slot {
+      background: #fff0f5;
+      border: 2px solid #ffc2d1;
+      border-radius: 14px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .dex-slot.locked {
+      opacity: 0.55;
+      filter: grayscale(0.85);
+    }
+
+    .dex-emoji {
+      font-size: 26px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 상단 점수 / 목표 / 시간 / 최고기록 / 버튼 -->
+    <header class="hud">
+      <div class="stat-box">
+        <span class="stat-label">점수</span>
+        <span class="stat-value" id="scoreVal">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label" id="goalLabel">목표(ST.1)</span>
+        <span class="stat-value" id="goalVal">300</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">남은시간</span>
+        <span class="stat-value" id="timeVal">45</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">최고기록</span>
+        <span class="stat-value" id="bestVal">0</span>
+      </div>
+      <div class="icon-btns">
+        <button class="mini-btn" id="dexBtn" title="인형 도감">📖</button>
+        <button class="mini-btn" id="soundBtn" title="소리 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- 인형뽑기 기계 본체 -->
+    <main class="machine-frame">
+      <div class="marquee" id="marqueeText">🎀 스테이지 1 · 귀여운 인형을 쏙쏙 뽑아보세요!</div>
+      <div class="play-window" id="playWindow">
+        <canvas id="gameCanvas"></canvas>
+        <div class="combo-badge" id="comboBadge">2 COMBO!</div>
+        <div class="glass-shine"></div>
+      </div>
+    </main>
+
+    <!-- 하단 조작 버튼 -->
+    <footer class="controls">
+      <button class="ctrl-btn move-btn" id="leftBtn" aria-label="왼쪽 이동">
+        ◀
+        <span class="ctrl-sub">LEFT</span>
+      </button>
+      <button class="ctrl-btn move-btn" id="rightBtn" aria-label="오른쪽 이동">
+        ▶
+        <span class="ctrl-sub">RIGHT</span>
+      </button>
+      <button class="ctrl-btn drop-btn" id="dropBtn" aria-label="집게 내리기">
+        뽑기!
+        <span class="ctrl-sub">DROP</span>
+      </button>
+    </footer>
+
+    <!-- 시작 / 클리어 / 게임오버 모달 -->
+    <div class="overlay" id="mainOverlay">
+      <div class="modal-card" id="modalCard">
+        <h1 class="modal-title" id="modalTitle">🧸 두근두근 인형뽑기</h1>
+        <p class="modal-desc" id="modalDesc">
+          시간 안에 목표 점수를 달성하고 스테이지를 돌파하세요!<br/>
+          방해꾼들을 피하면서 귀여운 인형을 많이 모을수록 점수가 쑥쑥!
+        </p>
+        <div class="guide-list" id="guideList">
+          <div>🕹️ <b>조작:</b> 하단 버튼이나 화면 터치·드래그로 이동 후 <b>뽑기!</b></div>
+          <div>💖 <b>인형:</b> 토끼·곰·고양이·우파루파·시바, 그리고 <b>황금왕관·무지개유니콘</b>은 고득점+시간 보너스!</div>
+          <div>👻 <b>유령냥 UFO:</b> 집게를 툭 쳐서 인형을 떨어뜨릴 수 있어요.</div>
+          <div>🐡 <b>화난 복어:</b> 잡으면 뿡! 연기를 뿜으며 감점(-80점) &amp; 엉뚱한 곳으로 튕겨요.</div>
+          <div>🍰 <b>생크림 구름:</b> 화면을 가리면 <b>손가락으로 문질러서</b> 닦아내세요!</div>
+          <div>🌸 <b>벚꽃 바람:</b> 스테이지가 오르면 산들바람이 불어 집게가 살짝 흔들려요.</div>
+        </div>
+        <div class="summary-grid" id="summaryGrid" style="display:none;">
+          <div class="summary-item">
+            <div class="k">최종 점수</div>
+            <div class="v" id="sumScore">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">도달 스테이지</div>
+            <div class="v" id="sumStage">1</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">뽑은 인형</div>
+            <div class="v" id="sumCaught">0개</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">최대 콤보</div>
+            <div class="v" id="sumCombo">0</div>
+          </div>
+        </div>
+        <button class="primary-btn" id="startBtn">게임 시작하기</button>
+        <button class="secondary-btn" id="openDexFromModal">📖 귀여운 인형 도감 보기</button>
+      </div>
+    </div>
+
+    <!-- 도감 모달 -->
+    <div class="overlay hidden" id="dexOverlay">
+      <div class="modal-card">
+        <h2 class="modal-title">📖 인형 스티커 도감</h2>
+        <p class="modal-desc" id="dexProgressText">수집 현황: 0 / 7</p>
+        <div class="dex-grid" id="dexGrid"></div>
+        <button class="primary-btn" id="closeDexBtn">돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_BEST_KEY = 'claw_kawaii_best_v1';
+      const STORAGE_DEX_KEY = 'claw_kawaii_dex_v1';
+
+      // 인형 종류 정의
+      const DOLL_TYPES = [
+        { id: 'bunny', name: '딸기토끼', emoji: '🐰', points: 80, weight: 0.9, radius: 22, color: '#ffccd5', accent: '#ff758f', bonusSec: 0 },
+        { id: 'bear', name: '꿀곰돌이', emoji: '🧸', points: 90, weight: 1.0, radius: 23, color: '#f3d5b5', accent: '#bc8a5f', bonusSec: 0 },
+        { id: 'cat', name: '모찌냥이', emoji: '🐱', points: 100, weight: 0.95, radius: 22, color: '#fff1e6', accent: '#f4a261', bonusSec: 0 },
+        { id: 'axolotl', name: '핑쿠파루파', emoji: '🩷', points: 120, weight: 1.05, radius: 22, color: '#ffc8dd', accent: '#ff5d8f', bonusSec: 1 },
+        { id: 'shiba', name: '시바댕댕', emoji: '🐶', points: 130, weight: 1.15, radius: 24, color: '#ffe5b4', accent: '#e09f3e', bonusSec: 1 },
+        { id: 'crown', name: '황금왕관', emoji: '👑', points: 220, weight: 1.35, radius: 21, color: '#fff3b0', accent: '#f59e0b', bonusSec: 3 },
+        { id: 'unicorn', name: '무지개유니콘', emoji: '🦄', points: 280, weight: 1.25, radius: 24, color: '#e0aaff', accent: '#9d4edd', bonusSec: 4 },
+      ];
+
+      // DOM 참조
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const playWindow = document.getElementById('playWindow');
+
+      const scoreVal = document.getElementById('scoreVal');
+      const goalLabel = document.getElementById('goalLabel');
+      const goalVal = document.getElementById('goalVal');
+      const timeVal = document.getElementById('timeVal');
+      const bestVal = document.getElementById('bestVal');
+      const marqueeText = document.getElementById('marqueeText');
+      const comboBadge = document.getElementById('comboBadge');
+
+      const leftBtn = document.getElementById('leftBtn');
+      const rightBtn = document.getElementById('rightBtn');
+      const dropBtn = document.getElementById('dropBtn');
+      const dexBtn = document.getElementById('dexBtn');
+      const soundBtn = document.getElementById('soundBtn');
+
+      const mainOverlay = document.getElementById('mainOverlay');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const guideList = document.getElementById('guideList');
+      const summaryGrid = document.getElementById('summaryGrid');
+      const sumScore = document.getElementById('sumScore');
+      const sumStage = document.getElementById('sumStage');
+      const sumCaught = document.getElementById('sumCaught');
+      const sumCombo = document.getElementById('sumCombo');
+      const startBtn = document.getElementById('startBtn');
+      const openDexFromModal = document.getElementById('openDexFromModal');
+
+      const dexOverlay = document.getElementById('dexOverlay');
+      const dexGrid = document.getElementById('dexGrid');
+      const dexProgressText = document.getElementById('dexProgressText');
+      const closeDexBtn = document.getElementById('closeDexBtn');
+
+      // 사운드 (Web Audio API)
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, type = 'sine', duration = 0.12, gainPeak = 0.12, slideTo = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function sfxMove() { playTone(520, 'triangle', 0.04, 0.04, 590); }
+      function sfxDrop() { playTone(440, 'sine', 0.16, 0.09, 210); }
+      function sfxGrab() { playTone(660, 'triangle', 0.11, 0.11, 880); }
+      function sfxWin() {
+        playTone(587.33, 'triangle', 0.11, 0.12);
+        setTimeout(() => playTone(783.99, 'triangle', 0.12, 0.12), 90);
+        setTimeout(() => playTone(1046.5, 'triangle', 0.22, 0.14), 180);
+      }
+      function sfxPuffer() { playTone(190, 'sawtooth', 0.24, 0.12, 75); }
+      function sfxBump() { playTone(310, 'square', 0.1, 0.07, 180); }
+      function sfxStageUp() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+          setTimeout(() => playTone(n, 'triangle', 0.15, 0.13), idx * 85);
+        });
+      }
+      function sfxGameOver() {
+        [392, 349.23, 311.13, 261.63].forEach((n, idx) => {
+          setTimeout(() => playTone(n, 'sine', 0.18, 0.12), idx * 120);
+        });
+      }
+
+      // 저장 데이터
+      let bestScore = Number(localStorage.getItem(STORAGE_BEST_KEY) || 0);
+      let unlockedDex = new Set(JSON.parse(localStorage.getItem(STORAGE_DEX_KEY) || '[]'));
+
+      function saveBest() {
+        if (state.score > bestScore) {
+          bestScore = state.score;
+          localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
+        }
+        bestVal.textContent = bestScore.toLocaleString();
+      }
+
+      function unlockDoll(id) {
+        if (!unlockedDex.has(id)) {
+          unlockedDex.add(id);
+          localStorage.setItem(STORAGE_DEX_KEY, JSON.stringify([...unlockedDex]));
+        }
+      }
+
+      // 캔버스 크기 관리
+      let width = 360;
+      let height = 520;
+      let chuteWidth = 74;
+      let chuteHeight = 64;
+      let floorY = 460;
+      let railY = 54;
+
+      function resizeCanvas() {
+        const rect = playWindow.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        width = Math.max(280, rect.width);
+        height = Math.max(360, rect.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        chuteWidth = Math.min(82, Math.max(62, width * 0.21));
+        chuteHeight = 62;
+        railY = 52;
+        floorY = height - 18;
+
+        if (state) {
+          state.claw.x = Math.max(chuteWidth + 28, Math.min(width - 28, state.claw.x));
+          state.claw.minCable = 34;
+          state.claw.maxCable = Math.max(140, floorY - railY - 62);
+          if (state.claw.phase === 'idle') {
+            state.claw.cableLen = state.claw.minCable;
+          }
+          for (const d of state.dolls) {
+            d.x = Math.max(chuteWidth + d.radius + 4, Math.min(width - d.radius - 4, d.x));
+            d.y = Math.min(floorY - d.radius, d.y);
+          }
+          for (const p of state.puffers) {
+            p.x = Math.max(chuteWidth + p.radius + 6, Math.min(width - p.radius - 6, p.x));
+            p.y = Math.min(floorY - p.radius, p.y);
+          }
+        }
+      }
+
+      // 게임 상태
+      const state = {
+        running: false,
+        paused: false,
+        stage: 1,
+        score: 0,
+        goal: 300,
+        timeLeft: 45,
+        combo: 0,
+        maxCombo: 0,
+        caughtCount: 0,
+        elapsed: 0,
+        stageBannerTimer: 0,
+        windForce: 0,
+        windTarget: 0,
+        windTimer: 0,
+        shakeTimer: 0,
+        shakePower: 0,
+        input: {
+          left: false,
+          right: false,
+          pointerDragging: false,
+        },
+        claw: {
+          x: 200,
+          vx: 0,
+          cableLen: 34,
+          minCable: 34,
+          maxCable: 320,
+          phase: 'idle', // 'idle' | 'dropping' | 'closing' | 'lifting' | 'returning'
+          openAmount: 0.75, // 0(닫힘) ~ 1(활짝)
+          caughtDoll: null,
+          caughtPuffer: false,
+          mood: 'happy', // 'happy' | 'surprised' | 'effort' | 'love' | 'dizzy'
+          moodTimer: 0,
+          bumpCooldown: 0,
+        },
+        dolls: [],
+        puffers: [],
+        ufos: [],
+        clouds: [],
+        petals: [],
+        particles: [],
+        popups: [],
+      };
+
+      function getGoalForStage(stage) {
+        return Math.round(300 + (stage - 1) * 260 + Math.pow(stage - 1, 1.45) * 75);
+      }
+
+      function setClawMood(mood, sec = 1.2) {
+        state.claw.mood = mood;
+        state.claw.moodTimer = sec;
+      }
+
+      function showCombo(combo) {
+        if (combo >= 2) {
+          comboBadge.textContent = `${combo} COMBO!`;
+          comboBadge.classList.add('show');
+        } else {
+          comboBadge.classList.remove('show');
+        }
+      }
+
+      function addPopup(x, y, text, color = '#c93b60') {
+        state.popups.push({
+          x,
+          y,
+          vy: -48,
+          text,
+          color,
+          alpha: 1,
+          life: 1.0,
+        });
+      }
+
+      function spawnParticles(x, y, colors, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = 45 + Math.random() * 115;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            size: 4 + Math.random() * 5,
+            color: colors[i % colors.length],
+            alpha: 1,
+            life: 0.65 + Math.random() * 0.3,
+          });
+        }
+      }
+
+      function pickDollType(stage) {
+        const r = Math.random();
+        if (stage >= 2 && r < 0.09) return DOLL_TYPES[6]; // 무지개유니콘
+        if (r < 0.19) return DOLL_TYPES[5]; // 황금왕관
+        const commonPool = DOLL_TYPES.slice(0, 5);
+        return commonPool[Math.floor(Math.random() * commonPool.length)];
+      }
+
+      function createDoll(stage, xPos = null, yPos = null) {
+        const type = pickDollType(stage);
+        const minX = chuteWidth + type.radius + 10;
+        const maxX = Math.max(minX + 20, width - type.radius - 10);
+        const x = xPos !== null ? xPos : minX + Math.random() * (maxX - minX);
+        const y = yPos !== null ? yPos : floorY - type.radius - Math.random() * 50;
+        return {
+          uid: Math.random().toString(36).slice(2),
+          type,
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 35,
+          vy: 0,
+          radius: type.radius,
+          angle: (Math.random() - 0.5) * 0.35,
+          wobblePhase: Math.random() * Math.PI * 2,
+          grabbed: false,
+          slipCooldown: 0,
+        };
+      }
+
+      function createPuffer() {
+        const radius = 21;
+        const minX = chuteWidth + radius + 14;
+        const maxX = Math.max(minX + 24, width - radius - 14);
+        return {
+          x: minX + Math.random() * (maxX - minX),
+          y: floorY - radius - Math.random() * 35,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (42 + state.stage * 8),
+          vy: 0,
+          radius,
+          puffTimer: Math.random() * 4,
+          grabbed: false,
+        };
+      }
+
+      function createUfo(index = 0) {
+        const y = 128 + index * 68;
+        const speed = 65 + state.stage * 16 + index * 14;
+        return {
+          x: chuteWidth + 45 + (index * 90) % Math.max(60, width - chuteWidth - 90),
+          y,
+          vx: (index % 2 === 0 ? 1 : -1) * speed,
+          radius: 20,
+          bobPhase: index * 1.7,
+        };
+      }
+
+      function createCreamCloud() {
+        const w = Math.min(138, width * 0.34);
+        const h = 76;
+        const minX = chuteWidth + w * 0.5 + 8;
+        const maxX = Math.max(minX + 10, width - w * 0.5 - 8);
+        return {
+          x: minX + Math.random() * (maxX - minX),
+          y: 120 + Math.random() * Math.max(90, height - 250),
+          vx: (Math.random() < 0.5 ? -1 : 1) * (22 + state.stage * 5),
+          w,
+          h,
+          wipeProgress: 0, // 0 ~ 1 (1이 되면 사라짐)
+          life: 9.5,
+        };
+      }
+
+      function populateStage(stage, isNewGame = false) {
+        const dollCount = Math.min(13, 8 + stage);
+        state.dolls = [];
+        for (let i = 0; i < dollCount; i++) {
+          const d = createDoll(stage);
+          // 겹침 완화
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const overlap = state.dolls.some(other => Math.hypot(other.x - d.x, other.y - d.y) < other.radius + d.radius + 6);
+            if (!overlap) break;
+            d.x = chuteWidth + d.radius + 10 + Math.random() * Math.max(20, width - chuteWidth - d.radius * 2 - 20);
+            d.y = floorY - d.radius - Math.random() * 65;
+          }
+          state.dolls.push(d);
+        }
+
+        const pufferCount = Math.min(4, Math.floor((stage + 1) / 2));
+        state.puffers = [];
+        for (let i = 0; i < pufferCount; i++) {
+          state.puffers.push(createPuffer());
+        }
+
+        const ufoCount = Math.min(3, Math.floor((stage + 1) / 2));
+        state.ufos = [];
+        for (let i = 0; i < ufoCount; i++) {
+          state.ufos.push(createUfo(i));
+        }
+
+        if (isNewGame) {
+          state.clouds = [];
+        }
+        if (stage >= 2 && state.clouds.length < Math.min(2, stage - 1)) {
+          state.clouds.push(createCreamCloud());
+        }
+
+        // 벚꽃/하트 배경 입자
+        state.petals = [];
+        const petalCount = Math.min(18, 6 + stage * 2);
+        for (let i = 0; i < petalCount; i++) {
+          state.petals.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 3.5 + Math.random() * 4,
+            speedY: 18 + Math.random() * 24,
+            drift: Math.random() * Math.PI * 2,
+            isHeart: Math.random() < 0.35,
+          });
+        }
+      }
+
+      function updateHud() {
+        scoreVal.textContent = state.score.toLocaleString();
+        goalLabel.textContent = `목표(ST.${state.stage})`;
+        goalVal.textContent = state.goal.toLocaleString();
+        const sec = Math.max(0, Math.ceil(state.timeLeft));
+        timeVal.textContent = sec;
+        timeVal.classList.toggle('danger', state.running && sec <= 8);
+        bestVal.textContent = bestScore.toLocaleString();
+        showCombo(state.combo);
+      }
+
+      function startNewGame() {
+        ensureAudio();
+        resizeCanvas();
+        state.running = true;
+        state.paused = false;
+        state.stage = 1;
+        state.score = 0;
+        state.goal = getGoalForStage(1);
+        state.timeLeft = 45;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.caughtCount = 0;
+        state.elapsed = 0;
+        state.stageBannerTimer = 1.8;
+        state.windForce = 0;
+        state.windTarget = 0;
+        state.windTimer = 4;
+        state.shakeTimer = 0;
+        state.particles = [];
+        state.popups = [];
+
+        state.claw.x = Math.min(width - 42, chuteWidth + (width - chuteWidth) * 0.5);
+        state.claw.vx = 0;
+        state.claw.cableLen = state.claw.minCable;
+        state.claw.phase = 'idle';
+        state.claw.openAmount = 0.75;
+        state.claw.caughtDoll = null;
+        state.claw.caughtPuffer = false;
+        state.claw.bumpCooldown = 0;
+        setClawMood('happy', 2);
+
+        populateStage(1, true);
+        marqueeText.textContent = '🎀 스테이지 1 · 목표 300점을 달성하세요!';
+        mainOverlay.classList.add('hidden');
+        dropBtn.disabled = false;
+        updateHud();
+        sfxStageUp();
+      }
+
+      function advanceStage() {
+        state.stage += 1;
+        state.goal = getGoalForStage(state.stage);
+        state.timeLeft = Math.min(55, state.timeLeft + 14);
+        state.stageBannerTimer = 2.1;
+        state.windTimer = 2.5;
+        marqueeText.textContent = `✨ 스테이지 ${state.stage} 돌파! 보너스 +14초 & 새 방해꾼 등장!`;
+        addPopup(width * 0.55, height * 0.36, `STAGE ${state.stage}! +14s`, '#ff4d6d');
+        spawnParticles(width * 0.55, height * 0.38, ['#ff8fab', '#ffd166', '#72efdd', '#c77dff'], 24);
+        populateStage(state.stage, false);
+        updateHud();
+        sfxStageUp();
+      }
+
+      function finishGame() {
+        state.running = false;
+        state.input.left = false;
+        state.input.right = false;
+        dropBtn.disabled = true;
+        saveBest();
+        updateHud();
+        sfxGameOver();
+
+        modalTitle.textContent = '⏰ 시간 종료! 수고했어요';
+        modalDesc.innerHTML = state.score >= state.goal
+          ? `목표 점수를 넘겼어요! 최고 기록을 향해 다시 도전해 볼까요?`
+          : `아쉽지만 목표 점수까지 조금 모자랐어요. 다시 한 번 도전해 보세요!`;
+        guideList.style.display = 'none';
+        summaryGrid.style.display = 'grid';
+        sumScore.textContent = state.score.toLocaleString();
+        sumStage.textContent = `ST.${state.stage}`;
+        sumCaught.textContent = `${state.caughtCount}개`;
+        sumCombo.textContent = `${state.maxCombo} COMBO`;
+        startBtn.textContent = '다시 도전하기';
+        mainOverlay.classList.remove('hidden');
+      }
+
+      // 집게 조작 함수
+      function triggerDrop() {
+        if (!state.running || state.paused) return;
+        if (state.claw.phase !== 'idle') return;
+        ensureAudio();
+        state.claw.phase = 'dropping';
+        state.claw.openAmount = 0.95;
+        setClawMood('surprised', 1.1);
+        sfxDrop();
+      }
+
+      function getClawTipPos() {
+        return {
+          x: state.claw.x,
+          y: railY + state.claw.cableLen + 26,
+        };
+      }
+
+      function releaseGrabbed(reasonText = '앗, 놓쳤어요!', color = '#7d4f62') {
+        if (state.claw.caughtDoll) {
+          const d = state.claw.caughtDoll;
+          d.grabbed = false;
+          d.slipCooldown = 0.65;
+          d.vy = -25;
+          d.vx = (Math.random() - 0.5) * 90;
+          state.claw.caughtDoll = null;
+          state.combo = 0;
+          showCombo(0);
+          addPopup(d.x, d.y - 16, reasonText, color);
+          setClawMood('dizzy', 1.1);
+        }
+      }
+
+      // 업데이트 루프
+      function update(dt) {
+        state.elapsed += dt;
+
+        // 배경 꽃잎/하트 업데이트 (항상 살짝 움직임)
+        for (const p of state.petals) {
+          p.drift += dt * 2.2;
+          p.y += p.speedY * dt;
+          p.x += (Math.sin(p.drift) * 18 + state.windForce * 0.25) * dt;
+          if (p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+        }
+
+        if (!state.running || state.paused) return;
+
+        // 타이머
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          finishGame();
+          return;
+        }
+
+        if (state.stageBannerTimer > 0) {
+          state.stageBannerTimer = Math.max(0, state.stageBannerTimer - dt);
+        }
+        if (state.shakeTimer > 0) {
+          state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        }
+        if (state.claw.moodTimer > 0) {
+          state.claw.moodTimer -= dt;
+          if (state.claw.moodTimer <= 0 && state.claw.phase === 'idle') {
+            state.claw.mood = 'happy';
+          }
+        }
+        if (state.claw.bumpCooldown > 0) {
+          state.claw.bumpCooldown -= dt;
+        }
+
+        // 스테이지 2 이상부터 벚꽃 산들바람
+        if (state.stage >= 2) {
+          state.windTimer -= dt;
+          if (state.windTimer <= 0) {
+            state.windTimer = 3.2 + Math.random() * 2.5;
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            const strength = Math.min(75, 24 + (state.stage - 2) * 11);
+            state.windTarget = dir * strength;
+            if (Math.abs(state.windTarget) > 25) {
+              marqueeText.textContent = dir > 0
+                ? '🌸 오른쪽으로 벚꽃 바람이 살랑 불어요!'
+                : '🌸 왼쪽으로 벚꽃 바람이 살랑 불어요!';
+            }
+          }
+        } else {
+          state.windTarget = 0;
+        }
+        state.windForce += (state.windTarget - state.windForce) * Math.min(1, dt * 3);
+
+        // 인형 물리 & 바닥 배치
+        for (const d of state.dolls) {
+          d.wobblePhase += dt * 3.4;
+          if (d.slipCooldown > 0) d.slipCooldown -= dt;
+
+          if (d.grabbed) {
+            const tip = getClawTipPos();
+            d.x = tip.x;
+            d.y = tip.y + d.radius * 0.55;
+            d.vx = 0;
+            d.vy = 0;
+            d.angle = Math.sin(state.elapsed * 14) * 0.14;
+          } else {
+            d.vy += 420 * dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.vx *= Math.pow(0.15, dt);
+            d.angle += (Math.sin(d.wobblePhase) * 0.08 - d.angle) * Math.min(1, dt * 6);
+
+            const minX = chuteWidth + d.radius + 4;
+            const maxX = width - d.radius - 4;
+            if (d.x < minX) {
+              d.x = minX;
+              d.vx = Math.abs(d.vx) * 0.5;
+            } else if (d.x > maxX) {
+              d.x = maxX;
+              d.vx = -Math.abs(d.vx) * 0.5;
+            }
+
+            if (d.y > floorY - d.radius) {
+              d.y = floorY - d.radius;
+              d.vy = 0;
+            }
+          }
+        }
+
+        // 인형끼리 겹침 부드럽게 밀어내기
+        for (let i = 0; i < state.dolls.length; i++) {
+          const a = state.dolls[i];
+          if (a.grabbed) continue;
+          for (let j = i + 1; j < state.dolls.length; j++) {
+            const b = state.dolls[j];
+            if (b.grabbed) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = (a.radius + b.radius) * 0.88;
+            if (dist > 0.
