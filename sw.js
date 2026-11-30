@@ -1,7 +1,7 @@
 /* 땅거지 부자되기 4D: 인생역전 — 서비스워커
    최소 구성: 설치 시 핵심 파일 캐시, 활성화 즉시 제어(skipWaiting/clients.claim),
    탐색 요청은 네트워크 우선(실패 시 캐시), 정적 파일은 캐시 우선 + 백그라운드 갱신. */
-const CACHE = 'landgame-v2';
+const CACHE = 'landgame-v3';
 const PRECACHE = [
   './',
   './index.html',
@@ -50,13 +50,19 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // 페이지 이동: 네트워크 우선 → 실패하면 캐시된 index.html
+  // 땅거지 4D 본체(/landgame/ 또는 /landgame/index.html)를 열 때만 오프라인용
+  // index.html 캐시를 갱신한다. /menu-game/, /claw-game/ 방문으로 덮어써지지 않게 함.
   if (req.mode === 'navigate') {
+    const isAppShell =
+      url.pathname === '/landgame/' || url.pathname === '/landgame/index.html';
     event.respondWith(
       (async () => {
         try {
           const res = await fetch(req);
-          const cache = await caches.open(CACHE);
-          if (res && res.ok) cache.put('./index.html', res.clone());
+          if (isAppShell && res && res.ok) {
+            const cache = await caches.open(CACHE);
+            await cache.put('./index.html', res.clone());
+          }
           return res;
         } catch (e) {
           const cache = await caches.open(CACHE);
