@@ -1,0 +1,36 @@
+{
+  "name": "우주 기운 충전소 - Cosmic Energy & Saju",
+  "short_name": "우주 기운",
+  "description": "우주의 황금빛 기운을 충전하고, 오늘의 사주 운세와 행운 부적·확언 카드를 만나는 힐링 앱.",
+  "id": "/landgame/cosmic-saju/",
+  "start_url": "/landgame/cosmic-saju/",
+  "scope": "/landgame/cosmic-saju/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "theme_color": "#090616",
+  "background_color": "#090616",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

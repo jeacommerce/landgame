@@ -5,6 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="우주 기운 충전소 & 오늘의 사주 운세 — Cosmic Energy Charger & Daily Saju">
     <title>우주 기운 충전소 & 오늘의 사주 운세</title>
+
+    <!-- PWA: 앱 매니페스트 · 아이콘 · 테마 -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+    <meta name="theme-color" content="#090616">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="우주 기운">
+
+    <!-- 공유 미리보기 (Open Graph) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="우주 기운 충전소">
+    <meta property="og:title" content="우주 기운 충전소 - Cosmic Energy & Saju">
+    <meta property="og:description" content="우주의 황금빛 기운을 충전하고, 오늘의 사주 운세와 행운 부적을 만나보세요.">
+    <meta property="og:image" content="./icon-512.png">
+    <meta property="og:url" content="https://jeacommerce.github.io/landgame/cosmic-saju/">
+    <meta name="twitter:card" content="summary_large_image">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
@@ -740,6 +760,14 @@
             </div>
 
         </section>
+
+        <!-- 앱 하단 정보 · 개인정보처리방침 -->
+        <footer class="mt-8 mb-2 text-center text-[10px] leading-relaxed text-indigo-300/55">
+            <a href="./privacy.html" class="text-indigo-200/70 underline underline-offset-2 hover:text-amber-300 transition">개인정보처리방침 · Privacy Policy</a>
+            <span class="mx-1.5 text-indigo-400/40">|</span>
+            <span>© 2026 제아커머스</span>
+            <p class="mt-1 text-indigo-400/45">입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.</p>
+        </footer>
 
     </main>
 
@@ -3277,6 +3305,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+    </script>
+
+    <!-- PWA 서비스 워커 등록 (이 앱 폴더 범위에서만 동작) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./sw.js').catch(function () { /* 오프라인 캐시는 없어도 앱은 동작 */ });
+            });
+        }
     </script>
 </body>
 </html>
