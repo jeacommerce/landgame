@@ -2602,6 +2602,78 @@ function wrapLines(ctx, text, maxWidth) {
     return out;
 }
 
+/* ---- 맞춤 개운 부적: 오행별 일러스트 배경 + 금박 인장 레이아웃 ---- */
+const charmCache = {};
+
+function getCharmImage(key) {
+    if (!key) return null;
+    let rec = charmCache[key];
+    if (rec) return rec;
+    rec = { img: new Image(), ready: false, failed: false };
+    charmCache[key] = rec;
+    rec.img.onload = function () {
+        rec.ready = true;
+        try { drawTalisman(); } catch (e) {}
+    };
+    rec.img.onerror = function () {
+        rec.failed = true;
+        try { drawTalisman(); } catch (e) {}
+    };
+    rec.img.src = './charm-' + key + '.jpg';
+    return rec;
+}
+
+function hexToRgba(hex, a) {
+    const h = String(hex || '#f5d061').replace('#', '');
+    const full = h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h;
+    const n = parseInt(full, 16) || 0xf5d061;
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+}
+
+function drawTalismanFallbackBg(ctx, W, H, seed) {
+    const rnd = mulberry32(seed);
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#161141');
+    bg.addColorStop(0.45, '#0b091e');
+    bg.addColorStop(1, '#05040d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const g = ctx.createRadialGradient(360, 430, 20, 360, 430, 470);
+    g.addColorStop(0, 'rgba(157,78,221,0.42)');
+    g.addColorStop(0.45, 'rgba(96,60,190,0.20)');
+    g.addColorStop(1, 'rgba(5,4,13,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 150; i++) {
+        const x = rnd() * W;
+        const y = rnd() * H;
+        const r = rnd() * 1.7 + 0.4;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = rnd() > 0.6 ? 'rgba(245,208,97,0.85)' : 'rgba(255,255,255,0.75)';
+        ctx.globalAlpha = 0.2 + rnd() * 0.6;
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+}
+
 function drawTalisman() {
     const canvas = $('talismanCanvas');
     if (!canvas || !state.minElem || !state.user) return;
@@ -2614,143 +2686,260 @@ function drawTalisman() {
     const user = state.user;
     const el = state.minElem;
     const eName = C().elements[el.key].name;
-    const rnd = mulberry32((state.personalSeed || 7) + el.count * 131);
+    const gold = '#f5d061';
+
+    const rec = getCharmImage(el.key);
+    const img = (rec && rec.ready && rec.img && rec.img.naturalWidth > 0) ? rec.img : null;
 
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
 
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#161141');
-    bg.addColorStop(0.45, '#0b091e');
-    bg.addColorStop(1, '#05040d');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    let g = ctx.createRadialGradient(360, 430, 20, 360, 430, 460);
-    g.addColorStop(0, 'rgba(157,78,221,0.55)');
-    g.addColorStop(0.45, 'rgba(96,60,190,0.25)');
-    g.addColorStop(1, 'rgba(5,4,13,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    g = ctx.createRadialGradient(360, 470, 10, 360, 470, 270);
-    g.addColorStop(0, 'rgba(245,208,97,0.28)');
-    g.addColorStop(1, 'rgba(245,208,97,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    for (let i = 0; i < 120; i++) {
-        const x = rnd() * W;
-        const y = rnd() * H;
-        const r = rnd() * 1.8 + 0.4;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = rnd() > 0.6 ? 'rgba(245,208,97,0.85)' : 'rgba(255,255,255,0.75)';
-        ctx.globalAlpha = 0.25 + rnd() * 0.65;
-        ctx.fill();
+    /* 1) 배경: 오행별 부적 일러스트 (cover) — 실패 시 코스믹 그라데이션 폴백 */
+    if (img) {
+        const ir = img.naturalWidth / img.naturalHeight;
+        const cr = W / H;
+        let dw, dh, dx, dy;
+        if (ir > cr) {
+            dh = H; dw = H * ir; dx = (W - dw) / 2; dy = 0;
+        } else {
+            dw = W; dh = W / ir; dx = 0; dy = (H - dh) / 2;
+        }
+        ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+        drawTalismanFallbackBg(ctx, W, H, (state.personalSeed || 7) + el.count * 131);
     }
-    ctx.globalAlpha = 1;
 
-    ctx.strokeStyle = 'rgba(245,208,97,0.9)';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(30, 30, W - 60, H - 60);
-    ctx.strokeStyle = 'rgba(245,208,97,0.32)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(44, 44, W - 88, H - 88);
+    /* 2) 가독성 스크림: 중앙·하단 정보 영역만 은은하게 가라앉힌다 */
+    ctx.fillStyle = 'rgba(4,3,12,0.26)';
+    ctx.fillRect(0, 0, W, H);
 
-    [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]].forEach((c) => {
-        ctx.save();
-        ctx.translate(c[0], c[1]);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = '#f5d061';
-        ctx.fillRect(-7, -7, 14, 14);
-        ctx.restore();
-    });
+    const topBand = ctx.createLinearGradient(0, 0, 0, 290);
+    topBand.addColorStop(0, 'rgba(4,3,12,0.76)');
+    topBand.addColorStop(0.55, 'rgba(4,3,12,0.34)');
+    topBand.addColorStop(1, 'rgba(4,3,12,0)');
+    ctx.fillStyle = topBand;
+    ctx.fillRect(0, 0, W, 290);
+
+    const midVeil = ctx.createRadialGradient(360, 520, 40, 360, 520, 470);
+    midVeil.addColorStop(0, 'rgba(4,3,12,0.72)');
+    midVeil.addColorStop(0.6, 'rgba(4,3,12,0.40)');
+    midVeil.addColorStop(1, 'rgba(4,3,12,0)');
+    ctx.fillStyle = midVeil;
+    ctx.fillRect(0, 0, W, H);
+
+    const botBand = ctx.createLinearGradient(0, 900, 0, H);
+    botBand.addColorStop(0, 'rgba(4,3,12,0)');
+    botBand.addColorStop(0.5, 'rgba(4,3,12,0.52)');
+    botBand.addColorStop(1, 'rgba(4,3,12,0.88)');
+    ctx.fillStyle = botBand;
+    ctx.fillRect(0, 900, W, H - 900);
+
+    // 덕담·푸터 뒤 타원형 스크림 (그림은 살리되 글자만 떠 보이게)
+    ctx.save();
+    ctx.translate(360, 1030);
+    ctx.scale(1, 0.46);
+    const msgVeil = ctx.createRadialGradient(0, 0, 10, 0, 0, 330);
+    msgVeil.addColorStop(0, 'rgba(4,3,12,0.62)');
+    msgVeil.addColorStop(0.6, 'rgba(4,3,12,0.32)');
+    msgVeil.addColorStop(1, 'rgba(4,3,12,0)');
+    ctx.fillStyle = msgVeil;
+    ctx.beginPath(); ctx.arc(0, 0, 330, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    /* 3) 금박 텍스트 그라데이션 */
+    const goldGrad = function (y0, y1) {
+        const g = ctx.createLinearGradient(0, y0, 0, y1);
+        g.addColorStop(0, '#fff6d8');
+        g.addColorStop(0.42, '#f7d97f');
+        g.addColorStop(0.75, '#e8b855');
+        g.addColorStop(1, '#c9963a');
+        return g;
+    };
+    const spaced = ('letterSpacing' in ctx);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#f5d061';
-    ctx.font = '700 27px "Noto Serif KR", "Noto Serif CJK KR", serif';
-    ctx.fillText(t('talisman.headline'), 360, 122);
 
-    ctx.fillStyle = 'rgba(216,180,254,0.9)';
-    ctx.font = '500 15px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-    ctx.fillText(t('talisman.sub'), 360, 158);
-
-    const cx = 360;
-    const cy = 470;
-    const R = 148;
-
-    const cg = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
-    cg.addColorStop(0, 'rgba(255,255,255,0.98)');
-    cg.addColorStop(0.35, 'rgba(254,240,138,0.9)');
-    cg.addColorStop(0.72, 'rgba(157,78,221,0.6)');
-    cg.addColorStop(1, 'rgba(21,17,54,0.15)');
+    /* 4) 상단 머리 장식 + 제목 */
+    ctx.strokeStyle = 'rgba(245,208,97,0.55)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fillStyle = cg;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(245,208,97,0.95)';
+    ctx.moveTo(212, 78); ctx.lineTo(326, 78);
+    ctx.moveTo(394, 78); ctx.lineTo(508, 78);
     ctx.stroke();
+    [[212, 78], [508, 78]].forEach(function (p) {
+        ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = 'rgba(245,208,97,0.75)'; ctx.fillRect(-2.5, -2.5, 5, 5); ctx.restore();
+    });
+    ctx.save();
+    ctx.translate(360, 78); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = gold; ctx.fillRect(-5, -5, 10, 10);
+    ctx.restore();
 
-    for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
+    ctx.fillStyle = goldGrad(104, 150);
+    ctx.font = '700 33px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    if (spaced) ctx.letterSpacing = '5px';
+    ctx.fillText(t('talisman.headline'), 362, 142);
+    if (spaced) ctx.letterSpacing = '0px';
+
+    ctx.fillStyle = 'rgba(240,222,255,0.86)';
+    ctx.font = '500 14px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    if (spaced) ctx.letterSpacing = '2px';
+    ctx.fillText(t('talisman.sub'), 361, 176);
+    if (spaced) ctx.letterSpacing = '0px';
+
+    /* 5) 중앙 오행 인장 링 */
+    const cx = 360;
+    const cy = 428;
+    const R = 128;
+
+    const glow = ctx.createRadialGradient(cx, cy, 12, cx, cy, R * 1.85);
+    glow.addColorStop(0, hexToRgba(el.hex, 0.34));
+    glow.addColorStop(0.55, hexToRgba(el.hex, 0.12));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.85, 0, Math.PI * 2); ctx.fill();
+
+    const innerFill = ctx.createRadialGradient(cx, cy, 8, cx, cy, R - 10);
+    innerFill.addColorStop(0, 'rgba(255,255,255,0.06)');
+    innerFill.addColorStop(1, hexToRgba(el.hex, 0.12));
+    ctx.fillStyle = innerFill;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 10, 0, Math.PI * 2); ctx.fill();
+
+    for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2 - Math.PI / 2;
+        const major = i % 3 === 0;
+        const r1 = R + 8;
+        const r2 = R + (major ? 20 : 14);
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * (R + 14), cy + Math.sin(a) * (R + 14));
-        ctx.lineTo(cx + Math.cos(a) * (R + 30), cy + Math.sin(a) * (R + 30));
-        ctx.strokeStyle = i % 3 === 0 ? 'rgba(245,208,97,0.8)' : 'rgba(192,132,252,0.4)';
-        ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        ctx.strokeStyle = major ? 'rgba(245,208,97,0.88)' : 'rgba(245,208,97,0.38)';
+        ctx.lineWidth = major ? 1.8 : 1;
         ctx.stroke();
     }
 
-    ctx.fillStyle = '#0b091e';
-    ctx.font = '700 138px "Noto Serif KR", "Noto Serif CJK KR", serif';
-    ctx.fillText(el.glyph, cx, cy + 50);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(245,208,97,0.95)'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 10, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(245,208,97,0.45)'; ctx.lineWidth = 1; ctx.stroke();
 
+    ctx.font = '700 130px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    ctx.fillStyle = goldGrad(cy - 66, cy + 66);
+    ctx.shadowColor = hexToRgba(gold, 0.55);
+    ctx.shadowBlur = 26;
+    ctx.fillText(el.glyph, cx, cy + 46);
+    ctx.shadowBlur = 0;
+
+    /* 6) 이름 */
     const nameText = (user.name || '').substring(0, 14);
+    ctx.font = '700 46px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 20;
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 42px "Noto Serif KR", "Noto Serif CJK KR", serif';
-    ctx.fillText(nameText, 360, 706);
+    ctx.fillText(nameText, 360, 648);
+    ctx.shadowBlur = 0;
 
-    ctx.fillStyle = '#f5d061';
-    ctx.font = '600 21px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-    ctx.fillText(t('talisman.element') + ' · ' + eName, 360, 752);
+    /* 7) 보완 오행 */
+    const elLine = t('talisman.element') + '  ·  ' + eName;
+    ctx.font = '500 18px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    ctx.fillStyle = 'rgba(247,217,127,0.95)';
+    ctx.fillText(elLine, 360, 696);
+    const elW = ctx.measureText(elLine).width;
+    const gx1 = Math.max(96, 360 - elW / 2 - 24);
+    const gx2 = Math.min(624, 360 + elW / 2 + 24);
+    ctx.strokeStyle = 'rgba(245,208,97,0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(gx1 - 52, 690); ctx.lineTo(gx1, 690);
+    ctx.moveTo(gx2, 690); ctx.lineTo(gx2 + 52, 690);
+    ctx.stroke();
 
-    const dg = ctx.createLinearGradient(210, 0, 510, 0);
-    dg.addColorStop(0, 'rgba(245,208,97,0)');
-    dg.addColorStop(0.5, 'rgba(245,208,97,0.85)');
-    dg.addColorStop(1, 'rgba(245,208,97,0)');
-    ctx.fillStyle = dg;
-    ctx.fillRect(210, 786, 300, 1.5);
+    /* 8) 정보 패널 (행운 숫자·방향·생년월일) */
+    const px = 92;
+    const py = 742;
+    const pw = W - 184;
+    const ph = 214;
+    roundRectPath(ctx, px, py, pw, ph, 20);
+    ctx.fillStyle = 'rgba(6,5,18,0.50)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,208,97,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    roundRectPath(ctx, px + 7, py + 7, pw - 14, ph - 14, 15);
+    ctx.strokeStyle = 'rgba(245,208,97,0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
     const rows = [
         [t('talisman.numbers'), el.numbers],
         [t('talisman.direction'), C().freeFix[el.key].direction],
         [t('talisman.birth'), user.year + '.' + pad2(user.month) + '.' + pad2(user.day)]
     ];
-    rows.forEach((row, i) => {
-        const yy = 850 + i * 66;
+    ctx.textBaseline = 'middle';
+    rows.forEach(function (row, i) {
+        const yy = py + 50 + i * 58;
         ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(196,181,253,0.85)';
-        ctx.font = '500 17px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-        ctx.fillText(row[0], 205, yy);
+        ctx.fillStyle = 'rgba(232,221,246,0.84)';
+        ctx.font = '400 16px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+        ctx.fillText(String(row[0]), px + 34, yy);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
         ctx.font = '700 21px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-        ctx.fillText(String(row[1]), 515, yy);
+        ctx.fillText(String(row[1]), px + pw - 34, yy);
+        if (i < rows.length - 1) {
+            ctx.strokeStyle = 'rgba(245,208,97,0.12)';
+            ctx.beginPath();
+            ctx.moveTo(px + 32, yy + 29);
+            ctx.lineTo(px + pw - 32, yy + 29);
+            ctx.stroke();
+        }
     });
-
+    ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(226,232,240,0.9)';
-    ctx.font = '400 16px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-    const lines = wrapLines(ctx, t('talisman.line', { el: eName }), 520);
-    lines.slice(0, 3).forEach((ln, i) => {
-        ctx.fillText(ln, 360, 1070 + i * 26);
-    });
 
-    ctx.fillStyle = 'rgba(245,208,97,0.75)';
-    ctx.font = '500 14px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-    ctx.fillText(t('talisman.footer', { date: fmtDate(new Date()) }), 360, 1210);
+    /* 9) 덕담 */
+    ctx.fillStyle = 'rgba(238,234,250,0.92)';
+    ctx.font = '400 17px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 14;
+    const lines = wrapLines(ctx, t('talisman.line', { el: eName }), 500);
+    const shown = lines.slice(0, 3);
+    shown.forEach(function (ln, i) {
+        ctx.fillText(ln, 360, 1006 + i * 27);
+    });
+    ctx.shadowBlur = 0;
+
+    /* 10) 금박 인장 스탬프 (開運) */
+    const sealY = 1006 + shown.length * 27 + 44;
+    const ss = 46;
+    ctx.save();
+    ctx.translate(360, sealY);
+    ctx.fillStyle = 'rgba(10,7,22,0.55)';
+    ctx.fillRect(-ss / 2, -ss / 2, ss, ss);
+    ctx.strokeStyle = 'rgba(245,208,97,0.95)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(-ss / 2, -ss / 2, ss, ss);
+    ctx.strokeStyle = 'rgba(245,208,97,0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-ss / 2 + 4, -ss / 2 + 4, ss - 8, ss - 8);
+    ctx.fillStyle = goldGrad(-ss / 2, ss / 2);
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 6;
+    ctx.font = '700 16px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    ctx.fillText('開', 0, 0);
+    ctx.fillText('運', 0, 17);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    /* 11) 푸터 */
+    ctx.fillStyle = 'rgba(245,208,97,0.82)';
+    ctx.font = '500 15px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    if (spaced) ctx.letterSpacing = '1px';
+    ctx.fillText(t('talisman.footer', { date: fmtDate(new Date()) }), 360, 1216);
+    if (spaced) ctx.letterSpacing = '0px';
+
+    ctx.restore();
 }
 
 /* ----------------------------------------------------------------------------
