@@ -761,45 +761,37 @@
 
         </section>
 
-        <!-- 앱 하단 정보 · 사업자 정보 · 환불(청약철회) 안내 · 개인정보처리방침 -->
-        <footer class="mt-10 mb-3 text-center text-[10px] leading-relaxed text-indigo-300/60 break-keep">
+        <!-- 앱 하단 정보 · 사업자 정보 · 환불(청약철회) 안내 · 개인정보처리방침 (미니멀 푸터) -->
+        <footer class="mt-10 mb-2 px-1 text-center text-[11px] leading-relaxed text-slate-400/70 break-keep">
 
-            <!-- 사업자 필수 정보 (전자결제 PG 심사 항목) -->
-            <div class="rounded-2xl border border-amber-400/25 bg-cosmic-950/75 px-4 py-3.5 text-left">
-                <p class="text-[10px] font-bold tracking-[0.18em] text-amber-300/90 mb-2" data-i18n="footer.bizTitle">사업자 정보</p>
-                <dl class="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1.5 text-[11px] leading-snug">
-                    <dt class="text-indigo-300/65 whitespace-nowrap" data-i18n="footer.company">상호명</dt>
-                    <dd class="text-indigo-100/90">제아커머스 <span class="text-indigo-300/50">(Jeacommerce)</span></dd>
-                    <dt class="text-indigo-300/65 whitespace-nowrap" data-i18n="footer.ceo">대표자</dt>
-                    <dd class="text-indigo-100/90">조은아</dd>
-                    <dt class="text-indigo-300/65 whitespace-nowrap" data-i18n="footer.bizNo">사업자등록번호</dt>
-                    <dd class="text-indigo-100/90 tabular-nums">867-17-00551</dd>
-                    <dt class="text-indigo-300/65 whitespace-nowrap" data-i18n="footer.address">사업장 소재지</dt>
-                    <dd class="text-indigo-100/90">서울시 양천구 신목로2길 7-12</dd>
-                    <dt class="text-indigo-300/65 whitespace-nowrap" data-i18n="footer.support">고객센터</dt>
-                    <dd class="text-indigo-100/90">
-                        <a href="tel:+821022514443" class="text-amber-200/90 underline underline-offset-2 hover:text-amber-300 transition">010-2251-4443</a>
-                        <span class="text-indigo-400/50 mx-1">·</span>
-                        <a href="mailto:jeacommerce@gmail.com" class="text-amber-200/90 underline underline-offset-2 hover:text-amber-300 transition break-all">jeacommerce@gmail.com</a>
-                    </dd>
-                </dl>
-
-                <!-- 환불(청약철회) 안내 -->
-                <div class="mt-3 pt-3 border-t border-indigo-400/15">
-                    <button id="refundBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400/10 border border-amber-300/40 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1.5 active:scale-[.99] transition">
-                        <i class="fa-solid fa-rotate-left text-[10px]"></i>
-                        <span data-i18n="footer.refundBtn">환불·이용안내</span>
-                    </button>
-                    <p class="mt-2 text-[10px] leading-relaxed text-indigo-200/75" data-i18n="footer.refundSummary">유료 디지털 콘텐츠는 결제 후 열람·다운로드 전 7일 이내 전액 환불되며, 열람·제공 개시 후에는 청약철회가 제한됩니다.</p>
-                </div>
+            <!-- 사업자 필수 정보 (전자결제 PG 심사 항목) · 작고 차분하게 -->
+            <div class="space-y-0.5">
+                <p>
+                    <span data-i18n="footer.company">상호명</span> 제아커머스
+                    <span class="mx-1 text-slate-600/60">·</span>
+                    <span data-i18n="footer.ceo">대표자</span> 조은아
+                    <span class="mx-1 text-slate-600/60">·</span>
+                    <span data-i18n="footer.bizNo">사업자등록번호</span> <span class="tabular-nums">867-17-00551</span>
+                </p>
+                <p>
+                    <span data-i18n="footer.address">사업장 소재지</span> 서울시 양천구 신목로2길 7-12
+                </p>
+                <p>
+                    <span data-i18n="footer.support">고객센터</span>
+                    <a href="mailto:jeacommerce@gmail.com" class="text-slate-300/80 underline underline-offset-2 decoration-slate-500/40 hover:text-amber-300/80 transition break-all">jeacommerce@gmail.com</a>
+                </p>
+                <p class="text-[10px] text-slate-500/60" data-i18n="footer.refundSummary">유료 디지털 콘텐츠는 결제 후 열람·다운로드 전 7일 이내 전액 환불되며, 열람·제공 개시 후에는 청약철회가 제한됩니다.</p>
             </div>
 
-            <div class="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px]">
-                <a href="./privacy.html" class="text-indigo-200/70 underline underline-offset-2 hover:text-amber-300 transition" data-i18n="footer.privacyLink">개인정보처리방침 · Privacy Policy</a>
-                <span class="text-indigo-400/40">|</span>
-                <span class="text-indigo-300/60">© 2026 <span data-i18n="footer.companyName">제아커머스</span></span>
+            <!-- 환불(청약철회) 안내 · 얇은 미니 텍스트 링크 -->
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px]">
+                <button id="refundBtn" type="button" class="underline underline-offset-2 decoration-slate-500/40 hover:text-slate-200 transition" data-i18n="footer.refundBtn">환불·이용안내</button>
+                <span class="text-slate-600/50">|</span>
+                <a href="./privacy.html" class="underline underline-offset-2 decoration-slate-500/40 hover:text-slate-200 transition" data-i18n="footer.privacyLink">개인정보처리방침 · Privacy Policy</a>
+                <span class="text-slate-600/50">|</span>
+                <span class="text-slate-500/70">© 2026 <span data-i18n="footer.companyName">제아커머스</span></span>
             </div>
-            <p class="mt-1.5 text-indigo-400/50" data-i18n="footer.privacyNote">입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.</p>
+            <p class="mt-1 text-[10px] text-slate-500/50" data-i18n="footer.privacyNote">입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.</p>
         </footer>
 
     </main>
@@ -897,8 +889,6 @@
             <div class="bg-amber-400/10 border border-amber-400/30 rounded-xl p-3 space-y-1">
                 <p class="text-[11px] font-bold text-amber-200" data-i18n="footer.support">고객센터</p>
                 <p class="text-[11px] text-indigo-100/90 leading-relaxed">
-                    <a href="tel:+821022514443" class="text-amber-200/90 underline underline-offset-2">010-2251-4443</a>
-                    <span class="text-indigo-400/50 mx-1">·</span>
                     <a href="mailto:jeacommerce@gmail.com" class="text-amber-200/90 underline underline-offset-2 break-all">jeacommerce@gmail.com</a>
                 </p>
             </div>
