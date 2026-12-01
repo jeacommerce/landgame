@@ -1,0 +1,3093 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="우주 기운 충전소 & 오늘의 사주 운세 — Cosmic Energy Charger & Daily Saju">
+    <title>우주 기운 충전소 & 오늘의 사주 운세</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        serif: ['"Noto Serif KR"', 'serif'],
+                    },
+                    colors: {
+                        cosmic: {
+                            950: '#05040d',
+                            900: '#0b091e',
+                            800: '#151136',
+                            700: '#241c59',
+                            gold: '#f5d061',
+                            amber: '#ff9e2c',
+                            purple: '#9d4edd',
+                            cyan: '#00f5d4'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 20s linear infinite',
+                        'spin-reverse-slow': 'spin-reverse 25s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        'spin-reverse': {
+                            from: { transform: 'rotate(360deg)' },
+                            to: { transform: 'rotate(0deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 커스텀 스타일 및 애니메이션 */
+        body {
+            background-color: #05040d;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 은하수 성운 배경 레이어 (galaxy.jpg) */
+        .galaxy-wallpaper {
+            background-image: url('galaxy.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            transition: filter 1.2s ease, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* 100% 충전 완료 시 배경 은하수가 황금-보랏빛 광채로 밝아지며 고동치는 효과 */
+        body.cosmic-overflow .galaxy-wallpaper {
+            filter: brightness(1.42) contrast(1.12) saturate(1.25);
+            transform: scale(1.04);
+        }
+
+        /* 글래스모피즘 카드 (은하수 배경 위 가독성 최적화) */
+        .glass-card {
+            background: rgba(11, 9, 30, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(196, 181, 253, 0.22);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-card-gold {
+            background: linear-gradient(135deg, rgba(36, 24, 78, 0.78) 0%, rgba(14, 11, 36, 0.85) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(245, 208, 97, 0.55);
+            box-shadow: 0 0 30px rgba(245, 208, 97, 0.22), inset 0 0 20px rgba(157, 78, 221, 0.2);
+        }
+
+        /* 은하 중심부와 조화를 이루는 우주 오브(구슬) 스타일 */
+        .cosmic-orb {
+            background: radial-gradient(circle at 38% 35%, #ffffff 0%, #fef08a 22%, #c084fc 58%, #4c1d95 88%, #1e1b4b 100%);
+            box-shadow:
+                0 0 35px rgba(254, 240, 138, 0.55),
+                0 0 70px rgba(168, 85, 247, 0.55),
+                inset 0 0 28px rgba(255, 255, 255, 0.9);
+            transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+        }
+
+        .cosmic-orb.charging {
+            transform: scale(1.09);
+            box-shadow:
+                0 0 55px rgba(254, 240, 138, 0.95),
+                0 0 110px rgba(192, 132, 252, 0.85),
+                0 0 160px rgba(56, 189, 248, 0.6),
+                inset 0 0 40px rgba(255, 255, 255, 1);
+        }
+
+        /* 100% 충전 완료: 태양처럼 빛이 넘치는 상태 */
+        .cosmic-orb.charged {
+            background: radial-gradient(circle at 40% 40%, #ffffff 0%, #fffbeb 32%, #fde047 62%, #d946ef 92%, #7e22ce 100%);
+            box-shadow:
+                0 0 70px #ffffff,
+                0 0 130px rgba(253, 224, 71, 0.95),
+                0 0 210px rgba(217, 70, 239, 0.85),
+                inset 0 0 50px #ffffff;
+            animation: orbRadiantPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes orbRadiantPulse {
+            0%, 100% {
+                transform: scale(1.05);
+                box-shadow:
+                    0 0 70px #ffffff,
+                    0 0 130px rgba(253, 224, 71, 0.95),
+                    0 0 210px rgba(217, 70, 239, 0.85),
+                    inset 0 0 50px #ffffff;
+            }
+            50% {
+                transform: scale(1.11);
+                box-shadow:
+                    0 0 90px #ffffff,
+                    0 0 170px rgba(253, 224, 71, 1),
+                    0 0 260px rgba(168, 85, 247, 0.95),
+                    inset 0 0 60px #ffffff;
+            }
+        }
+
+        /* 전체 화면 빛 폭발(Screen Flash) 애니메이션 */
+        @keyframes screenLightBurst {
+            0% { opacity: 0; }
+            12% { opacity: 0.92; }
+            100% { opacity: 0; }
+        }
+
+        .animate-light-burst {
+            animation: screenLightBurst 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 100% 충전 완료 후 화면 외곽을 감싸는 황금-보랏빛 오로라 테두리 광채 */
+        .overflow-aurora-vignette {
+            opacity: 0;
+            transition: opacity 1s ease;
+            box-shadow: inset 0 0 90px rgba(253, 224, 71, 0.35), inset 0 0 160px rgba(192, 132, 252, 0.4);
+        }
+
+        body.cosmic-overflow .overflow-aurora-vignette {
+            opacity: 1;
+            animation: auroraBreathe 3.5s ease-in-out infinite;
+        }
+
+        @keyframes auroraBreathe {
+            0%, 100% { box-shadow: inset 0 0 80px rgba(253, 224, 71, 0.3), inset 0 0 150px rgba(192, 132, 252, 0.35); }
+            50% { box-shadow: inset 0 0 130px rgba(253, 224, 71, 0.55), inset 0 0 220px rgba(217, 70, 239, 0.5); }
+        }
+
+        /* 소원 풍등 날아가기 애니메이션 */
+        @keyframes floatUpAndFade {
+            0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+            15% { opacity: 1; transform: translateY(0px) scale(1); }
+            85% { opacity: 0.9; transform: translateY(-220px) scale(0.75); }
+            100% { opacity: 0; transform: translateY(-300px) scale(0.5); }
+        }
+
+        .wish-lantern-anim {
+            animation: floatUpAndFade 4.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(5, 4, 13, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(245, 208, 97, 0.35); border-radius: 10px; }
+
+        /* ===== 언어 선택기 ===== */
+        .lang-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #e0e7ff;
+            transition: background .15s ease;
+            text-align: left;
+        }
+        .lang-option:hover { background: rgba(255, 255, 255, 0.08); }
+        .lang-code {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            color: #f5d061;
+            background: rgba(245, 208, 97, 0.12);
+            border: 1px solid rgba(245, 208, 97, 0.35);
+        }
+
+        /* ===== 잠금(블러) 미리보기 ===== */
+        #deepOverlay { display: none; }
+        #deepWrap.locked #deepContent {
+            max-height: 430px;
+            overflow: hidden;
+            filter: blur(6px) saturate(0.85);
+            pointer-events: none;
+            user-select: none;
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, #000 16%, #000 80%, rgba(0,0,0,0) 100%);
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, #000 16%, #000 80%, rgba(0,0,0,0) 100%);
+        }
+        #deepWrap.locked #deepOverlay { display: flex; }
+
+        /* ===== 결제 모달 ===== */
+        @keyframes sheetUp {
+            from { transform: translateY(36px); opacity: .5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-sheet { animation: sheetUp .3s cubic-bezier(.22, 1, .36, 1); }
+
+        .pay-method {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(5, 4, 13, 0.62);
+            transition: all .15s ease;
+        }
+        .pay-method.selected {
+            border-color: rgba(245, 208, 97, 0.9);
+            background: rgba(245, 208, 97, 0.12);
+            box-shadow: 0 0 0 1px rgba(245, 208, 97, 0.35), 0 6px 18px rgba(245, 208, 97, 0.16);
+        }
+
+        /* 달력 셀 */
+        .cal-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            border-width: 1px;
+            border-style: solid;
+            font-size: 11px;
+            line-height: 1.1;
+        }
+
+        /* 자동 저장 배지 */
+        @keyframes badgeGlow {
+            0%, 100% { box-shadow: 0 0 0 rgba(94, 234, 212, 0); }
+            50% { box-shadow: 0 0 16px rgba(94, 234, 212, 0.35); }
+        }
+        .autosave-badge { animation: badgeGlow 3.2s ease-in-out infinite; }
+
+        /* 탭 전환 페이드 */
+        .tab-content { animation: tabFade .35s ease; }
+        @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- 1. 은하수 성운 배경 이미지 -->
+    <div class="galaxy-wallpaper fixed inset-0 w-full h-full z-0 pointer-events-none"></div>
+    <div id="bgDarkOverlay" class="fixed inset-0 w-full h-full bg-gradient-to-b from-[#05040d]/55 via-[#070514]/40 to-[#05040d]/75 z-0 pointer-events-none transition-opacity duration-1000"></div>
+
+    <!-- 2. 배경 반짝이는 별빛 & 성운 먼지 캔버스 -->
+    <canvas id="starfieldCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- 3. 충전 완료 시 화면 전체에 퍼지는 빛줄기 및 넘치는 입자 캔버스 -->
+    <canvas id="fullScreenLightCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+    <!-- 4. 충전 완료 순간 화면 전체를 감싸는 황금-백색 섬광 플래시 & 오로라 비네팅 -->
+    <div id="screenFlashOverlay" class="fixed inset-0 w-full h-full pointer-events-none z-40 opacity-0 bg-[radial-gradient(circle_at_center,#ffffff_0%,#fef08a_35%,rgba(192,132,252,0.75)_75%,transparent_100%)]"></div>
+    <div class="overflow-aurora-vignette fixed inset-0 w-full h-full pointer-events-none z-20"></div>
+
+    <!-- 상단 헤더 : 브랜드 + 사운드 + 언어 선택기 -->
+    <header class="relative z-40 px-4 pt-3 pb-1 flex items-center justify-between max-w-md mx-auto w-full">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-base leading-none">🔮</span>
+            <span class="font-serif text-[13px] font-bold text-amber-200/95 tracking-wide truncate" data-i18n="app.brand">우주 기운 충전소</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="soundToggleBtn" type="button" aria-label="sound" class="w-8 h-8 rounded-full bg-white/8 border border-white/15 flex items-center justify-center active:scale-95 transition">
+                <i id="soundIcon" class="fa-solid fa-volume-high text-[11px] text-amber-300"></i>
+            </button>
+            <div class="relative">
+                <button id="langBtn" type="button" class="flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full bg-cosmic-950/70 border border-amber-400/35 text-amber-200 active:scale-95 transition">
+                    <i class="fa-solid fa-globe text-[10px] text-amber-300/90"></i>
+                    <span id="langBtnCode" class="text-[10px] font-bold tracking-wider text-amber-300">KR</span>
+                    <span id="langBtnName" class="text-[11px] font-medium text-white/90">한국어</span>
+                    <i class="fa-solid fa-chevron-down text-[8px] text-amber-300/70"></i>
+                </button>
+                <div id="langMenu" class="hidden absolute right-0 mt-2 w-40 rounded-2xl bg-[#0b091e]/95 backdrop-blur-xl border border-amber-400/40 shadow-[0_12px_40px_rgba(0,0,0,.75)] p-1.5 z-50">
+                    <button type="button" class="lang-option" data-lang="ko"><span class="lang-code">KR</span><span>한국어</span></button>
+                    <button type="button" class="lang-option" data-lang="en"><span class="lang-code">EN</span><span>English</span></button>
+                    <button type="button" class="lang-option" data-lang="ja"><span class="lang-code">JP</span><span>日本語</span></button>
+                    <button type="button" class="lang-option" data-lang="zh"><span class="lang-code">CN</span><span>中文</span></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 (모바일 뷰포트 최적화) -->
+    <main class="relative z-30 flex-1 w-full max-w-md mx-auto px-4 pb-24 pt-1 overflow-y-auto">
+
+        <!-- ================= TAB 1: 우주 기운 충전 ================= -->
+        <section id="tab-charge" class="tab-content flex flex-col items-center justify-between min-h-[75vh] py-2">
+
+            <div class="text-center space-y-1.5 mt-1">
+                <span id="cosmicSyncBadge" class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-indigo-950/75 border border-amber-400/40 text-amber-300 backdrop-blur-md" data-i18n="tab1.badge">
+                    ✨ 은하 중심부 행운 주파수 동기화 중
+                </span>
+                <h2 id="chargeHeadline" class="font-serif text-xl font-bold text-white leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]" data-i18n="tab1.headline">
+                    우주의 황금빛 기운을<br>당신에게 불어넣으세요
+                </h2>
+                <p id="chargeSubtext" class="text-xs text-indigo-100/90 drop-shadow px-2" data-i18n="tab1.sub">
+                    중앙의 우주 구슬을 꾹 누르거나 연타하여 에너지를 채우세요
+                </p>
+            </div>
+
+            <!-- 중앙 인터랙티브 우주 오브 영역 -->
+            <div class="relative w-72 h-72 flex items-center justify-center my-4">
+                <canvas id="orbParticleCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+                <svg class="absolute w-64 h-64 -rotate-90 pointer-events-none" viewBox="0 0 256 256">
+                    <circle cx="128" cy="128" r="118" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3" />
+                    <circle id="orbCircularProgress" cx="128" cy="128" r="118" fill="none" stroke="url(#orbGoldGrad)" stroke-width="4.5" stroke-linecap="round"
+                        stroke-dasharray="741.4" stroke-dashoffset="741.4" class="transition-all duration-150" />
+                    <defs>
+                        <linearGradient id="orbGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fde047" />
+                            <stop offset="50%" stop-color="#ffffff" />
+                            <stop offset="100%" stop-color="#c084fc" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <div class="absolute w-56 h-56 rounded-full border border-purple-300/35 animate-spin-reverse-slow pointer-events-none flex items-center justify-center">
+                    <div class="w-2.5 h-2.5 rounded-full bg-amber-300 absolute -top-1 shadow-[0_0_12px_#fde047]"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-cyan-300 absolute -bottom-1 shadow-[0_0_12px_#67e8f9]"></div>
+                </div>
+
+                <div id="auraRing1" class="absolute w-40 h-40 rounded-full border-2 border-amber-300/0 pointer-events-none transition-all duration-500"></div>
+                <div id="auraRing2" class="absolute w-40 h-40 rounded-full border border-purple-300/0 pointer-events-none transition-all duration-700"></div>
+
+                <button id="cosmicOrbBtn" type="button" class="cosmic-orb relative z-10 w-40 h-40 rounded-full flex flex-col items-center justify-center cursor-pointer focus:outline-none animate-float">
+                    <div class="w-32 h-32 rounded-full border border-white/50 flex flex-col items-center justify-center backdrop-blur-[1px]">
+                        <span id="chargePercentText" class="font-serif text-3xl font-bold text-cosmic-950 drop-shadow-sm">0%</span>
+                        <span id="orbActionLabel" class="text-[11px] font-bold text-cosmic-950/90 mt-0.5 tracking-tight px-2 text-center leading-tight" data-i18n="tab1.orb.idle">꾹 눌러서 충전</span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="w-full space-y-3">
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="flex justify-between items-center text-xs mb-1.5">
+                        <span class="text-indigo-100 font-medium"><i class="fa-solid fa-bolt text-amber-400 mr-1"></i><span data-i18n="tab1.energy">우주 행운 에너지</span></span>
+                        <span id="energyStatusBadge" class="text-amber-300 font-bold text-[11px]" data-i18n="tab1.status.idle">충전 대기 중</span>
+                    </div>
+                    <div class="w-full h-3 bg-cosmic-950/90 rounded-full overflow-hidden p-0.5 border border-white/15">
+                        <div id="energyProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-purple-500 via-amber-300 to-white transition-all duration-150 shadow-[0_0_15px_rgba(253,224,71,0.9)]"></div>
+                    </div>
+                </div>
+
+                <div id="blessingResultBox" class="hidden glass-card-gold rounded-2xl p-4 text-center space-y-2 transform transition-all duration-500">
+                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-amber-300/25 text-amber-200 mb-1 shadow-[0_0_20px_rgba(253,224,71,0.5)]">
+                        <i class="fa-solid fa-crown text-lg"></i>
+                    </div>
+                    <h3 class="font-serif text-base font-bold text-amber-200 drop-shadow" data-i18n="tab1.blessing.title">✨ 우주의 빛과 기운이 가득 찼습니다! ✨</h3>
+                    <p id="blessingMessageText" class="text-sm text-white leading-relaxed font-medium"></p>
+                    <div class="pt-2 flex gap-2 justify-center">
+                        <button id="resetChargeBtn" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs text-white font-medium transition" data-i18n="tab1.reset">
+                            <i class="fa-solid fa-rotate-right mr-1"></i>다시 충전하기
+                        </button>
+                        <button onclick="switchTab('saju')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-cosmic-950 text-xs font-bold shadow-lg shadow-amber-400/35 active:scale-95 transition" data-i18n="tab1.goSaju">
+                            내 사주 운세 보기 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: 오늘의 사주 운세 ================= -->
+        <section id="tab-saju" class="tab-content hidden space-y-4 py-2">
+
+            <!-- 사주 정보 입력 폼 카드 -->
+            <div id="sajuInputCard" class="glass-card rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div>
+                        <h2 class="font-serif text-lg font-bold text-amber-300" data-i18n="form.title">나의 사주 명식 입력</h2>
+                        <p class="text-xs text-indigo-200/70 mt-0.5" data-i18n="form.sub">생년월일시를 바탕으로 오늘의 오행과 운세를 풀이합니다</p>
+                    </div>
+                    <i class="fa-solid fa-yin-yang text-2xl text-amber-400/80 animate-spin-slow"></i>
+                </div>
+
+                <form id="sajuForm" class="space-y-3.5">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="col-span-2">
+                            <label class="block text-xs text-indigo-200 mb-1" data-i18n="form.name">이름 (또는 닉네임)</label>
+                            <input type="text" id="userNameInput" required data-i18n-ph="form.namePh" placeholder="예: 김행운"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white placeholder-indigo-400/40 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-indigo-200 mb-1" data-i18n="form.gender">성별</label>
+                            <select id="userGenderInput" class="w-full px-3 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400">
+                                <option value="female" data-i18n="form.female">여성</option>
+                                <option value="male" data-i18n="form.male">남성</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs text-indigo-200" data-i18n="form.birth">생년월일</label>
+                            <div class="flex gap-2 text-xs">
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="radio" name="calendarType" value="solar" checked class="accent-amber-400 mr-1">
+                                    <span class="text-indigo-100" data-i18n="form.solar">양력</span>
+                                </label>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="radio" name="calendarType" value="lunar" class="accent-amber-400 mr-1">
+                                    <span class="text-indigo-100" data-i18n="form.lunar">음력</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <select id="birthYear" class="px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                            <select id="birthMonth" class="px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                            <select id="birthDay" class="px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-indigo-200 mb-1" data-i18n="form.time">태어난 시간 (시주)</label>
+                        <select id="birthTime" class="w-full px-3.5 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-cosmic-950 font-bold text-sm shadow-lg shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition" data-i18n="form.submit">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>오늘의 사주 우주 운세 풀이하기
+                    </button>
+                </form>
+            </div>
+
+            <!-- 입력 전 안내 (결과가 없을 때 자연스러운 흐름) -->
+            <div id="sajuIntroHint" class="glass-card rounded-2xl p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-[10px] text-amber-300"><i class="fa-solid fa-star"></i></span>
+                    <p class="text-[11px] text-indigo-100/90 font-medium" data-i18n="hint.1">무료 오행(五行) 밸런스 분석</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-[10px] text-amber-300"><i class="fa-solid fa-coins"></i></span>
+                    <p class="text-[11px] text-indigo-100/90 font-medium" data-i18n="hint.2">오늘의 총운·재물운·귀인운·건강운 무료 풀이</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-amber-400/15 border border-amber-300/30 flex items-center justify-center text-[10px] text-amber-300"><i class="fa-solid fa-key"></i></span>
+                    <p class="text-[11px] text-indigo-100/90 font-medium" data-i18n="hint.3">한 번 입력하면 매일 새 운세로 자동 업데이트</p>
+                </div>
+            </div>
+
+            <!-- 사주 운세 결과 컨테이너 -->
+            <div id="sajuResultContainer" class="hidden space-y-4">
+
+                <!-- 자동 저장 배지 -->
+                <div class="autosave-badge flex items-center justify-center gap-1.5 rounded-full bg-emerald-400/12 border border-emerald-300/35 px-3 py-1.5 mx-auto w-max max-w-full text-[10px] font-bold text-emerald-200">
+                    <span>💾</span>
+                    <span data-i18n="result.autosave">내 사주 자동 저장됨 · 매일 새 운세로 자동 업데이트</span>
+                </div>
+
+                <!-- 상단 요약 배너 -->
+                <div class="glass-card-gold rounded-2xl p-5 relative overflow-hidden">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="min-w-0 pr-2">
+                            <span id="resultUserTag" class="inline-block px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[11px] font-bold mb-1"></span>
+                            <h3 id="resultSajuPillar" class="font-serif text-lg font-bold text-white leading-snug break-keep"></h3>
+                        </div>
+                        <button id="editSajuBtn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-indigo-200 transition shrink-0" data-i18n="result.edit">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i>정보 수정
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-cosmic-950/60 rounded-xl p-3 border border-white/10">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-purple-600 flex items-center justify-center shrink-0 shadow-inner">
+                            <span id="fortuneScoreText" class="font-serif font-bold text-base text-white">94</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs text-amber-300 font-bold" data-i18n="result.scoreLabel">오늘의 우주 행운 파동 지수</p>
+                            <p id="fortuneKeyword" class="text-xs text-indigo-100 mt-0.5"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 오행 밸런스 분석 카드 -->
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center gap-2">
+                        <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="result.elementsTitle">나의 사주 오행(五行) 분포</h4>
+                        <span id="lackingElementBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/30 border border-purple-400/40 text-purple-200 whitespace-nowrap"></span>
+                    </div>
+                    <div id="fiveElementsBars" class="grid grid-cols-5 gap-2 pt-1 text-center"></div>
+                    <p id="fiveElementsDesc" class="text-xs text-indigo-200/90 bg-cosmic-950/50 p-3 rounded-xl leading-relaxed"></p>
+                </div>
+
+                <!-- 세부 운세 카드 -->
+                <div class="space-y-3">
+                    <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                        <h4 class="font-serif text-sm font-bold text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-sun text-amber-400"></i> <span data-i18n="result.overall">오늘의 총운 (전체 흐름)</span>
+                        </h4>
+                        <p id="fortuneOverall" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                        <h4 class="font-serif text-sm font-bold text-emerald-300 flex items-center gap-2">
+                            <i class="fa-solid fa-coins text-emerald-400"></i> <span data-i18n="result.wealth">재물운 & 성취운</span>
+                        </h4>
+                        <p id="fortuneWealth" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                        <h4 class="font-serif text-sm font-bold text-pink-300 flex items-center gap-2">
+                            <i class="fa-solid fa-heart text-pink-400"></i> <span data-i18n="result.love">애정운 & 귀인운</span>
+                        </h4>
+                        <p id="fortuneLove" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                        <h4 class="font-serif text-sm font-bold text-cyan-300 flex items-center gap-2">
+                            <i class="fa-solid fa-leaf text-cyan-400"></i> <span data-i18n="result.health">건강 & 컨디션</span>
+                        </h4>
+                        <p id="fortuneHealth" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- 오늘의 개운법 (무료) -->
+                <div class="glass-card-gold rounded-2xl p-4 space-y-3">
+                    <h4 class="font-serif text-base font-bold text-amber-300 text-center" data-i18n="result.luckyTitle">
+                        ✨ 부족한 기운을 채우는 오늘의 개운법 ✨
+                    </h4>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-cosmic-950/70 rounded-xl p-2.5 border border-white/10">
+                            <span class="block text-[10px] text-indigo-300 mb-1" data-i18n="result.luckyColor">행운의 색깔</span>
+                            <div class="flex items-center justify-center gap-1.5">
+                                <span id="luckyColorSwatch" class="w-3.5 h-3.5 rounded-full inline-block border border-white/40"></span>
+                                <span id="luckyColorName" class="text-[10px] font-bold text-white leading-tight break-keep"></span>
+                            </div>
+                        </div>
+                        <div class="bg-cosmic-950/70 rounded-xl p-2.5 border border-white/10">
+                            <span class="block text-[10px] text-indigo-300 mb-1" data-i18n="result.luckyNumber">행운의 숫자</span>
+                            <span id="luckyNumbersText" class="text-xs font-bold text-amber-300"></span>
+                        </div>
+                        <div class="bg-cosmic-950/70 rounded-xl p-2.5 border border-white/10">
+                            <span class="block text-[10px] text-indigo-300 mb-1" data-i18n="result.luckyDir">행운의 방향</span>
+                            <span id="luckyDirectionText" class="text-xs font-bold text-cyan-300"></span>
+                        </div>
+                    </div>
+                    <div class="bg-amber-400/10 border border-amber-400/30 rounded-xl p-3 text-center">
+                        <span class="text-[11px] font-bold text-amber-300 block mb-0.5" data-i18n="result.luckyAction">💡 오늘의 추천 개운 행동</span>
+                        <p id="luckyActionText" class="text-xs text-white font-medium leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- ===== 무료 진단 (결핍 짚기) ===== -->
+                <div class="glass-card-gold rounded-2xl p-4 space-y-2 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-bold text-amber-200">
+                            <i class="fa-solid fa-circle-info text-[9px]"></i>
+                            <span data-i18n="pay.freeTag">무료 진단</span>
+                        </span>
+                        <span id="deficiencyTag" class="text-[10px] text-indigo-300/80"></span>
+                    </div>
+                    <p id="deficiencyLine" class="text-sm text-white leading-relaxed font-medium"></p>
+                    <p class="text-[11px] text-indigo-200/75 leading-relaxed" data-i18n="pay.diagSub">
+                        무료 풀이는 여기까지입니다. 아래 심층 처방에서 오늘 바로 쓸 수 있는 해법을 확인하세요.
+                    </p>
+                </div>
+
+                <!-- 잠금 해제 배너 -->
+                <div id="unlockedBanner" class="hidden glass-card-gold rounded-2xl p-4 text-center space-y-1">
+                    <p class="font-serif text-sm font-bold text-amber-200" data-i18n="pay.unlockedTitle">✨ 심층 개운 처방이 열렸습니다</p>
+                    <p class="text-[11px] text-indigo-200/80" data-i18n="pay.unlockedSub">오늘 하루 동안 유지됩니다 · 자정 이후 다시 열람할 수 있습니다</p>
+                </div>
+
+                <!-- ===== 유료 잠금 섹션 (블러 미리보기) ===== -->
+                <div id="deepWrap" class="locked relative">
+                    <div id="deepContent" class="space-y-3">
+
+                        <!-- 1) 맞춤 개운 처방 3가지 -->
+                        <div class="glass-card-gold rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="pay.card1Title">1. 맞춤 개운 처방 3가지</h4>
+                                    <p class="text-[10px] text-indigo-300/80 mt-0.5" data-i18n="pay.card1Sub">지갑·책상 배치 / 피해야 할 말·행동 / 황금 시간대</p>
+                                </div>
+                                <span id="deepElementTag" class="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200"></span>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div class="bg-cosmic-950/60 rounded-xl p-3 border border-white/10">
+                                    <p class="text-[11px] font-bold text-amber-300 mb-1" data-i18n="pay.rx1">① 지갑 & 책상 배치</p>
+                                    <p id="rx1Text" class="text-xs text-indigo-100 leading-relaxed"></p>
+                                </div>
+                                <div class="bg-cosmic-950/60 rounded-xl p-3 border border-white/10">
+                                    <p class="text-[11px] font-bold text-rose-300 mb-1" data-i18n="pay.rx2">② 오늘 피해야 할 말·행동</p>
+                                    <p id="rx2Text" class="text-xs text-indigo-100 leading-relaxed"></p>
+                                </div>
+                                <div class="bg-cosmic-950/60 rounded-xl p-3 border border-white/10">
+                                    <p class="text-[11px] font-bold text-cyan-300 mb-1" data-i18n="pay.rx3">③ 황금 시간대</p>
+                                    <p id="rx3Text" class="text-xs text-indigo-100 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2) 이번 달 재물·행운 캘린더 -->
+                        <div class="glass-card rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="pay.calTitle">이번 달 재물·행운 캘린더</h4>
+                                <span id="calMonthLabel" class="text-[10px] text-indigo-200/80 whitespace-nowrap"></span>
+                            </div>
+                            <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-amber-400/10 border border-amber-300/30 rounded-xl p-2.5">
+                                    <p class="text-[10px] font-bold text-amber-300"><i class="fa-solid fa-star text-[9px] mr-1"></i><span data-i18n="pay.calLucky">대박일</span></p>
+                                    <p id="calLuckyList" class="text-sm font-bold text-white mt-0.5 tracking-wide"></p>
+                                </div>
+                                <div class="bg-rose-400/10 border border-rose-300/25 rounded-xl p-2.5">
+                                    <p class="text-[10px] font-bold text-rose-300"><i class="fa-solid fa-triangle-exclamation text-[9px] mr-1"></i><span data-i18n="pay.calCare">조심할 날</span></p>
+                                    <p id="calCareList" class="text-sm font-bold text-white mt-0.5 tracking-wide"></p>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-indigo-200/80 leading-relaxed" data-i18n="pay.calNote">
+                                표시된 날짜에 계약·결제·미팅을 잡으면 기운이 배가 됩니다. 조심할 날에는 큰 지출과 즉흥적인 약속을 피하세요.
+                            </p>
+                        </div>
+
+                        <!-- 3) 나만의 맞춤 개운 부적 -->
+                        <div class="glass-card-gold rounded-2xl p-4 space-y-3 text-center">
+                            <div>
+                                <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="pay.talismanTitle">3. 나만의 맞춤 개운 부적</h4>
+                                <p class="text-[10px] text-indigo-300/80 mt-0.5" data-i18n="pay.talismanSub">아래 버튼으로 스마트폰 배경화면(PNG)으로 저장하세요</p>
+                            </div>
+                            <canvas id="talismanCanvas" width="720" height="1280" class="w-full max-w-[250px] mx-auto rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,.6)] border border-amber-300/30"></canvas>
+                            <div id="talismanActions" class="hidden">
+                                <button id="saveTalismanBtn" type="button" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-amber-200 transition" data-i18n="pay.save">📱 배경화면으로 저장 (PNG)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 잠금 오버레이 -->
+                    <div id="deepOverlay" class="absolute inset-0 z-20 items-center justify-center px-6">
+                        <div class="glass-card rounded-2xl px-5 py-4 text-center space-y-1.5 border-amber-400/50 shadow-[0_18px_50px_rgba(0,0,0,.7)] max-w-[280px]">
+                            <div class="mx-auto w-9 h-9 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center mb-1">
+                                <i class="fa-solid fa-lock text-amber-300 text-sm"></i>
+                            </div>
+                            <p class="text-xs font-bold text-amber-200" data-i18n="pay.lockTitle">심층 개운 처방 잠금</p>
+                            <p class="text-[10px] text-indigo-200/85 leading-relaxed" data-i18n="pay.lockSub">결제 체험 후 전체 처방과 부적 카드가 열립니다</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 결제 CTA -->
+                <div id="payCtaWrap" class="space-y-2">
+                    <button id="openPayBtn" type="button" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-cosmic-950 font-bold text-[13px] leading-snug break-keep shadow-[0_10px_30px_rgba(245,208,97,.35)] hover:brightness-105 active:scale-[.99] transition" data-i18n="pay.cta">
+                        ✨ ₩990으로 부족한 기운 채우기 (심층 개운 처방 열기)
+                    </button>
+                    <p class="text-center text-[10px] text-indigo-300/70" data-i18n="pay.ctaNote">시안 체험용 결제입니다. 실제 결제는 이루어지지 않습니다.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: 행운 부적 / 확언 & 소원 빌기 ================= -->
+        <section id="tab-wish" class="tab-content hidden space-y-5 py-2">
+
+            <div class="glass-card-gold rounded-2xl p-5 text-center space-y-3 relative overflow-hidden">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-star-and-crescent mr-1"></i><span data-i18n="aff.title">오늘의 우주 확언 카드</span></span>
+                    <button id="drawAffirmationBtn" class="px-3 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[11px] font-medium transition" data-i18n="aff.new">
+                        <i class="fa-solid fa-shuffle mr-1"></i>새 카드 뽑기
+                    </button>
+                </div>
+
+                <div id="affirmationCardVisual" class="my-2 py-7 px-5 rounded-2xl bg-gradient-to-b from-indigo-950 via-cosmic-800 to-cosmic-950 border-2 border-amber-400/50 shadow-[0_0_30px_rgba(245,208,97,0.2)] relative transition-all duration-300">
+                    <div class="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-amber-400/60"></div>
+                    <div class="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-amber-400/60"></div>
+                    <div class="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-amber-400/60"></div>
+                    <div class="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-amber-400/60"></div>
+
+                    <div id="affirmationIcon" class="text-3xl text-amber-300 mb-3">✨</div>
+                    <p id="affirmationQuote" class="font-serif text-base font-bold text-white leading-relaxed mb-2"></p>
+                    <p id="affirmationTag" class="text-xs text-amber-300/80"></p>
+                </div>
+
+                <button id="copyAffirmationBtn" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-indigo-100 font-medium transition" data-i18n="aff.copy">
+                    <i class="fa-regular fa-copy mr-1.5"></i>확언 문구 복사해서 간직하기
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3 relative">
+                <div>
+                    <h3 class="font-serif text-base font-bold text-amber-300" data-i18n="wish.title"><i class="fa-solid fa-paper-plane mr-1.5"></i>우주에 소원 띄우기</h3>
+                    <p class="text-xs text-indigo-200/70 mt-0.5" data-i18n="wish.sub">이루고 싶은 소망을 적으면 빛의 풍등이 되어 밤하늘로 날아갑니다</p>
+                </div>
+
+                <div id="lanternSkyStage" class="relative h-36 rounded-xl bg-cosmic-950/80 border border-indigo-500/20 overflow-hidden flex items-center justify-center p-4">
+                    <p id="lanternPlaceholder" class="text-xs text-indigo-300/40 text-center leading-relaxed" data-i18n="wish.stage">
+                        아래에 소원을 입력하고 전송 버튼을 누르면<br>황금빛 소원등이 우주로 올라갑니다 ✨
+                    </p>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="wishInput" maxlength="40" data-i18n-ph="wish.ph" placeholder="예: 올해 준비하는 프로젝트가 대박나게 해주세요!"
+                        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-cosmic-950/90 border border-indigo-400/30 text-xs text-white placeholder-indigo-400/40 focus:outline-none focus:border-amber-400">
+                    <button id="sendWishBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-cosmic-950 font-bold text-xs shrink-0 whitespace-nowrap shadow-md shadow-amber-500/20 active:scale-95 transition" data-i18n="wish.send">
+                        소원 날리기
+                    </button>
+                </div>
+
+                <div id="recentWishesContainer" class="pt-1 hidden">
+                    <p class="text-[11px] text-indigo-300/70 mb-1.5" data-i18n="wish.recent">🌌 우주에 접수된 나의 소원 기록</p>
+                    <ul id="recentWishesList" class="space-y-1.5 max-h-28 overflow-y-auto text-xs"></ul>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 토스트 알림 메시지 -->
+    <div id="toastMessage" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full bg-amber-400 text-cosmic-950 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[85vw]">
+        <i class="fa-solid fa-sparkles"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- 하단 네비게이션 탭 바 -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cosmic-950/85 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
+        <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+            <button onclick="switchTab('charge')" id="nav-charge" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-300 transition">
+                <i class="fa-solid fa-sun text-lg"></i>
+                <span class="text-[11px] font-bold" data-i18n="nav.charge">우주 기운 충전</span>
+            </button>
+            <button onclick="switchTab('saju')" id="nav-saju" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-yin-yang text-lg"></i>
+                <span class="text-[11px] font-medium" data-i18n="nav.saju">오늘의 사주운세</span>
+            </button>
+            <button onclick="switchTab('wish')" id="nav-wish" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-wand-sparkles text-lg"></i>
+                <span class="text-[11px] font-medium" data-i18n="nav.wish">행운 부적/확언</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== 결제 시뮬레이션 모달 ===== -->
+    <div id="payModal" class="fixed inset-0 z-[70] hidden">
+        <div id="payModalBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div class="modal-sheet absolute inset-x-0 bottom-0 mx-auto w-full max-w-md bg-[#0b091e] border-t border-amber-400/45 rounded-t-3xl p-5 pb-8 space-y-4 shadow-[0_-20px_60px_rgba(0,0,0,.85)]">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-[9px] tracking-[0.22em] text-amber-400/80 font-bold">TOSS PAYMENTS</p>
+                    <h3 class="font-serif text-lg font-bold text-white" data-i18n="pay.modalTitle">결제 수단 선택</h3>
+                </div>
+                <button id="payCloseBtn" type="button" aria-label="close" class="w-8 h-8 rounded-full bg-white/10 text-indigo-200 flex items-center justify-center active:scale-95 transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[11px] text-indigo-100 font-medium" data-i18n="pay.product">심층 개운 처방 (오늘 하루)</p>
+                    <p class="text-[10px] text-indigo-300/70 mt-0.5" data-i18n="pay.modalBrand">토스페이먼츠 · 간편결제 (시안)</p>
+                </div>
+                <p id="payAmountText" class="font-serif text-xl font-bold text-amber-300 whitespace-nowrap">₩990</p>
+            </div>
+
+            <div>
+                <p class="text-[11px] text-indigo-200 mb-1.5" data-i18n="pay.methodLabel">결제 수단</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" class="pay-method selected rounded-xl py-2.5 flex flex-col items-center gap-1" data-method="kakao">
+                        <i class="fa-solid fa-comment text-yellow-300 text-sm"></i>
+                        <span class="text-[10px] text-white" data-i18n="pay.methodKakao">카카오페이</span>
+                    </button>
+                    <button type="button" class="pay-method rounded-xl py-2.5 flex flex-col items-center gap-1" data-method="toss">
+                        <i class="fa-solid fa-bolt text-sky-300 text-sm"></i>
+                        <span class="text-[10px] text-white" data-i18n="pay.methodToss">토스페이</span>
+                    </button>
+                    <button type="button" class="pay-method rounded-xl py-2.5 flex flex-col items-center gap-1" data-method="card">
+                        <i class="fa-regular fa-credit-card text-indigo-200 text-sm"></i>
+                        <span class="text-[10px] text-white" data-i18n="pay.methodCard">신용·체크카드</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-amber-400/10 border border-amber-400/30 rounded-xl p-3">
+                <p class="text-[11px] text-amber-100/85 leading-relaxed" data-i18n="pay.notice">
+                    지금은 시안 체험 모드입니다. 실제 결제는 이루어지지 않으며, 토스페이먼츠 clientKey만 연결하면 그대로 실결제로 전환됩니다.
+                </p>
+            </div>
+
+            <button id="payConfirmBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 text-cosmic-950 font-bold text-sm shadow-lg shadow-amber-400/25 active:scale-[.99] transition">
+                <span id="payConfirmLabel" data-i18n="pay.payBtn">결제 체험하고 바로 열기</span>
+            </button>
+            <button id="payCancelBtn" type="button" class="w-full py-1.5 text-xs text-indigo-300" data-i18n="pay.cancel">취소</button>
+        </div>
+    </div>
+
+    <script>
+/* ============================================================================
+   우주 기운 충전소 & 오늘의 사주 운세
+   - 4개 언어 (한국어 / English / 日本語 / 中文)
+   - 990원(₩990 · $0.99 · ¥150 · ¥7) 유료 개운 처방 퍼널 (시안 결제)
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. UI 문자열 사전
+   ---------------------------------------------------------------------------- */
+const STRINGS = {
+    ko: {
+        'app.title': `우주 기운 충전소 & 오늘의 사주 운세`,
+        'app.brand': `우주 기운 충전소`,
+
+        'nav.charge': `우주 기운 충전`,
+        'nav.saju': `오늘의 사주운세`,
+        'nav.wish': `행운 부적/확언`,
+
+        'tab1.badge': `✨ 은하 중심부 행운 주파수 동기화 중`,
+        'tab1.headline': `우주의 황금빛 기운을<br>당신에게 불어넣으세요`,
+        'tab1.sub': `중앙의 우주 구슬을 꾹 누르거나 연타하여 에너지를 채우세요`,
+        'tab1.orb.idle': `꾹 눌러서 충전`,
+        'tab1.orb.holding': `기운 모으는 중!`,
+        'tab1.orb.done': `빛 충전 완료!`,
+        'tab1.energy': `우주 행운 에너지`,
+        'tab1.status.idle': `충전 대기 중`,
+        'tab1.status.holding': `은하의 빛 흡수 중...`,
+        'tab1.status.waiting': `터치하여 계속 충전하세요`,
+        'tab1.status.done': `충전 완료 · 빛이 넘치는 상태 (MAX)`,
+        'tab1.doneBadge': `🌟 우주의 황금빛 에너지가 당신을 감싸고 있습니다`,
+        'tab1.blessing.title': `✨ 우주의 빛과 기운이 가득 찼습니다! ✨`,
+        'tab1.reset': `<i class="fa-solid fa-rotate-right mr-1"></i>다시 충전하기`,
+        'tab1.goSaju': `내 사주 운세 보기 <i class="fa-solid fa-arrow-right ml-1"></i>`,
+
+        'form.title': `나의 사주 명식 입력`,
+        'form.sub': `생년월일시를 바탕으로 오늘의 오행과 운세를 풀이합니다`,
+        'form.name': `이름 (또는 닉네임)`,
+        'form.namePh': `예: 김행운`,
+        'form.gender': `성별`,
+        'form.female': `여성`,
+        'form.male': `남성`,
+        'form.birth': `생년월일`,
+        'form.solar': `양력`,
+        'form.lunar': `음력`,
+        'form.time': `태어난 시간 (시주)`,
+        'form.timeUnknown': `모름 (삼주 기반 정밀 분석)`,
+        'form.submit': `<i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>오늘의 사주 우주 운세 풀이하기`,
+        'form.defaultName': `귀한 분`,
+
+        'hint.1': `무료 오행(五行) 밸런스 분석`,
+        'hint.2': `오늘의 총운·재물운·귀인운·건강운 무료 풀이`,
+        'hint.3': `한 번 입력하면 매일 새 운세로 자동 업데이트`,
+
+        'result.autosave': `내 사주 자동 저장됨 · 매일 새 운세로 자동 업데이트`,
+        'result.edit': `<i class="fa-solid fa-pen-to-square mr-1"></i>정보 수정`,
+        'result.scoreLabel': `오늘의 우주 행운 파동 지수`,
+        'result.scoreUnit': `{n}점`,
+        'result.elementsTitle': `나의 사주 오행(五行) 분포`,
+        'result.lackingBadge': `오늘 보완할 오행: {el}`,
+        'result.unit': `{n}기운`,
+        'result.overall': `오늘의 총운 (전체 흐름)`,
+        'result.wealth': `재물운 & 성취운`,
+        'result.love': `애정운 & 귀인운`,
+        'result.health': `건강 & 컨디션`,
+        'result.luckyTitle': `✨ 부족한 기운을 채우는 오늘의 개운법 ✨`,
+        'result.luckyColor': `행운의 색깔`,
+        'result.luckyNumber': `행운의 숫자`,
+        'result.luckyDir': `행운의 방향`,
+        'result.luckyAction': `💡 오늘의 추천 개운 행동`,
+        'result.userTag': `{name}님 ({stem}{branch}생 · {cal})`,
+        'result.pillar': `오늘의 일진 {stem}{branch}일과의 조화`,
+
+        'pay.freeTag': `무료 진단`,
+        'pay.diag': `지금 {name}님 사주에 가장 부족한 [{el}] 기운을 채워야 재물·대인운이 트입니다.`,
+        'pay.diagSub': `무료 풀이는 여기까지입니다. 아래 심층 처방에서 오늘 바로 쓸 수 있는 해법을 확인하세요.`,
+        'pay.lockTitle': `심층 개운 처방 잠금`,
+        'pay.lockSub': `결제 체험 후 전체 처방과 부적 카드가 열립니다`,
+        'pay.card1Title': `1. 맞춤 개운 처방 3가지`,
+        'pay.card1Sub': `지갑·책상 배치 / 피해야 할 말·행동 / 황금 시간대`,
+        'pay.card2Title': `2. 이번 달 재물·행운 캘린더`,
+        'pay.calTitle': `이번 달 재물·행운 캘린더`,
+        'pay.calLucky': `대박일`,
+        'pay.calCare': `조심할 날`,
+        'pay.calNote': `표시된 날짜에 계약·결제·미팅을 잡으면 기운이 배가 됩니다. 조심할 날에는 큰 지출과 즉흥적인 약속을 피하세요.`,
+        'pay.talismanTitle': `3. 나만의 맞춤 개운 부적`,
+        'pay.talismanSub': `아래 버튼으로 스마트폰 배경화면(PNG)으로 저장하세요`,
+        'pay.save': `📱 배경화면으로 저장 (PNG)`,
+        'pay.cta': `✨ ₩990으로 부족한 기운 채우기 (심층 개운 처방 열기)`,
+        'pay.ctaNote': `시안 체험용 결제입니다. 실제 결제는 이루어지지 않습니다.`,
+        'pay.unlockedTitle': `✨ 심층 개운 처방이 열렸습니다`,
+        'pay.unlockedSub': `오늘 하루 동안 유지됩니다 · 자정 이후 다시 열람할 수 있습니다`,
+        'pay.unlockedToast': `결제 체험 완료! 심층 개운 처방이 열렸습니다`,
+        'pay.rx1': `① 지갑 & 책상 배치`,
+        'pay.rx2': `② 오늘 피해야 할 말·행동`,
+        'pay.rx3': `③ 황금 시간대`,
+        'pay.saved': `부적 카드가 배경화면으로 저장되었습니다`,
+        'pay.modalTitle': `결제 수단 선택`,
+        'pay.modalBrand': `토스페이먼츠 · 간편결제 (시안)`,
+        'pay.product': `심층 개운 처방 (오늘 하루)`,
+        'pay.methodLabel': `결제 수단`,
+        'pay.methodKakao': `카카오페이`,
+        'pay.methodToss': `토스페이`,
+        'pay.methodCard': `신용·체크카드`,
+        'pay.notice': `지금은 시안 체험 모드입니다. 실제 결제는 이루어지지 않으며, 토스페이먼츠 clientKey만 연결하면 그대로 실결제로 전환됩니다.`,
+        'pay.payBtn': `결제 체험하고 바로 열기`,
+        'pay.paying': `결제 승인 중...`,
+        'pay.paid': `결제 완료! 처방을 엽니다`,
+        'pay.cancel': `취소`,
+
+        'aff.title': `오늘의 우주 확언 카드`,
+        'aff.new': `<i class="fa-solid fa-shuffle mr-1"></i>새 카드 뽑기`,
+        'aff.copy': `<i class="fa-regular fa-copy mr-1.5"></i>확언 문구 복사해서 간직하기`,
+        'wish.title': `<i class="fa-solid fa-paper-plane mr-1.5"></i>우주에 소원 띄우기`,
+        'wish.sub': `이루고 싶은 소망을 적으면 빛의 풍등이 되어 밤하늘로 날아갑니다`,
+        'wish.stage': `아래에 소원을 입력하고 전송 버튼을 누르면<br>황금빛 소원등이 우주로 올라갑니다 ✨`,
+        'wish.ph': `예: 올해 준비하는 프로젝트가 대박나게 해주세요!`,
+        'wish.send': `소원 날리기`,
+        'wish.recent': `🌌 우주에 접수된 나의 소원 기록`,
+        'wish.empty': `우주에 보낼 소원을 먼저 적어주세요!`,
+        'wish.sent': `소원이 황금빛 풍등이 되어 우주로 전송되었습니다!`,
+
+        'talisman.headline': `개운 부적`,
+        'talisman.sub': `재물 · 대인운 상승`,
+        'talisman.element': `보완 오행`,
+        'talisman.numbers': `행운의 숫자`,
+        'talisman.direction': `행운의 방향`,
+        'talisman.birth': `생년월일`,
+        'talisman.line': `이 부적을 지니면 부족한 {el} 기운이 하루 종일 채워집니다.`,
+        'talisman.footer': `{date} · 우주 기운 충전소`,
+
+        'toast.saved': `{name}님의 오늘 사주 운세가 도착했습니다!`,
+        'toast.reset': `우주 구슬이 초기화되었습니다. 다시 빛과 기운을 모아보세요!`,
+        'copy.ok': `오늘의 우주 확언이 클립보드에 복사되었습니다!`,
+        'copy.fail': `확언 문구를 마음속에 새겼습니다 ✨`,
+        'sound.on': `신비로운 우주 공명음이 켜졌습니다.`,
+        'sound.off': `효과음이 꺼졌습니다.`
+    },
+
+    en: {
+        'app.title': `Cosmic Energy Charger & Daily Saju`,
+        'app.brand': `COSMIC ENERGY`,
+
+        'nav.charge': `Charge`,
+        'nav.saju': `Daily Saju`,
+        'nav.wish': `Charm & Wish`,
+
+        'tab1.badge': `✨ Syncing with the galaxy's luck frequency`,
+        'tab1.headline': `Breathe in the<br>golden energy of the cosmos`,
+        'tab1.sub': `Press and hold the cosmic orb — or tap it repeatedly — to fill your energy`,
+        'tab1.orb.idle': `Hold to charge`,
+        'tab1.orb.holding': `Gathering energy!`,
+        'tab1.orb.done': `Fully charged!`,
+        'tab1.energy': `Cosmic luck energy`,
+        'tab1.status.idle': `Ready to charge`,
+        'tab1.status.holding': `Absorbing galactic light...`,
+        'tab1.status.waiting': `Tap to keep charging`,
+        'tab1.status.done': `Complete · overflowing with light (MAX)`,
+        'tab1.doneBadge': `🌟 The golden energy of the cosmos surrounds you`,
+        'tab1.blessing.title': `✨ Your cosmos is filled with light and energy ✨`,
+        'tab1.reset': `<i class="fa-solid fa-rotate-right mr-1"></i>Charge again`,
+        'tab1.goSaju': `Read my saju <i class="fa-solid fa-arrow-right ml-1"></i>`,
+
+        'form.title': `Enter your birth chart`,
+        'form.sub': `We read today's five elements and fortune from your birth date and hour`,
+        'form.name': `Name (or nickname)`,
+        'form.namePh': `e.g. James`,
+        'form.gender': `Gender`,
+        'form.female': `Female`,
+        'form.male': `Male`,
+        'form.birth': `Date of birth`,
+        'form.solar': `Solar`,
+        'form.lunar': `Lunar`,
+        'form.time': `Hour of birth (time pillar)`,
+        'form.timeUnknown': `Unknown (three-pillar reading)`,
+        'form.submit': `<i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Read today's cosmic fortune`,
+        'form.defaultName': `Dear friend`,
+
+        'hint.1': `Free five-element balance reading`,
+        'hint.2': `Today's overall, wealth, relationship and health fortune`,
+        'hint.3': `Enter once — it refreshes with new luck every day`,
+
+        'result.autosave': `Your chart is saved · refreshed with new luck every day`,
+        'result.edit': `<i class="fa-solid fa-pen-to-square mr-1"></i>Edit`,
+        'result.scoreLabel': `Today's cosmic luck index`,
+        'result.scoreUnit': `{n}`,
+        'result.elementsTitle': `Your five-element balance`,
+        'result.lackingBadge': `Focus today: {el}`,
+        'result.unit': `{n} pts`,
+        'result.overall': `Overall fortune`,
+        'result.wealth': `Wealth & achievement`,
+        'result.love': `Love & benefactors`,
+        'result.health': `Health & energy`,
+        'result.luckyTitle': `✨ Today's luck ritual for what you're missing ✨`,
+        'result.luckyColor': `Lucky colour`,
+        'result.luckyNumber': `Lucky numbers`,
+        'result.luckyDir': `Lucky direction`,
+        'result.luckyAction': `💡 Today's lucky action`,
+        'result.userTag': `{name} · born {stem}{branch} ({cal})`,
+        'result.pillar': `Harmony with today's {stem}{branch} day`,
+
+        'pay.freeTag': `FREE READING`,
+        'pay.diag': `{name}, your chart is lowest in {el} energy right now. Fill it and wealth and relationships begin to open.`,
+        'pay.diagSub': `That's the free reading. The deep prescription below holds the moves you can use today.`,
+        'pay.lockTitle': `Deep prescription locked`,
+        'pay.lockSub': `Try the checkout to reveal the full prescription and your charm card`,
+        'pay.card1Title': `1. Three personalised fixes`,
+        'pay.card1Sub': `Wallet & desk setup / words to avoid / golden hour`,
+        'pay.card2Title': `2. This month's wealth calendar`,
+        'pay.calTitle': `This month's wealth & luck calendar`,
+        'pay.calLucky': `Big-luck days`,
+        'pay.calCare': `Careful days`,
+        'pay.calNote': `Book contracts, payments and meetings on the big-luck days — the energy doubles. On careful days, avoid big spending and impulsive promises.`,
+        'pay.talismanTitle': `3. Your personal lucky charm`,
+        'pay.talismanSub': `Save it as a phone wallpaper (PNG) with the button below`,
+        'pay.save': `📱 Save as wallpaper (PNG)`,
+        'pay.cta': `✨ Fill the missing energy for $0.99 (open the deep prescription)`,
+        'pay.ctaNote': `Demo checkout — no real payment is made.`,
+        'pay.unlockedTitle': `✨ Your deep prescription is open`,
+        'pay.unlockedSub': `Unlocked for today · opens again after midnight`,
+        'pay.unlockedToast': `Demo payment complete — your deep prescription is open`,
+        'pay.rx1': `① Wallet & desk setup`,
+        'pay.rx2': `② Words & actions to avoid today`,
+        'pay.rx3': `③ Golden hour`,
+        'pay.saved': `Charm card saved as your wallpaper`,
+        'pay.modalTitle': `Choose payment method`,
+        'pay.modalBrand': `Toss Payments · demo checkout`,
+        'pay.product': `Deep luck prescription (today)`,
+        'pay.methodLabel': `Payment method`,
+        'pay.methodKakao': `KakaoPay`,
+        'pay.methodToss': `Toss Pay`,
+        'pay.methodCard': `Credit / debit`,
+        'pay.notice': `This is a demo. No payment is taken. Connect your Toss Payments clientKey and the same flow becomes a real checkout.`,
+        'pay.payBtn': `Try payment and open now`,
+        'pay.paying': `Approving payment...`,
+        'pay.paid': `Payment complete — opening`,
+        'pay.cancel': `Cancel`,
+
+        'aff.title': `Today's cosmic affirmation`,
+        'aff.new': `<i class="fa-solid fa-shuffle mr-1"></i>Draw again`,
+        'aff.copy': `<i class="fa-regular fa-copy mr-1.5"></i>Copy this affirmation`,
+        'wish.title': `<i class="fa-solid fa-paper-plane mr-1.5"></i>Send a wish to the cosmos`,
+        'wish.sub': `Write a wish and it rises into the night sky as a lantern of light`,
+        'wish.stage': `Write your wish below and tap send —<br>a golden lantern will rise into the cosmos ✨`,
+        'wish.ph': `e.g. Let the project I'm preparing this year be a huge success!`,
+        'wish.send': `Send wish`,
+        'wish.recent': `🌌 Wishes you've sent to the cosmos`,
+        'wish.empty': `Write a wish first!`,
+        'wish.sent': `Your wish has risen into the cosmos as a golden lantern!`,
+
+        'talisman.headline': `LUCKY CHARM`,
+        'talisman.sub': `WEALTH · RELATIONSHIPS`,
+        'talisman.element': `ELEMENT`,
+        'talisman.numbers': `NUMBERS`,
+        'talisman.direction': `DIRECTION`,
+        'talisman.birth': `BIRTH`,
+        'talisman.line': `Carry this charm and your {el} energy stays filled all day.`,
+        'talisman.footer': `{date} · COSMIC ENERGY`,
+
+        'toast.saved': `Today's fortune for {name} has arrived!`,
+        'toast.reset': `The cosmic orb has been reset. Gather the light again!`,
+        'copy.ok': `Today's affirmation has been copied!`,
+        'copy.fail': `Your affirmation is written in your heart ✨`,
+        'sound.on': `Cosmic resonance sound is on.`,
+        'sound.off': `Sound effects are off.`
+    },
+
+    ja: {
+        'app.title': `宇宙エナジーチャージャー＆今日の四柱推命`,
+        'app.brand': `宇宙エナジー`,
+
+        'nav.charge': `気をチャージ`,
+        'nav.saju': `今日の四柱`,
+        'nav.wish': `お守り・宣言`,
+
+        'tab1.badge': `✨ 銀河中心の幸運周波数に同期中`,
+        'tab1.headline': `宇宙の黄金の気を<br>あなたへ注ぎましょう`,
+        'tab1.sub': `中央の宇宙の玉を長押し、または連打してエネルギーを満たしてください`,
+        'tab1.orb.idle': `長押しでチャージ`,
+        'tab1.orb.holding': `気を集めています!`,
+        'tab1.orb.done': `チャージ完了!`,
+        'tab1.energy': `宇宙の幸運エネルギー`,
+        'tab1.status.idle': `待機中`,
+        'tab1.status.holding': `銀河の光を吸収中…`,
+        'tab1.status.waiting': `タップして充電を続けてください`,
+        'tab1.status.done': `完了・光があふれる状態 (MAX)`,
+        'tab1.doneBadge': `🌟 宇宙の黄金の気があなたを包んでいます`,
+        'tab1.blessing.title': `✨ 宇宙の光と気が満ちあふれました ✨`,
+        'tab1.reset': `<i class="fa-solid fa-rotate-right mr-1"></i>もう一度チャージ`,
+        'tab1.goSaju': `私の四柱を見る <i class="fa-solid fa-arrow-right ml-1"></i>`,
+
+        'form.title': `生年月日の入力`,
+        'form.sub': `生年月日時から今日の五行と運勢を読み解きます`,
+        'form.name': `お名前（ニックネーム）`,
+        'form.namePh': `例：山田花子`,
+        'form.gender': `性別`,
+        'form.female': `女性`,
+        'form.male': `男性`,
+        'form.birth': `生年月日`,
+        'form.solar': `新暦`,
+        'form.lunar': `旧暦`,
+        'form.time': `出生時刻（時柱）`,
+        'form.timeUnknown': `不明（三柱で精密分析）`,
+        'form.submit': `<i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>今日の宇宙運勢を占う`,
+        'form.defaultName': `大切なあなた`,
+
+        'hint.1': `無料の五行バランス鑑定`,
+        'hint.2': `今日の総運・金運・貴人運・健康運を無料で`,
+        'hint.3': `一度入力すれば毎日新しい運勢に自動更新`,
+
+        'result.autosave': `あなたの四柱を保存済み・毎日新しい運勢に更新`,
+        'result.edit': `<i class="fa-solid fa-pen-to-square mr-1"></i>修正`,
+        'result.scoreLabel': `今日の宇宙幸運指数`,
+        'result.scoreUnit': `{n}pt`,
+        'result.elementsTitle': `あなたの五行バランス`,
+        'result.lackingBadge': `今日補う五行：{el}`,
+        'result.unit': `{n}気`,
+        'result.overall': `今日の総運（全体の流れ）`,
+        'result.wealth': `金運・成就運`,
+        'result.love': `恋愛運・貴人運`,
+        'result.health': `健康・コンディション`,
+        'result.luckyTitle': `✨ 足りない気を補う今日の開運法 ✨`,
+        'result.luckyColor': `ラッキーカラー`,
+        'result.luckyNumber': `ラッキーナンバー`,
+        'result.luckyDir': `ラッキー方位`,
+        'result.luckyAction': `💡 今日のおすすめ開運行動`,
+        'result.userTag': `{name}さん（{stem}{branch}生まれ・{cal}）`,
+        'result.pillar': `今日の日辰 {stem}{branch} との調和`,
+
+        'pay.freeTag': `無料診断`,
+        'pay.diag': `今、{name}さんの四柱で最も不足しているのは「{el}」の気。ここを満たすと金運と人運が開けます。`,
+        'pay.diagSub': `無料鑑定はここまで。下の深層処方に、今日すぐ使える策があります。`,
+        'pay.lockTitle': `深層開運処方をロック中`,
+        'pay.lockSub': `決済を体験すると処方とお守りカードが開きます`,
+        'pay.card1Title': `1. あなた専用の開運策3つ`,
+        'pay.card1Sub': `財布・机の配置／避けるべき言動／黄金時間`,
+        'pay.card2Title': `2. 今月の金運カレンダー`,
+        'pay.calTitle': `今月の金運・幸運カレンダー`,
+        'pay.calLucky': `大当たり日`,
+        'pay.calCare': `注意日`,
+        'pay.calNote': `印のついた日に契約・支払い・面談を入れると気が倍になります。注意日は大きな出費と衝動的な約束を避けて。`,
+        'pay.talismanTitle': `3. あなただけの開運お守り`,
+        'pay.talismanSub': `下のボタンでスマホ壁紙（PNG）として保存できます`,
+        'pay.save': `📱 壁紙として保存（PNG）`,
+        'pay.cta': `✨ ¥150で足りない気を満たす（深層開運処方を開く）`,
+        'pay.ctaNote': `デモ決済です。実際の請求は発生しません。`,
+        'pay.unlockedTitle': `✨ 深層開運処方が開きました`,
+        'pay.unlockedSub': `今日一日有効・日付が変わると再び開けます`,
+        'pay.unlockedToast': `デモ決済が完了しました。深層開運処方が開いています`,
+        'pay.rx1': `① 財布と机の配置`,
+        'pay.rx2': `② 今日避けるべき言動`,
+        'pay.rx3': `③ 黄金時間帯`,
+        'pay.saved': `お守りカードを壁紙として保存しました`,
+        'pay.modalTitle': `お支払い方法の選択`,
+        'pay.modalBrand': `Toss Payments・デモ決済`,
+        'pay.product': `深層開運処方（本日）`,
+        'pay.methodLabel': `お支払い方法`,
+        'pay.methodKakao': `カカオペイ`,
+        'pay.methodToss': `トスペイ`,
+        'pay.methodCard': `クレジットカード`,
+        'pay.notice': `現在はデモモードです。実際の請求はありません。Toss PaymentsのclientKeyを接続すれば、そのまま本番決済になります。`,
+        'pay.payBtn': `デモ決済して開く`,
+        'pay.paying': `決済承認中…`,
+        'pay.paid': `決済完了！処方を開きます`,
+        'pay.cancel': `キャンセル`,
+
+        'aff.title': `今日の宇宙アファメーション`,
+        'aff.new': `<i class="fa-solid fa-shuffle mr-1"></i>新しいカードを引く`,
+        'aff.copy': `<i class="fa-regular fa-copy mr-1.5"></i>この言葉をコピーして保存`,
+        'wish.title': `<i class="fa-solid fa-paper-plane mr-1.5"></i>宇宙に願いを飛ばす`,
+        'wish.sub': `叶えたい願いを書くと、光の灯籠になって夜空へ昇ります`,
+        'wish.stage': `下に願いを書いて送信ボタンを押すと<br>黄金の願い灯籠が宇宙へ昇ります ✨`,
+        'wish.ph': `例：今年準備しているプロジェクトが大成功しますように！`,
+        'wish.send': `願いを飛ばす`,
+        'wish.recent': `🌌 宇宙に届けた願いの記録`,
+        'wish.empty': `先に願いを書いてください！`,
+        'wish.sent': `願いが黄金の灯籠になって宇宙へ届きました！`,
+
+        'talisman.headline': `開運お守り`,
+        'talisman.sub': `金運・人運アップ`,
+        'talisman.element': `補う五行`,
+        'talisman.numbers': `ラッキーナンバー`,
+        'talisman.direction': `ラッキー方位`,
+        'talisman.birth': `生年月日`,
+        'talisman.line': `このお守りを持つと、足りない{el}の気が一日中満ちます。`,
+        'talisman.footer': `{date}・宇宙エナジー`,
+
+        'toast.saved': `{name}さんの今日の運勢が届きました！`,
+        'toast.reset': `宇宙の玉をリセットしました。もう一度光を集めてください！`,
+        'copy.ok': `今日のアファメーションをコピーしました！`,
+        'copy.fail': `言葉を心に刻みました ✨`,
+        'sound.on': `宇宙の共鳴音をオンにしました。`,
+        'sound.off': `効果音をオフにしました。`
+    },
+
+    zh: {
+        'app.title': `宇宙能量充电站 & 今日八字运势`,
+        'app.brand': `宇宙能量`,
+
+        'nav.charge': `能量充能`,
+        'nav.saju': `今日运势`,
+        'nav.wish': `护符·宣言`,
+
+        'tab1.badge': `✨ 正在同步银河中心的幸运频率`,
+        'tab1.headline': `让宇宙的黄金能量<br>注入你的身体`,
+        'tab1.sub': `长按或连续点击中央的宇宙球，为能量充能`,
+        'tab1.orb.idle': `长按充能`,
+        'tab1.orb.holding': `正在聚气!`,
+        'tab1.orb.done': `充能完成!`,
+        'tab1.energy': `宇宙幸运能量`,
+        'tab1.status.idle': `待充能`,
+        'tab1.status.holding': `正在吸收银河之光…`,
+        'tab1.status.waiting': `点击继续充能`,
+        'tab1.status.done': `完成 · 光芒满溢 (MAX)`,
+        'tab1.doneBadge': `🌟 宇宙的黄金能量正环绕着你`,
+        'tab1.blessing.title': `✨ 宇宙的光与能量已充满 ✨`,
+        'tab1.reset': `<i class="fa-solid fa-rotate-right mr-1"></i>重新充能`,
+        'tab1.goSaju': `查看我的八字 <i class="fa-solid fa-arrow-right ml-1"></i>`,
+
+        'form.title': `输入你的生辰`,
+        'form.sub': `根据出生年月日时解读今日五行与运势`,
+        'form.name': `姓名（或昵称）`,
+        'form.namePh': `例如：李幸运`,
+        'form.gender': `性别`,
+        'form.female': `女`,
+        'form.male': `男`,
+        'form.birth': `出生日期`,
+        'form.solar': `公历`,
+        'form.lunar': `农历`,
+        'form.time': `出生时辰`,
+        'form.timeUnknown': `不清楚（按三柱精确分析）`,
+        'form.submit': `<i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>解读今日宇宙运势`,
+        'form.defaultName': `有缘人`,
+
+        'hint.1': `免费五行平衡分析`,
+        'hint.2': `今日总运·财运·贵人运·健康运免费解读`,
+        'hint.3': `输入一次，每天自动更新新运势`,
+
+        'result.autosave': `已自动保存你的八字 · 每天更新新运势`,
+        'result.edit': `<i class="fa-solid fa-pen-to-square mr-1"></i>修改`,
+        'result.scoreLabel': `今日宇宙幸运指数`,
+        'result.scoreUnit': `{n}分`,
+        'result.elementsTitle': `你的五行分布`,
+        'result.lackingBadge': `今日需补五行：{el}`,
+        'result.unit': `{n}气`,
+        'result.overall': `今日总运（整体走势）`,
+        'result.wealth': `财运与成就`,
+        'result.love': `爱情与贵人运`,
+        'result.health': `健康与状态`,
+        'result.luckyTitle': `✨ 补足缺失五行的今日开运法 ✨`,
+        'result.luckyColor': `幸运色`,
+        'result.luckyNumber': `幸运数字`,
+        'result.luckyDir': `幸运方位`,
+        'result.luckyAction': `💡 今日推荐开运行动`,
+        'result.userTag': `{name}（{stem}{branch}年出生 · {cal}）`,
+        'result.pillar': `与今日{stem}{branch}日的和谐`,
+
+        'pay.freeTag': `免费诊断`,
+        'pay.diag': `现在{name}的八字最缺「{el}」之气，补足它，财运与人缘才会打开。`,
+        'pay.diagSub': `免费解读到此为止。下面的深度处方里有今天就能用的办法。`,
+        'pay.lockTitle': `深度开运处方已锁定`,
+        'pay.lockSub': `体验支付后即可查看完整处方与护符卡`,
+        'pay.card1Title': `1. 专属开运三策`,
+        'pay.card1Sub': `钱包·桌面摆放 / 忌说的话与事 / 黄金时段`,
+        'pay.card2Title': `2. 本月财运日历`,
+        'pay.calTitle': `本月财运日历`,
+        'pay.calLucky': `大旺日`,
+        'pay.calCare': `需谨慎日`,
+        'pay.calNote': `在标记的大旺日签合同、付款或约见，气场会加倍。需谨慎日避免大额支出和冲动承诺。`,
+        'pay.talismanTitle': `3. 你的专属开运护符`,
+        'pay.talismanSub': `点击下方按钮保存为手机壁纸（PNG）`,
+        'pay.save': `📱 保存为壁纸（PNG）`,
+        'pay.cta': `✨ 支付 ¥7 补足缺失之气（打开深度开运处方）`,
+        'pay.ctaNote': `演示支付，不会产生真实扣款。`,
+        'pay.unlockedTitle': `✨ 深度开运处方已开启`,
+        'pay.unlockedSub': `今日有效 · 次日零点后可再次查看`,
+        'pay.unlockedToast': `演示支付完成，深度开运处方已开启`,
+        'pay.rx1': `① 钱包与桌面摆放`,
+        'pay.rx2': `② 今日忌说的话与事`,
+        'pay.rx3': `③ 黄金时段`,
+        'pay.saved': `护符卡已保存为壁纸`,
+        'pay.modalTitle': `选择支付方式`,
+        'pay.modalBrand': `Toss Payments · 演示结账`,
+        'pay.product': `深度开运处方（今日）`,
+        'pay.methodLabel': `支付方式`,
+        'pay.methodKakao': `KakaoPay`,
+        'pay.methodToss': `Toss Pay`,
+        'pay.methodCard': `信用卡/借记卡`,
+        'pay.notice': `当前为演示模式，不会产生真实扣款。接入 Toss Payments 的 clientKey 后即可直接转为真实支付。`,
+        'pay.payBtn': `体验支付并立即打开`,
+        'pay.paying': `支付确认中…`,
+        'pay.paid': `支付完成，正在打开处方`,
+        'pay.cancel': `取消`,
+
+        'aff.title': `今日宇宙肯定语`,
+        'aff.new': `<i class="fa-solid fa-shuffle mr-1"></i>再抽一张`,
+        'aff.copy': `<i class="fa-regular fa-copy mr-1.5"></i>复制这句肯定语`,
+        'wish.title': `<i class="fa-solid fa-paper-plane mr-1.5"></i>向宇宙许愿`,
+        'wish.sub': `写下心愿，它会化作光之灯笼飞向夜空`,
+        'wish.stage': `在下方写下心愿并点击发送<br>金色许愿灯将升向宇宙 ✨`,
+        'wish.ph': `例如：愿今年准备的项目大获成功！`,
+        'wish.send': `放飞心愿`,
+        'wish.recent': `🌌 已送往宇宙的心愿记录`,
+        'wish.empty': `请先写下心愿！`,
+        'wish.sent': `心愿已化作金色灯笼飞向宇宙！`,
+
+        'talisman.headline': `开运护符`,
+        'talisman.sub': `财运 · 人缘上升`,
+        'talisman.element': `需补五行`,
+        'talisman.numbers': `幸运数字`,
+        'talisman.direction': `幸运方位`,
+        'talisman.birth': `出生日期`,
+        'talisman.line': `随身带着这道护符，缺失的{el}之气会整日充盈。`,
+        'talisman.footer': `{date} · 宇宙能量`,
+
+        'toast.saved': `{name}今日的八字运势已送达！`,
+        'toast.reset': `宇宙球已重置，请重新聚集光与能量！`,
+        'copy.ok': `已复制今日肯定语！`,
+        'copy.fail': `这句话已记在心里 ✨`,
+        'sound.on': `宇宙共鸣音已开启。`,
+        'sound.off': `音效已关闭。`
+    }
+};
+
+/* 언어별 콘텐츠 (오행 설명·처방·운세 문장) */
+const CONTENT = {
+    ko: {
+        stems: ['갑(甲)', '을(乙)', '병(丙)', '정(丁)', '무(戊)', '기(己)', '경(庚)', '신(辛)', '임(壬)', '계(癸)'],
+        branches: ['자(子)', '축(丑)', '인(寅)', '묘(卯)', '진(辰)', '사(巳)', '오(午)', '미(未)', '신(申)', '유(酉)', '술(戌)', '해(亥)'],
+        hours: ['자시 (子時) 23:30 ~ 01:29', '축시 (丑時) 01:30 ~ 03:29', '인시 (寅時) 03:30 ~ 05:29', '묘시 (卯時) 05:30 ~ 07:29', '진시 (辰時) 07:30 ~ 09:29', '사시 (巳時) 09:30 ~ 11:29', '오시 (午時) 11:30 ~ 13:29', '미시 (未時) 13:30 ~ 15:29', '신시 (申時) 15:30 ~ 17:29', '유시 (酉時) 17:30 ~ 19:29', '술시 (戌時) 19:30 ~ 21:29', '해시 (亥時) 21:30 ~ 23:29'],
+        weekdays: ['일', '월', '화', '수', '목', '금', '토'],
+        elements: {
+            wood: { name: '목(木)', short: '목', desc: '성장과 시작을 상징하는 목(木)의 기운을 보충하면 창의력과 추진력이 폭발합니다. 싱그러운 식물이나 푸른 계열 아이템이 행운을 부릅니다.' },
+            fire: { name: '화(火)', short: '화', desc: '열정과 확장을 뜻하는 화(火)의 기운이 더해지면 대인관계에서 빛을 발하고 귀인의 시선을 사로잡게 됩니다.' },
+            earth: { name: '토(土)', short: '토', desc: '안정과 신뢰를 의미하는 토(土)의 기운을 채우면 흔들리던 마음이 단단해지고 재물이 차곡차곡 쌓이는 기반이 마련됩니다.' },
+            metal: { name: '금(金)', short: '금', desc: '결단력과 결실을 상징하는 금(金)의 기운을 보완하면 중요한 선택에서 명쾌한 해답을 얻고 실속을 챙길 수 있습니다.' },
+            water: { name: '수(水)', short: '수', desc: '지혜와 유연함을 뜻하는 수(水)의 기운을 채우면 막혔던 흐름이 부드럽게 풀리고 깊은 통찰력이 생겨납니다.' }
+        },
+        freeFix: {
+            wood: { color: '에메랄드 그린', direction: '동쪽', action: '동쪽 창문을 열어 상쾌한 공기를 마시고, 따뜻한 녹차나 허브티 한 잔 즐기기' },
+            fire: { color: '코랄 레드', direction: '남쪽', action: '밝고 따뜻한 색상의 소품을 지니고, 고마운 사람에게 먼저 안부 메시지 보내기' },
+            earth: { color: '골든 옐로우', direction: '중앙 / 남서쪽', action: '책상이나 지갑 속을 깔끔하게 정리하고, 달콤한 디저트나 견과류로 에너지 채우기' },
+            metal: { color: '퓨어 화이트', direction: '서쪽', action: '반짝이는 액세서리나 시계를 착용하고, 오늘 해야 할 핵심 목표 3가지 적어보기' },
+            water: { color: '미드나잇 블루', direction: '북쪽', action: '미지근한 물 한 잔을 천천히 마시며 잔잔한 음악과 함께 5분간 명상하기' }
+        },
+        deep: {
+            wood: {
+                place: '책상 왼쪽에 작은 화분이나 초록 식물을 두고, 지갑에는 초록색 카드와 영수증을 정리해 넣으세요. 동쪽을 향해 걸으며 오늘의 첫 통화를 시작하면 기운이 트입니다.',
+                avoid: '"안 돼요", "바빠서 못 해요"처럼 문을 닫는 말을 피하세요. 남의 시작을 평가하거나 미루는 행동은 목(木)의 성장 기운을 끊습니다.',
+                hour: '오전 5시~7시, 물 한 잔과 함께 오늘 할 일 3가지를 적으면 하루 전체의 흐름이 부드러워집니다.'
+            },
+            fire: {
+                place: '지갑 안에 빨간 계열 카드나 코랄색 메모를 넣고, 책상 오른쪽에는 밝은 조명을 켜 두세요.',
+                avoid: '"귀찮다", "됐어" 같은 식는 말과 등을 돌리는 행동을 피하세요. 사람을 무시하는 태도는 화(火)의 열기를 꺼뜨립니다.',
+                hour: '오전 11시~오후 1시, 해가 가장 높은 시간에 미뤄둔 연락이나 제안을 먼저 꺼내면 귀인이 반응합니다.'
+            },
+            earth: {
+                place: '지갑을 항상 닫아 두고 영수증은 그때그때 정리하세요. 책상 중앙에 황금색 소품이나 흙 색 도자기를 두면 재물이 머뭅니다.',
+                avoid: '약속 시간을 어기거나 "대충", "나중에"로 넘기는 말을 피하세요. 토(土)의 기운은 신뢰가 흔들리면 함께 무너집니다.',
+                hour: '오후 1시~3시, 지출 내역을 점검하고 저축·투자 계획을 한 줄 적으면 새는 돈이 막힙니다.'
+            },
+            metal: {
+                place: '지갑 속 동전을 정리하고 반짝이는 금속 액세서리나 시계를 착용하세요. 책상 오른쪽 서쪽 모서리에 흰색 소품을 두면 결단력이 살아납니다.',
+                avoid: '"아마", "아무거나" 같은 흐릿한 말을 피하고, 미루던 결정을 오늘 확실히 끝내세요.',
+                hour: '오후 3시~5시가 결재·계약·협상의 황금 시간입니다. 이 시간에 보낸 메일이 답을 받습니다.'
+            },
+            water: {
+                place: '책상 위에 맑은 물 한 컵을 두고 하루에 한 번 갈아주세요. 지갑에는 파란색 카드나 검은색 펜을 넣으면 흐름이 막히지 않습니다.',
+                avoid: '감정을 눌러 담거나 말을 삼키는 행동을 피하세요. 수(水)는 흐르지 않으면 고입니다.',
+                hour: '밤 9시~11시, 조용한 시간에 내일의 계획을 적고 미지근한 물로 샤워하면 막힌 기운이 풀립니다.'
+            }
+        },
+        fortune: {
+            overall: [
+                '병오년 겨울의 맑은 기운이 {name}님의 사주 원국과 조화를 이루는 날입니다. 그동안 마음속으로만 그려왔던 계획이 있다면 오늘 작은 첫걸음을 내디뎌 보세요. 우주가 당신의 편에 서서 예상치 못한 순풍을 불어넣어 줍니다.',
+                '오늘은 {name}님 고유의 긍정적인 파동이 주변 사람들에게까지 밝은 영향을 미치는 날입니다. 사소한 우연처럼 보이는 일들이 사실은 큰 행운으로 이어지는 징검다리가 되니, 열린 마음으로 하루를 맞이하세요.'
+            ],
+            wealth: [
+                '재물운의 흐름이 매우 안정적이며 상승 곡선을 그립니다. 뜻밖의 보너스나 할인 혜택, 혹은 지인을 통한 알짜 정보를 얻게 될 가능성이 높습니다. 오늘 들어오는 작은 금전운을 감사히 여기면 더 큰 복으로 불어납니다.',
+                '당신의 성실함과 감각이 금전적 가치로 연결되는 시기입니다. 충동적인 지출만 살짝 조절한다면, 향후 큰 수익을 가져다줄 귀한 아이디어나 비즈니스 기회를 포착할 수 있습니다.'
+            ],
+            love: [
+                '대인운과 귀인운이 활짝 열려 있습니다. {name}님의 진심 어린 말 한마디가 상대방의 마음을 깊이 울리며, 오래된 인연과는 신뢰가 더욱 두터워지고 새로운 인연과는 기분 좋은 설렘이 피어납니다.',
+                '당신을 진심으로 응원하고 도와줄 귀인이 가까운 곳에 있습니다. 혼자 고민하기보다는 믿을 수 있는 사람과 가볍게 대화를 나누어 보세요. 그 속에서 명쾌한 해결책과 따뜻한 위로를 얻게 됩니다.'
+            ],
+            health: [
+                '전반적인 에너지 순환이 원활하지만, 건조한 계절 기운을 다스리기 위해 따뜻한 물이나 차를 자주 마셔주는 것이 좋습니다. 잠깐의 스트레칭만으로도 몸과 마음이 한결 가벼워집니다.',
+                '정신적인 집중력이 높아지는 만큼 눈과 어깨의 피로를 틈틈이 풀어주세요. 오늘 밤에는 스마트폰을 잠시 내려놓고 편안한 호흡과 함께 숙면을 취하면 내일 더 큰 행운을 맞이할 수 있습니다.'
+            ],
+            keywords: ['귀인의 도움과 재물의 물꼬가 트이는 길일', '우주의 행운 파동이 당신을 중심으로 모이는 날', '오랜 노력이 빛을 발하고 반가운 소식이 오는 날', '직관력이 예리해져 최고의 선택을 내리는 날']
+        },
+        blessings: [
+            '오늘 당신의 주변에 강력한 황금빛 보호막이 형성되었습니다. 뜻밖의 재물과 귀인이 당신을 찾아옵니다!',
+            '우주의 무한한 풍요 주파수가 당신과 동기화되었습니다. 망설이던 일이 있다면 오늘 과감히 실행하세요!',
+            '막혀 있던 기운이 시원하게 뚫리고 행운의 물꼬가 트입니다. 오늘 마주치는 모든 인연이 당신의 편이 됩니다!'
+        ],
+        affirmations: [
+            { icon: '✨', quote: '"나는 우주가 아끼는 존재이며, 내가 원하는 모든 행운은 가장 완벽한 타이밍에 나에게 찾아온다."', tag: '#끌어당김의법칙 #황금빛행운' },
+            { icon: '🌟', quote: '"오늘 나에게 일어나는 모든 일은 결국 나를 더 크고 빛나는 성공으로 이끌어주는 축복이다."', tag: '#무한긍정 #성공에너지' },
+            { icon: '💎', quote: '"풍요와 재물은 맑은 물처럼 자연스럽고 기분 좋게 내 삶으로 흘러들어온다."', tag: '#재물운폭발 #풍요의자석' },
+            { icon: '🔮', quote: '"내 주변에는 나를 진심으로 아끼고 돕는 귀인들이 가득하며, 우리는 함께 더 높이 비상한다."', tag: '#귀인운상승 #행복한인연' }
+        ]
+    },
+
+    en: {
+        stems: ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'],
+        branches: ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'],
+        hours: ['Rat hour 23:30–01:29', 'Ox hour 01:30–03:29', 'Tiger hour 03:30–05:29', 'Rabbit hour 05:30–07:29', 'Dragon hour 07:30–09:29', 'Snake hour 09:30–11:29', 'Horse hour 11:30–13:29', 'Goat hour 13:30–15:29', 'Monkey hour 15:30–17:29', 'Rooster hour 17:30–19:29', 'Dog hour 19:30–21:29', 'Pig hour 21:30–23:29'],
+        weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+        elements: {
+            wood: { name: 'Wood (木)', short: 'Wood', desc: 'Wood rules growth and beginnings. Top it up and creativity and drive surge; a living plant or anything green invites luck.' },
+            fire: { name: 'Fire (火)', short: 'Fire', desc: 'Fire is passion and expansion. With more fire you shine among people and draw the eye of those who can open doors for you.' },
+            earth: { name: 'Earth (土)', short: 'Earth', desc: 'Earth is stability and trust. Fill it and a restless mind settles while money starts to stack on solid ground.' },
+            metal: { name: 'Metal (金)', short: 'Metal', desc: 'Metal is decision and harvest. Strengthen it and the right answer comes cleanly at the moment you must choose.' },
+            water: { name: 'Water (水)', short: 'Water', desc: 'Water is wisdom and flow. Fill it and what was blocked loosens, and deeper insight rises quietly.' }
+        },
+        freeFix: {
+            wood: { color: 'Emerald green', direction: 'East', action: 'Open the east window for fresh air and enjoy a warm green or herbal tea.' },
+            fire: { color: 'Coral red', direction: 'South', action: 'Carry something in a warm bright colour and message someone you are grateful for first.' },
+            earth: { color: 'Golden yellow', direction: 'Centre / southwest', action: 'Clear your desk and wallet, and recharge with a sweet snack or nuts.' },
+            metal: { color: 'Pure white', direction: 'West', action: 'Wear something that catches the light — a watch or jewellery — and write your top three goals.' },
+            water: { color: 'Midnight blue', direction: 'North', action: 'Drink a glass of lukewarm water slowly, then meditate for five minutes to calm music.' }
+        },
+        deep: {
+            wood: {
+                place: 'Put a small plant on the left of your desk and keep the green card and receipts in your wallet tidy. Start your first call of the day walking east.',
+                avoid: 'Skip closing words like "no" or "too busy". Judging or delaying someone else\'s start cuts Wood\'s growing energy.',
+                hour: 'Between 5 and 7 a.m., drink a glass of water and write the three things you will do today — the whole day runs smoother.'
+            },
+            fire: {
+                place: 'Tuck a coral note or a red-toned card into your wallet, and leave a bright light on the right side of your desk.',
+                avoid: 'Avoid cooling words such as "whatever" or "not worth it", and do not turn your back on people — it puts out Fire\'s warmth.',
+                hour: 'Between 11 a.m. and 1 p.m., when the sun is highest, send the message or offer you have been putting off — a benefactor will answer.'
+            },
+            earth: {
+                place: 'Keep your wallet closed and clear receipts as they come. A gold object or clay piece at the centre of your desk keeps money near.',
+                avoid: 'Do not break promises or settle for "roughly" and "later". Earth\'s energy collapses when trust wobbles.',
+                hour: 'Between 1 and 3 p.m., review your spending and write one line of a savings or investing plan — it plugs the leak.'
+            },
+            metal: {
+                place: 'Sort the coins in your wallet and wear something metal that catches the light. A white object at the back-right corner of your desk sharpens decisions.',
+                avoid: 'Avoid vague words like "maybe" and "anything"; finish the decision you have been postponing today.',
+                hour: '3 to 5 p.m. is your golden hour for approvals, contracts and negotiation — the mail you send then gets answered.'
+            },
+            water: {
+                place: 'Keep a glass of clear water on your desk and change it once a day. A blue card or black pen in your wallet keeps the flow moving.',
+                avoid: 'Do not swallow your feelings or hold back words. Water that cannot flow stagnates.',
+                hour: 'Between 9 and 11 p.m., write tomorrow\'s plan in the quiet and take a warm shower — the block loosens.'
+            }
+        },
+        fortune: {
+            overall: [
+                'The clear winter energy of the year harmonises with {name}\'s chart today. If a plan has lived only in your head, take the smallest first step now — the cosmos is on your side and adds an unexpected tailwind.',
+                'Today {name}\'s own steady frequency brightens the people around you. Small coincidences are stepping stones to real luck, so meet the day with an open mind.'
+            ],
+            wealth: [
+                'Your money flow is stable and rising. An unexpected bonus, a discount, or a useful tip through someone you know is likely. Be grateful for the small gain and it grows.',
+                'Your diligence and taste are turning into money now. Hold back on impulse spending and you will catch an idea or opportunity that pays much more later.'
+            ],
+            love: [
+                'Social and benefactor luck is wide open. One sincere sentence from {name} lands deep — old ties grow more trusting and a new connection brings a pleasant flutter.',
+                'Someone who truly wants you to succeed is close by. Rather than worrying alone, talk lightly with someone you trust; a clear answer and warm comfort are waiting there.'
+            ],
+            health: [
+                'Your energy circulates well, but warm water or tea often will help against the dry season. A short stretch already makes body and mind lighter.',
+                'Focus is high, so ease the strain in your eyes and shoulders. Tonight, put the phone down, breathe slowly and sleep well — tomorrow\'s luck is bigger.'
+            ],
+            keywords: ['A day when a benefactor opens the flow of money', 'The cosmic wave of luck gathers around you today', 'Long effort shines and welcome news arrives', 'Sharp intuition leads you to the best choice']
+        },
+        blessings: [
+            'A powerful golden shield now surrounds you. Unexpected money and the right people are coming your way!',
+            'The universe\'s frequency of abundance is synced to you. If something has been hesitating in your mind, act boldly today!',
+            'What was blocked is opening and the current of luck begins to flow. Every person you meet today is on your side!'
+        ],
+        affirmations: [
+            { icon: '✨', quote: '"I am someone the universe treasures, and every wish of mine arrives at the perfect moment."', tag: '#lawofattraction #goldenluck' },
+            { icon: '🌟', quote: '"Everything that happens to me today is a blessing leading me to a bigger, brighter success."', tag: '#positivity #successenergy' },
+            { icon: '💎', quote: '"Abundance and money flow into my life as naturally and pleasantly as clear water."', tag: '#wealthflow #magnetofabundance' },
+            { icon: '🔮', quote: '"The people around me truly care and help me, and together we rise higher."', tag: '#benefactors #happyconnections' }
+        ]
+    },
+
+    ja: {
+        stems: ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'],
+        branches: ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'],
+        hours: ['子の刻 23:30〜01:29', '丑の刻 01:30〜03:29', '寅の刻 03:30〜05:29', '卯の刻 05:30〜07:29', '辰の刻 07:30〜09:29', '巳の刻 09:30〜11:29', '午の刻 11:30〜13:29', '未の刻 13:30〜15:29', '申の刻 15:30〜17:29', '酉の刻 17:30〜19:29', '戌の刻 19:30〜21:29', '亥の刻 21:30〜23:29'],
+        weekdays: ['日', '月', '火', '水', '木', '金', '土'],
+        elements: {
+            wood: { name: '木(もく)', short: '木', desc: '成長と始まりの木。補うと創造力と推進力が湧き、緑の植物や青い小物が幸運を招きます。' },
+            fire: { name: '火(か)', short: '火', desc: '情熱と広がりの火。補うと人の中で輝き、あなたを引き上げてくれる貴人の目に留まります。' },
+            earth: { name: '土(と)', short: '土', desc: '安定と信頼の土。補うと揺れる心が落ち着き、お金が少しずつ積み上がる土台ができます。' },
+            metal: { name: '金(きん)', short: '金', desc: '決断と実りの金。補うと大事な選択で明確な答えが得られ、実利をしっかり掴めます。' },
+            water: { name: '水(すい)', short: '水', desc: '知恵と柔軟の水。補うと詰まっていた流れがほどけ、深い洞察が静かに芽生えます。' }
+        },
+        freeFix: {
+            wood: { color: 'エメラルドグリーン', direction: '東', action: '東の窓を開けて空気を入れ替え、温かい緑茶かハーブティーを一杯。' },
+            fire: { color: 'コーラルレッド', direction: '南', action: '明るく温かい色の小物を持ち、感謝している人へ先に連絡を。' },
+            earth: { color: 'ゴールデンイエロー', direction: '中央／南西', action: '机と財布の中を整え、甘いお菓子かナッツで気を満たす。' },
+            metal: { color: 'ピュアホワイト', direction: '西', action: '時計や光るアクセサリーを身につけ、今日の目標を3つ書き出す。' },
+            water: { color: 'ミッドナイトブルー', direction: '北', action: 'ぬるま湯をゆっくり一杯飲み、静かな音楽で5分間の瞑想を。' }
+        },
+        deep: {
+            wood: {
+                place: '机の左に小さな観葉植物、財布には緑のカードやレシートを整理して。東へ歩きながら今日最初の電話をかけると気が開けます。',
+                avoid: '「無理」「忙しい」など扉を閉じる言葉を避け、人の始まりを評価したり先延ばしにしないこと。木の成長の気が切れます。',
+                hour: '午前5〜7時に水を一杯飲み、今日やることを3つ書くと、一日の流れが滑らかになります。'
+            },
+            fire: {
+                place: '財布に赤系のカードやコーラル色のメモを。机の右側は明るい照明をつけておきましょう。',
+                avoid: '「面倒」「もういい」など冷める言葉と、背を向ける態度を避けること。火の熱が消えます。',
+                hour: '午前11時〜午後1時、太陽が高い時間に、先延ばしにしていた連絡や提案を先に出すと貴人が反応します。'
+            },
+            earth: {
+                place: '財布は常に閉じ、レシートはすぐ整理。机の中央に金色の小物や陶器を置くとお金が留まります。',
+                avoid: '待ち合わせに遅れること、「だいたい」「後で」で済ませる態度を避けること。土の気は信頼が揺らぐと崩れます。',
+                hour: '午後1〜3時に支出を見直し、貯蓄・投資の計画を一行書くと、漏れるお金が止まります。'
+            },
+            metal: {
+                place: '財布の小銭を整え、光る金属のアクセサリーや時計を。机の右奥（西側）に白い小物を置くと決断力が戻ります。',
+                avoid: '「たぶん」「なんでもいい」など曖昧な言葉を避け、先延ばしの決断を今日終わらせること。',
+                hour: '午後3〜5時が承認・契約・交渉の黄金時間。この時間に送ったメールは返事が来ます。'
+            },
+            water: {
+                place: '机に透明な水を一杯置き、一日一回入れ替えて。財布に青いカードか黒いペンを入れると流れが詰まりません。',
+                avoid: '感情を押し殺すこと、言いたいことを飲み込むことを避けて。水は流れないと濁ります。',
+                hour: '午後9〜11時、静かな時間に明日の予定を書き、ぬるま湯のシャワーを浴びると詰まりがほどけます。'
+            }
+        },
+        fortune: {
+            overall: [
+                '冬の澄んだ気が{name}さんの四柱と調和する日です。心の中だけで描いてきた計画があるなら、今日小さな一歩を踏み出してみて。宇宙が味方し、思いがけない追い風が吹きます。',
+                '今日は{name}さん固有の穏やかな波動が周りの人まで明るくします。小さな偶然に見えることが大きな幸運への飛び石になります。開いた心で一日を迎えてください。'
+            ],
+            wealth: [
+                '金運の流れは安定して上向きです。思いがけないボーナスや割引、知人からの有益な情報を得る可能性が高い日。小さな入りを感謝すれば、さらに大きな福に変わります。',
+                '誠実さと感性がお金に結びつく時期です。衝動的な支出を少し抑えるだけで、将来大きな収入をもたらすアイデアや商機を掴めます。'
+            ],
+            love: [
+                '人運と貴人運が大きく開いています。{name}さんの心からの一言が相手の胸に深く届き、古い縁は信頼が厚くなり、新しい縁には心地よいときめきが芽生えます。',
+                'あなたを本気で応援し助けてくれる貴人が近くにいます。一人で悩まず、信頼できる人と軽く話してみて。明確な答えと温かい慰めが得られます。'
+            ],
+            health: [
+                '気の巡りは良好ですが、乾燥する季節の気を整えるため、温かい水やお茶をこまめに。少しのストレッチだけでも体と心が軽くなります。',
+                '集中力が高まるぶん、目と肩の疲れをこまめにほぐしてください。今夜はスマホを置き、ゆったり呼吸して眠れば、明日はもっと大きな幸運を迎えられます。'
+            ],
+            keywords: ['貴人の助けと金運の流れが開く吉日', '宇宙の幸運の波があなたを中心に集まる日', '長い努力が実り、嬉しい知らせが届く日', '直感が鋭くなり最良の選択ができる日']
+        },
+        blessings: [
+            'あなたの周りに強力な黄金の守りが生まれました。思いがけないお金と貴人が訪れます！',
+            '宇宙の無限の豊かさの周波数があなたと同期しました。迷っていたことがあるなら、今日思い切って動いてください！',
+            '詰まっていた気が晴れ、幸運の流れが開きます。今日出会うすべての縁があなたの味方になります！'
+        ],
+        affirmations: [
+            { icon: '✨', quote: '"私は宇宙に愛される存在であり、望むすべての幸運は最も完璧なタイミングで私のもとに届く。"', tag: '#引き寄せの法則 #黄金の幸運' },
+            { icon: '🌟', quote: '"今日私に起きるすべてのことは、やがて私をより大きく輝く成功へ導く祝福である。"', tag: '#無限のポジティブ #成功の気' },
+            { icon: '💎', quote: '"豊かさとお金は、澄んだ水のように自然で心地よく私の人生に流れ込んでくる。"', tag: '#金運上昇 #豊かさの磁石' },
+            { icon: '🔮', quote: '"私の周りには本気で大切にし助けてくれる貴人が満ちており、私たちは共に高く飛ぶ。"', tag: '#貴人運 #幸せな縁' }
+        ]
+    },
+
+    zh: {
+        stems: ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'],
+        branches: ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'],
+        hours: ['子时 23:30–01:29', '丑时 01:30–03:29', '寅时 03:30–05:29', '卯时 05:30–07:29', '辰时 07:30–09:29', '巳时 09:30–11:29', '午时 11:30–13:29', '未时 13:30–15:29', '申时 15:30–17:29', '酉时 17:30–19:29', '戌时 19:30–21:29', '亥时 21:30–23:29'],
+        weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+        elements: {
+            wood: { name: '木', short: '木', desc: '木主生长与开端。补足木气，创造力与行动力随之旺盛，绿植或青色小物最能招运。' },
+            fire: { name: '火', short: '火', desc: '火主热情与扩张。补足火气，你在人群中更耀眼，也会被能提携你的贵人看见。' },
+            earth: { name: '土', short: '土', desc: '土主安稳与信任。补足土气，浮动的心会安定，钱财也开始一寸寸累积。' },
+            metal: { name: '金', short: '金', desc: '金主决断与收获。补足金气，重要抉择时答案清晰，实利也能稳稳抓住。' },
+            water: { name: '水', short: '水', desc: '水主智慧与流动。补足水气，受阻的流向会松开，更深的洞察悄然浮现。' }
+        },
+        freeFix: {
+            wood: { color: '翡翠绿', direction: '东方', action: '打开东边的窗换气，喝一杯温热的绿茶或花草茶。' },
+            fire: { color: '珊瑚红', direction: '南方', action: '随身带一件明亮暖色的小物，先给感谢的人发条消息。' },
+            earth: { color: '金黄色', direction: '中央／西南', action: '整理桌面与钱包，用甜点或坚果补充能量。' },
+            metal: { color: '纯白', direction: '西方', action: '戴上会反光的手表或饰品，写下今天最重要的三个目标。' },
+            water: { color: '午夜蓝', direction: '北方', action: '慢慢喝一杯温水，配上轻音乐静坐冥想五分钟。' }
+        },
+        deep: {
+            wood: {
+                place: '书桌左侧放一株小绿植，钱包里的绿色卡片与票据整理好。向东走时打今天的第一个电话，气会打开。',
+                avoid: '少说「不行」「太忙」这类关门的话，也不要评判或拖延别人的开始，木的生长之气会被截断。',
+                hour: '上午5点到7点，喝一杯水并写下今天要做的三件事，一整天的节奏都会顺。'
+            },
+            fire: {
+                place: '钱包里放一张珊瑚色便签或红色卡片，书桌右侧留一盏明亮的灯。',
+                avoid: '避开「算了」「没意思」这类冷下来的话，也别背对他人，火的热度会被浇灭。',
+                hour: '上午11点到下午1点，太阳最高时，先发出你一直拖着的消息或提案，贵人会回应。'
+            },
+            earth: {
+                place: '钱包随时合上，票据立刻整理。书桌中央放一件金色小物或陶器，钱财才留得住。',
+                avoid: '别迟到，也别用「大概」「以后再说」敷衍。土的信任一动摇，根基就塌。',
+                hour: '下午1点到3点，检查支出并写下一行储蓄或投资计划，能堵住漏财。'
+            },
+            metal: {
+                place: '整理钱包里的硬币，戴上会反光的金属饰品或手表。书桌右后角（西侧）放白色小物，决断力会回来。',
+                avoid: '少说「也许」「随便」这类模糊的话，把一直拖着的决定在今天做完。',
+                hour: '下午3点到5点是审批、签约、谈判的黄金时段，此时发出的邮件容易得到回复。'
+            },
+            water: {
+                place: '书桌上放一杯清水，每天换一次。钱包里放蓝色卡片或黑色钢笔，流动就不会堵。',
+                avoid: '别把情绪压下去，也别把想说的话咽回去。水不流就会浑。',
+                hour: '晚上9点到11点，在安静时写下明天的计划，再用温水冲个澡，堵塞的气会松开。'
+            }
+        },
+        fortune: {
+            overall: [
+                '冬日的清朗之气与{name}的八字相合。若有一个计划只在心里描过，今天就迈出最小的一步——宇宙站在你这边，会送来意外的顺风。',
+                '今天{name}自身平稳的波动会照亮身边的人。看似偶然的小事，其实是通向大运的垫脚石，请以敞开的心迎接这一天。'
+            ],
+            wealth: [
+                '财运的流向稳定上扬。很可能得到意外奖金、折扣或熟人带来的有用消息。把今天进来的小额财运当作感谢，它会变成更大的福。',
+                '你的踏实与眼光正转化为金钱。只要稍稍克制冲动消费，就能抓住未来带来更大收益的点子或生意机会。'
+            ],
+            love: [
+                '人缘与贵人运大开。{name}一句真心的话会深深打动对方，旧的关系信任更厚，新的相遇带来愉快的心动。',
+                '真心希望你成功、愿意帮你的人就在附近。别一个人闷着，找信得过的人轻松聊聊，清晰的答案和温暖的安慰就在其中。'
+            ],
+            health: [
+                '整体气机顺畅，但为应对干燥的季节之气，宜多喝温水或热茶。哪怕短暂伸展，身心也会轻快许多。',
+                '专注力提升的同时，记得放松眼睛与肩膀。今晚放下手机，配合平稳呼吸好好睡一觉，明天会迎来更大的好运。'
+            ],
+            keywords: ['贵人相助、财路开启的吉日', '宇宙的幸运波动以你为中心汇聚', '长久努力发光，好消息将至', '直觉敏锐，能做出最好的选择']
+        },
+        blessings: [
+            '你周围已经形成强大的金色护罩。意外的财富与贵人正在走向你！',
+            '宇宙无限的丰盛频率已与你同步。若有犹豫的事，今天就大胆去做！',
+            '阻塞的气已贯通，幸运的水流开始涌动。今天遇见的每一份缘都站在你这边！'
+        ],
+        affirmations: [
+            { icon: '✨', quote: '"我是宇宙珍视的存在，我所愿的一切幸运都会在最完美的时机来到我身边。"', tag: '#吸引力法则 #金色好运' },
+            { icon: '🌟', quote: '"今天发生在我身上的一切，最终都是带我走向更大、更亮成功之路的祝福。"', tag: '#无限正能量 #成功能量' },
+            { icon: '💎', quote: '"丰盛与财富像清水一样自然、愉快地流入我的人生。"', tag: '#财运上升 #丰盛的磁石' },
+            { icon: '🔮', quote: '"我身边满是真心珍惜并帮助我的贵人，我们一起飞得更高。"', tag: '#贵人之运 #幸福的缘分' }
+        ]
+    }
+};
+
+/* 오행 기본 정의 (언어 공통) */
+const ELEMENTS = [
+    { key: 'wood', glyph: '木', color: 'bg-emerald-500', text: 'text-emerald-300', hex: '#10b981', numbers: '3 · 8' },
+    { key: 'fire', glyph: '火', color: 'bg-rose-500', text: 'text-rose-300', hex: '#f43f5e', numbers: '2 · 7' },
+    { key: 'earth', glyph: '土', color: 'bg-amber-500', text: 'text-amber-300', hex: '#f59e0b', numbers: '5 · 10' },
+    { key: 'metal', glyph: '金', color: 'bg-slate-300', text: 'text-slate-200', hex: '#cbd5e1', numbers: '4 · 9' },
+    { key: 'water', glyph: '水', color: 'bg-sky-500', text: 'text-sky-300', hex: '#0ea5e9', numbers: '1 · 6' }
+];
+
+const LANG_META = {
+    ko: { code: 'KR', name: '한국어' },
+    en: { code: 'EN', name: 'English' },
+    ja: { code: 'JP', name: '日本語' },
+    zh: { code: 'CN', name: '中文' }
+};
+
+const PRICES = { ko: '₩990', en: '$0.99', ja: '¥150', zh: '¥7' };
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/* ----------------------------------------------------------------------------
+   2. 상태 및 다국어 유틸
+   ---------------------------------------------------------------------------- */
+let LANG = 'ko';
+const state = {
+    user: null,
+    personalSeed: 0,
+    elements: null,
+    minElem: null,
+    unlocked: false,
+    blessingIdx: 0
+};
+
+const $ = (id) => document.getElementById(id);
+
+function C() {
+    return CONTENT[LANG] || CONTENT.ko;
+}
+
+function t(key, vars) {
+    let s = (STRINGS[LANG] && STRINGS[LANG][key] !== undefined) ? STRINGS[LANG][key] : (STRINGS.ko[key] !== undefined ? STRINGS.ko[key] : key);
+    if (vars) {
+        Object.keys(vars).forEach((k) => {
+            s = s.split('{' + k + '}').join(String(vars[k]));
+        });
+    }
+    return s;
+}
+
+let refreshChargeTexts = function () {};
+let refreshAffirmations = function () {};
+
+function detectLang() {
+    try {
+        const saved = localStorage.getItem('cosmicLang');
+        if (saved && STRINGS[saved]) return saved;
+    } catch (e) {}
+    const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+    if (nav.indexOf('ko') === 0) return 'ko';
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('zh') === 0) return 'zh';
+    return 'en';
+}
+
+function closeLangMenu() {
+    const menu = $('langMenu');
+    if (menu) menu.classList.add('hidden');
+}
+
+function setLanguage(lang, opts) {
+    opts = opts || {};
+    if (!STRINGS[lang]) lang = 'en';
+    LANG = lang;
+    if (opts.persist !== false) {
+        try { localStorage.setItem('cosmicLang', lang); } catch (e) {}
+    }
+
+    document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : lang;
+    document.title = t('app.title');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.innerHTML = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPh);
+    });
+
+    const meta = LANG_META[lang];
+    $('langBtnCode').textContent = meta.code;
+    $('langBtnName').textContent = meta.name;
+    document.querySelectorAll('.lang-option').forEach((b) => {
+        const on = b.dataset.lang === lang;
+        b.classList.toggle('bg-amber-400/10', on);
+        b.classList.toggle('ring-1', on);
+        b.classList.toggle('ring-amber-300/50', on);
+    });
+
+    buildDateSelects();
+    buildTimeSelect();
+
+    $('payAmountText').textContent = PRICES[lang];
+
+    if (state.user) renderSajuResult(state.user);
+    refreshChargeTexts();
+    refreshAffirmations();
+    closeLangMenu();
+}
+
+/* ----------------------------------------------------------------------------
+   3. 오디오 엔진
+   ---------------------------------------------------------------------------- */
+class CosmicAudio {
+    constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    toggleMute() {
+        this.isMuted = !this.isMuted;
+        return this.isMuted;
+    }
+
+    playChargeTick(progress) {
+        if (this.isMuted) return;
+        try {
+            this.init();
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(261.63 + progress * 4.5, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.25);
+        } catch (e) {}
+    }
+
+    playCompletionChord() {
+        if (this.isMuted) return;
+        try {
+            this.init();
+            [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                const startTime = this.ctx.currentTime + idx * 0.08;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(0.14, startTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.8);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 1.8);
+            });
+        } catch (e) {}
+    }
+
+    playSparkle() {
+        if (this.isMuted) return;
+        try {
+            this.init();
+            [880, 1174.66, 1567.98].forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                const tt = this.ctx.currentTime + i * 0.06;
+                osc.frequency.setValueAtTime(freq, tt);
+                gain.gain.setValueAtTime(0.09, tt);
+                gain.gain.exponentialRampToValueAtTime(0.001, tt + 0.5);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(tt);
+                osc.stop(tt + 0.5);
+            });
+        } catch (e) {}
+    }
+}
+const cosmicAudio = new CosmicAudio();
+
+/* ----------------------------------------------------------------------------
+   4. 배경 별빛 / 빛 폭발 캔버스
+   ---------------------------------------------------------------------------- */
+let isOverflowingLight = false;
+const overflowingParticles = [];
+const shockwaveRings = [];
+let lightRayRotation = 0;
+
+function initStarfield() {
+    const canvas = $('starfieldCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let nebulaDust = [];
+    let width, height;
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        stars = Array.from({ length: 75 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.7 + 0.4,
+            alpha: Math.random(),
+            speed: Math.random() * 0.018 + 0.005,
+            color: Math.random() > 0.7 ? '#fef08a' : (Math.random() > 0.4 ? '#ffffff' : '#d8b4fe')
+        }));
+        nebulaDust = Array.from({ length: 28 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -Math.random() * 0.3 - 0.1,
+            r: Math.random() * 2.5 + 1,
+            alpha: Math.random() * 0.5 + 0.2,
+            color: Math.random() > 0.5 ? 'rgba(253, 224, 71, 0.45)' : 'rgba(192, 132, 252, 0.45)'
+        }));
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        nebulaDust.forEach((d) => {
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.y < -10) d.y = height + 10;
+            if (d.x < -10) d.x = width + 10;
+            if (d.x > width + 10) d.x = -10;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = d.color;
+            ctx.globalAlpha = isOverflowingLight ? Math.min(1, d.alpha * 1.8) : d.alpha;
+            ctx.fill();
+        });
+        stars.forEach((s) => {
+            s.alpha += s.speed;
+            if (s.alpha > 1 || s.alpha < 0.15) s.speed = -s.speed;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = Math.max(0.15, Math.min(1, s.alpha));
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+}
+
+function initFullScreenLightEffect() {
+    const canvas = $('fullScreenLightCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function getOrbCenter() {
+        const orbBtn = $('cosmicOrbBtn');
+        if (orbBtn && orbBtn.offsetParent !== null) {
+            const rect = orbBtn.getBoundingClientRect();
+            return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        }
+        return { x: width / 2, y: height * 0.42 };
+    }
+
+    function renderLightOverflow() {
+        ctx.clearRect(0, 0, width, height);
+        const center = getOrbCenter();
+
+        for (let i = shockwaveRings.length - 1; i >= 0; i--) {
+            const ring = shockwaveRings[i];
+            ring.radius += ring.speed;
+            ring.alpha -= 0.014;
+            if (ring.alpha <= 0) {
+                shockwaveRings.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = ring.color;
+            ctx.lineWidth = ring.lineWidth;
+            ctx.globalAlpha = ring.alpha;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        if (isOverflowingLight) {
+            lightRayRotation += 0.004;
+            const maxRadius = Math.max(width, height) * 1.3;
+            const rayCount = 24;
+            ctx.save();
+            ctx.translate(center.x, center.y);
+            ctx.rotate(lightRayRotation);
+            ctx.globalCompositeOperation = 'screen';
+            for (let i = 0; i < rayCount; i++) {
+                const angle = (i / rayCount) * Math.PI * 2;
+                const spread = (i % 2 === 0) ? 0.07 : 0.04;
+                const grad = ctx.createRadialGradient(0, 0, 20, 0, 0, maxRadius);
+                if (i % 2 === 0) {
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+                    grad.addColorStop(0.35, 'rgba(253, 224, 71, 0.22)');
+                    grad.addColorStop(0.75, 'rgba(192, 132, 252, 0.08)');
+                    grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                } else {
+                    grad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+                    grad.addColorStop(0.4, 'rgba(217, 70, 239, 0.16)');
+                    grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+                }
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, maxRadius, angle - spread, angle + spread);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
+            ctx.restore();
+
+            if (Math.random() < 0.65) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 2.2 + 0.8;
+                overflowingParticles.push({
+                    x: center.x + Math.cos(angle) * 60,
+                    y: center.y + Math.sin(angle) * 60,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.4,
+                    size: Math.random() * 3.5 + 1.5,
+                    alpha: 1,
+                    decay: Math.random() * 0.008 + 0.005,
+                    color: Math.random() > 0.35 ? '#fef08a' : '#ffffff'
+                });
+            }
+        }
+
+        for (let i = overflowingParticles.length - 1; i >= 0; i--) {
+            const p = overflowingParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+                overflowingParticles.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#fde047';
+            ctx.globalAlpha = p.alpha;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        requestAnimationFrame(renderLightOverflow);
+    }
+    renderLightOverflow();
+}
+
+function triggerFullScreenOverflowExplosion() {
+    isOverflowingLight = true;
+    document.body.classList.add('cosmic-overflow');
+
+    const flash = $('screenFlashOverlay');
+    if (flash) {
+        flash.classList.remove('animate-light-burst');
+        void flash.offsetWidth;
+        flash.classList.add('animate-light-burst');
+    }
+    const bgOverlay = $('bgDarkOverlay');
+    if (bgOverlay) bgOverlay.style.opacity = '0.6';
+
+    const orbBtn = $('cosmicOrbBtn');
+    if (!orbBtn) return;
+    const rect = orbBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    shockwaveRings.push(
+        { x: cx, y: cy, radius: 50, speed: 11, alpha: 0.95, lineWidth: 6, color: '#ffffff' },
+        { x: cx, y: cy, radius: 30, speed: 8.5, alpha: 0.85, lineWidth: 4, color: '#fde047' },
+        { x: cx, y: cy, radius: 10, speed: 6.5, alpha: 0.75, lineWidth: 3, color: '#d8b4fe' }
+    );
+
+    const colors = ['#ffffff', '#fef08a', '#fde047', '#f5d061', '#e879f9'];
+    for (let i = 0; i < 120; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 8.5 + 2.0;
+        overflowingParticles.push({
+            x: cx + Math.cos(angle) * 25,
+            y: cy + Math.sin(angle) * 25,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: Math.random() * 4.5 + 1.8,
+            alpha: 1,
+            decay: Math.random() * 0.01 + 0.006,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+const orbParticles = [];
+function initOrbParticles() {
+    const canvas = $('orbParticleCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = 288;
+    canvas.height = 288;
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = orbParticles.length - 1; i >= 0; i--) {
+            const p = orbParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.025;
+            if (p.life <= 0) {
+                orbParticles.splice(i, 1);
+                continue;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life;
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+}
+
+function spawnOrbBurst(count, isExplosion) {
+    count = count || 12;
+    const colors = ['#fef08a', '#f5d061', '#c084fc', '#5eead4', '#ffffff'];
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = isExplosion ? (Math.random() * 5 + 2) : (Math.random() * 2.5 + 1);
+        const startDist = isExplosion ? 20 : 85;
+        orbParticles.push({
+            x: 144 + Math.cos(angle) * startDist,
+            y: 144 + Math.sin(angle) * startDist,
+            vx: isExplosion ? Math.cos(angle) * speed : -Math.cos(angle) * speed,
+            vy: isExplosion ? Math.sin(angle) * speed : -Math.sin(angle) * speed,
+            size: Math.random() * 3.5 + 1.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1.0
+        });
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   5. 우주 기운 충전
+   ---------------------------------------------------------------------------- */
+let chargeLevel = 0;
+let isHolding = false;
+let chargeInterval = null;
+let isChargedComplete = false;
+
+function setupCosmicCharger() {
+    const orbBtn = $('cosmicOrbBtn');
+    const percentText = $('chargePercentText');
+    const actionLabel = $('orbActionLabel');
+    const progressBar = $('energyProgressBar');
+    const circularProgress = $('orbCircularProgress');
+    const statusBadge = $('energyStatusBadge');
+    const syncBadge = $('cosmicSyncBadge');
+    const resultBox = $('blessingResultBox');
+    const blessingText = $('blessingMessageText');
+    const resetBtn = $('resetChargeBtn');
+    const aura1 = $('auraRing1');
+    const aura2 = $('auraRing2');
+    const circumference = 741.4;
+
+    function updateChargeUI() {
+        const rounded = Math.min(100, Math.floor(chargeLevel));
+        percentText.textContent = rounded + '%';
+        progressBar.style.width = rounded + '%';
+        circularProgress.style.strokeDashoffset = circumference - (rounded / 100) * circumference;
+
+        if (rounded < 100) {
+            statusBadge.textContent = t(isHolding ? 'tab1.status.holding' : (rounded > 0 ? 'tab1.status.waiting' : 'tab1.status.idle'));
+            actionLabel.textContent = t(isHolding ? 'tab1.orb.holding' : 'tab1.orb.idle');
+        } else if (!isChargedComplete) {
+            isChargedComplete = true;
+            isHolding = false;
+            clearInterval(chargeInterval);
+
+            orbBtn.classList.remove('charging');
+            orbBtn.classList.add('charged');
+            statusBadge.textContent = t('tab1.status.done');
+            syncBadge.textContent = t('tab1.doneBadge');
+            actionLabel.textContent = t('tab1.orb.done');
+
+            spawnOrbBurst(45, true);
+            triggerFullScreenOverflowExplosion();
+            cosmicAudio.playCompletionChord();
+
+            state.blessingIdx = Math.floor(Math.random() * C().blessings.length);
+            blessingText.textContent = '"' + C().blessings[state.blessingIdx] + '"';
+            resultBox.classList.remove('hidden');
+        }
+    }
+
+    function triggerPulseVisual() {
+        spawnOrbBurst(8, false);
+        aura1.style.transform = 'scale(1.45)';
+        aura1.style.borderColor = 'rgba(245, 208, 97, 0.7)';
+        aura2.style.transform = 'scale(1.65)';
+        aura2.style.borderColor = 'rgba(157, 78, 221, 0.5)';
+        setTimeout(() => {
+            aura1.style.transform = 'scale(1)';
+            aura1.style.borderColor = 'rgba(245, 208, 97, 0)';
+            aura2.style.transform = 'scale(1)';
+            aura2.style.borderColor = 'rgba(157, 78, 221, 0)';
+        }, 350);
+    }
+
+    function startCharging(e) {
+        if (e.type === 'touchstart') e.preventDefault();
+        if (isChargedComplete) {
+            spawnOrbBurst(20, true);
+            triggerFullScreenOverflowExplosion();
+            cosmicAudio.playSparkle();
+            return;
+        }
+        isHolding = true;
+        orbBtn.classList.add('charging');
+        chargeLevel = Math.min(100, chargeLevel + 6);
+        cosmicAudio.playChargeTick(chargeLevel);
+        triggerPulseVisual();
+        updateChargeUI();
+
+        clearInterval(chargeInterval);
+        chargeInterval = setInterval(() => {
+            if (isHolding && chargeLevel < 100) {
+                chargeLevel = Math.min(100, chargeLevel + 3.5);
+                if (Math.floor(chargeLevel) % 7 === 0) {
+                    cosmicAudio.playChargeTick(chargeLevel);
+                    triggerPulseVisual();
+                }
+                updateChargeUI();
+            }
+        }, 80);
+    }
+
+    function stopCharging() {
+        isHolding = false;
+        orbBtn.classList.remove('charging');
+        clearInterval(chargeInterval);
+        if (!isChargedComplete) updateChargeUI();
+    }
+
+    orbBtn.addEventListener('mousedown', startCharging);
+    orbBtn.addEventListener('touchstart', startCharging, { passive: false });
+    window.addEventListener('mouseup', stopCharging);
+    window.addEventListener('touchend', stopCharging);
+
+    resetBtn.addEventListener('click', () => {
+        chargeLevel = 0;
+        isChargedComplete = false;
+        isOverflowingLight = false;
+        document.body.classList.remove('cosmic-overflow');
+        $('bgDarkOverlay').style.opacity = '1';
+        syncBadge.textContent = t('tab1.badge');
+        orbBtn.classList.remove('charged', 'charging');
+        resultBox.classList.add('hidden');
+        updateChargeUI();
+        showToast(t('toast.reset'));
+    });
+
+    refreshChargeTexts = function () {
+        if (isChargedComplete) {
+            statusBadge.textContent = t('tab1.status.done');
+            syncBadge.textContent = t('tab1.doneBadge');
+            actionLabel.textContent = t('tab1.orb.done');
+            blessingText.textContent = '"' + C().blessings[state.blessingIdx] + '"';
+        } else {
+            statusBadge.textContent = t(isHolding ? 'tab1.status.holding' : (chargeLevel > 0 ? 'tab1.status.waiting' : 'tab1.status.idle'));
+            actionLabel.textContent = t(isHolding ? 'tab1.orb.holding' : 'tab1.orb.idle');
+            if (chargeLevel <= 0) syncBadge.textContent = t('tab1.badge');
+        }
+    };
+}
+
+/* ----------------------------------------------------------------------------
+   6. 사주 폼 (연/월/일/시간 셀렉트 · 다국어 라벨)
+   ---------------------------------------------------------------------------- */
+function pad2(n) {
+    return String(n).padStart(2, '0');
+}
+
+function unitLabel(n) {
+    if (LANG === 'en') return n + (n === 1 ? ' pt' : ' pts');
+    return t('result.unit', { n: n });
+}
+
+function buildDateSelects() {
+    const ySel = $('birthYear');
+    const mSel = $('birthMonth');
+    const dSel = $('birthDay');
+    if (!ySel || !mSel || !dSel) return;
+
+    const yv = ySel.value || '1995';
+    const mv = mSel.value || '1';
+    const dv = dSel.value || '1';
+
+    const yearLabel = (y) => LANG === 'ko' ? y + '년' : (LANG === 'en' ? String(y) : y + '年');
+    const monthLabel = (m) => LANG === 'ko' ? m + '월' : (LANG === 'en' ? MONTHS_EN[m - 1] : m + '月');
+    const dayLabel = (d) => LANG === 'ko' ? d + '일' : (LANG === 'en' ? String(d) : d + '日');
+
+    let yh = '';
+    for (let y = 2026; y >= 1940; y--) yh += '<option value="' + y + '">' + yearLabel(y) + '</option>';
+    ySel.innerHTML = yh;
+
+    let mh = '';
+    for (let m = 1; m <= 12; m++) mh += '<option value="' + m + '">' + monthLabel(m) + '</option>';
+    mSel.innerHTML = mh;
+
+    let dh = '';
+    for (let d = 1; d <= 31; d++) dh += '<option value="' + d + '">' + dayLabel(d) + '</option>';
+    dSel.innerHTML = dh;
+
+    ySel.value = yv;
+    mSel.value = mv;
+    dSel.value = dv;
+    if (!ySel.value) ySel.value = '1995';
+    if (!mSel.value) mSel.value = '1';
+    if (!dSel.value) dSel.value = '1';
+}
+
+function buildTimeSelect() {
+    const sel = $('birthTime');
+    if (!sel) return;
+    const v = sel.value || 'unknown';
+    let html = '<option value="unknown">' + t('form.timeUnknown') + '</option>';
+    C().hours.forEach((h, i) => {
+        html += '<option value="' + i + '">' + h + '</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = v;
+    if (!sel.value) sel.value = 'unknown';
+}
+
+function initSajuForm() {
+    const form = $('sajuForm');
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = ($('userNameInput').value || '').trim() || t('form.defaultName');
+            const gender = $('userGenderInput').value || 'female';
+            const calInput = document.querySelector('input[name="calendarType"]:checked');
+            const calendarType = calInput ? calInput.value : 'solar';
+            const year = parseInt($('birthYear').value, 10) || 1995;
+            const month = parseInt($('birthMonth').value, 10) || 1;
+            const day = parseInt($('birthDay').value, 10) || 1;
+            const time = $('birthTime').value || 'unknown';
+
+            const userData = { name, gender, calendarType, year, month, day, time, savedAt: new Date().toISOString() };
+            try { localStorage.setItem('cosmicSajuUser', JSON.stringify(userData)); } catch (e2) {}
+
+            cosmicAudio.playSparkle();
+            renderSajuResult(userData);
+            showToast(t('toast.saved', { name }));
+        });
+    }
+
+    const editBtn = $('editSajuBtn');
+    if (editBtn) {
+        editBtn.addEventListener('click', () => {
+            $('sajuResultContainer').classList.add('hidden');
+            $('sajuInputCard').classList.remove('hidden');
+            $('sajuIntroHint').classList.remove('hidden');
+            $('sajuInputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+}
+
+function loadSavedUser() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem('cosmicSajuUser') || 'null'); } catch (e) { d = null; }
+    if (!d || !d.name) return;
+
+    $('userNameInput').value = d.name;
+    $('userGenderInput').value = d.gender || 'female';
+    const calRadio = document.querySelector('input[name="calendarType"][value="' + (d.calendarType || 'solar') + '"]');
+    if (calRadio) calRadio.checked = true;
+    $('birthYear').value = d.year || 1995;
+    $('birthMonth').value = d.month || 1;
+    $('birthDay').value = d.day || 1;
+    $('birthTime').value = (d.time === undefined || d.time === null || d.time === '') ? 'unknown' : d.time;
+    if (!$('birthTime').value) $('birthTime').value = 'unknown';
+
+    renderSajuResult(d);
+}
+
+/* ----------------------------------------------------------------------------
+   7. 사주 결과 렌더링
+   ---------------------------------------------------------------------------- */
+function renderSajuResult(user) {
+    if (!user) return;
+
+    state.user = user;
+
+    $('sajuInputCard').classList.add('hidden');
+    $('sajuIntroHint').classList.add('hidden');
+    $('sajuResultContainer').classList.remove('hidden');
+
+    const userYear = parseInt(user.year, 10) || 1995;
+    const userMonth = parseInt(user.month, 10) || 1;
+    const userDay = parseInt(user.day, 10) || 1;
+    const timeVal = (user.time === 'unknown' || user.time === '' || user.time === null || user.time === undefined) ? 5 : (parseInt(user.time, 10) || 0);
+
+    const today = new Date();
+    const dateSeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    const stems = C().stems;
+    const branches = C().branches;
+
+    const userStem = stems[(((userYear - 4) % 10) + 10) % 10];
+    const userBranch = branches[(((userYear - 4) % 12) + 12) % 12];
+    const dayOffset = Math.floor(today.getTime() / 86400000);
+    const todayStem = stems[(((dayOffset + 6) % 10) + 10) % 10];
+    const todayBranch = branches[(((dayOffset + 8) % 12) + 12) % 12];
+
+    $('resultUserTag').textContent = t('result.userTag', {
+        name: user.name || '',
+        stem: userStem,
+        branch: userBranch,
+        cal: t(user.calendarType === 'lunar' ? 'form.lunar' : 'form.solar')
+    });
+    $('resultSajuPillar').textContent = t('result.pillar', { stem: todayStem, branch: todayBranch });
+
+    const personalSeed = userYear * 7 + userMonth * 13 + userDay * 19 + timeVal * 3;
+    const dailyCombinedSeed = personalSeed + dateSeed;
+    state.personalSeed = personalSeed;
+
+    const counts = [
+        (personalSeed % 3) + 1,
+        ((personalSeed >> 2) % 3) + 1,
+        ((personalSeed >> 3) % 3) + 1,
+        ((personalSeed >> 4) % 3) + 1,
+        ((personalSeed >> 5) % 3) + 1
+    ];
+
+    const elements = ELEMENTS.map((def, i) => {
+        const el = {};
+        Object.keys(def).forEach((k) => { el[k] = def[k]; });
+        el.count = counts[i];
+        return el;
+    });
+
+    let minElem = elements[0];
+    elements.forEach((el) => {
+        if (el.count < minElem.count) minElem = el;
+    });
+    state.elements = elements;
+    state.minElem = minElem;
+
+    const elFull = C().elements[minElem.key].name;
+
+    $('lackingElementBadge').textContent = t('result.lackingBadge', { el: elFull });
+    $('fiveElementsDesc').textContent = C().elements[minElem.key].desc;
+
+    $('fiveElementsBars').innerHTML = elements.map((el) => {
+        const percent = Math.min(100, el.count * 28);
+        return '<div class="bg-cosmic-950/70 rounded-xl p-1.5 border border-white/5 flex flex-col items-center">' +
+            '<span class="text-[10px] font-bold ' + el.text + ' mb-1 leading-tight whitespace-nowrap">' + C().elements[el.key].short + '</span>' +
+            '<div class="w-2.5 h-14 bg-white/10 rounded-full flex items-end overflow-hidden p-0.5">' +
+            '<div class="w-full ' + el.color + ' rounded-full transition-all duration-700" style="height:' + percent + '%"></div>' +
+            '</div>' +
+            '<span class="text-[9px] text-indigo-200 mt-1 font-medium whitespace-nowrap">' + unitLabel(el.count) + '</span>' +
+            '</div>';
+    }).join('');
+
+    const score = 86 + (((dailyCombinedSeed % 14) + 14) % 14);
+    $('fortuneScoreText').textContent = t('result.scoreUnit', { n: score });
+
+    const F = C().fortune;
+    $('fortuneKeyword').textContent = F.keywords[((dailyCombinedSeed % F.keywords.length) + F.keywords.length) % F.keywords.length];
+    $('fortuneOverall').textContent = F.overall[((dailyCombinedSeed % F.overall.length) + F.overall.length) % F.overall.length].split('{name}').join(user.name || '');
+    $('fortuneWealth').textContent = F.wealth[(((dailyCombinedSeed + 1) % F.wealth.length) + F.wealth.length) % F.wealth.length].split('{name}').join(user.name || '');
+    $('fortuneLove').textContent = F.love[(((dailyCombinedSeed + 2) % F.love.length) + F.love.length) % F.love.length].split('{name}').join(user.name || '');
+    $('fortuneHealth').textContent = F.health[((dailyCombinedSeed % F.health.length) + F.health.length) % F.health.length].split('{name}').join(user.name || '');
+
+    const fx = C().freeFix[minElem.key];
+    $('luckyColorSwatch').style.backgroundColor = minElem.hex;
+    $('luckyColorName').textContent = fx.color;
+    $('luckyNumbersText').textContent = minElem.numbers;
+    $('luckyDirectionText').textContent = fx.direction;
+    $('luckyActionText').textContent = fx.action;
+
+    /* 무료 진단 + 유료 잠금 섹션 */
+    $('deficiencyLine').textContent = t('pay.diag', { name: user.name || '', el: elFull });
+    $('deficiencyTag').textContent = elFull;
+    $('deepElementTag').textContent = elFull;
+
+    const deep = C().deep[minElem.key];
+    $('rx1Text').textContent = deep.place;
+    $('rx2Text').textContent = deep.avoid;
+    $('rx3Text').textContent = deep.hour;
+
+    renderCalendar();
+    drawTalisman();
+    applyUnlockState();
+}
+
+/* ----------------------------------------------------------------------------
+   8. 이번 달 재물·행운 캘린더
+   ---------------------------------------------------------------------------- */
+function monthLabel(y, m) {
+    if (LANG === 'en') return MONTHS_EN[m - 1] + ' ' + y;
+    if (LANG === 'ko') return y + '년 ' + m + '월';
+    return y + '年' + m + '月';
+}
+
+function renderCalendar() {
+    const grid = $('calGrid');
+    if (!grid) return;
+
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const firstDow = new Date(y, m, 1).getDay();
+    const seed = state.personalSeed || 0;
+
+    const lucky = [];
+    const care = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+        const h = Math.abs(seed + (m + 1) * 397 + d * 89) % 13;
+        if (h >= 11) lucky.push(d);
+        else if (h <= 1) care.push(d);
+    }
+    const fill = (arr, cands, other) => {
+        for (let i = 0; i < cands.length; i++) {
+            if (arr.length >= 3) break;
+            const d = cands[i];
+            if (d <= daysInMonth && arr.indexOf(d) === -1 && other.indexOf(d) === -1) arr.push(d);
+        }
+        arr.sort((a, b) => a - b);
+    };
+    fill(lucky, [3, 10, 17, 24, 28], care);
+    fill(care, [6, 14, 21, 27, 29], lucky);
+    state.lucky = lucky;
+    state.care = care;
+
+    if ($('calMonthLabel')) $('calMonthLabel').textContent = monthLabel(y, m + 1);
+
+    let html = C().weekdays.map((w, i) => {
+        return '<div class="text-[9px] py-0.5 ' + (i === 0 ? 'text-rose-300/80' : 'text-indigo-300/70') + '">' + w + '</div>';
+    }).join('');
+    for (let i = 0; i < firstDow; i++) html += '<div></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const isLucky = lucky.indexOf(d) !== -1;
+        const isCare = care.indexOf(d) !== -1;
+        let cls = 'text-indigo-200/70 border-white/5 bg-white/5';
+        let mark = '<span class="text-[7px] leading-none opacity-0">·</span>';
+        if (isLucky) {
+            cls = 'bg-amber-400/20 text-amber-200 border-amber-300/50';
+            mark = '<span class="text-[7px] leading-none">★</span>';
+        } else if (isCare) {
+            cls = 'bg-rose-500/15 text-rose-200 border-rose-300/40';
+            mark = '<span class="text-[7px] leading-none">!</span>';
+        }
+        html += '<div class="cal-cell rounded-md ' + cls + '">' + d + mark + '</div>';
+    }
+    grid.innerHTML = html;
+
+    if ($('calLuckyList')) $('calLuckyList').textContent = lucky.join(' · ');
+    if ($('calCareList')) $('calCareList').textContent = care.join(' · ');
+}
+
+/* ----------------------------------------------------------------------------
+   9. 맞춤 개운 부적 카드 (Canvas)
+   ---------------------------------------------------------------------------- */
+function mulberry32(a) {
+    return function () {
+        a |= 0;
+        a = a + 0x6D2B79F5 | 0;
+        let tt = Math.imul(a ^ a >>> 15, 1 | a);
+        tt = tt + Math.imul(tt ^ tt >>> 7, 61 | tt) ^ tt;
+        return ((tt ^ tt >>> 14) >>> 0) / 4294967296;
+    };
+}
+
+function fmtDate(d) {
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    if (LANG === 'en') return MONTHS_EN[d.getMonth()] + ' ' + day + ', ' + y;
+    if (LANG === 'ko') return y + '.' + pad2(m) + '.' + pad2(day);
+    return y + '年' + m + '月' + day + '日';
+}
+
+function wrapLines(ctx, text, maxWidth) {
+    const out = [];
+    if (!text) return out;
+    if (text.indexOf(' ') !== -1) {
+        let cur = '';
+        text.split(' ').forEach((w) => {
+            const test = cur ? cur + ' ' + w : w;
+            if (ctx.measureText(test).width > maxWidth && cur) {
+                out.push(cur);
+                cur = w;
+            } else {
+                cur = test;
+            }
+        });
+        if (cur) out.push(cur);
+    } else {
+        let cur = '';
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            const test = cur + ch;
+            if (ctx.measureText(test).width > maxWidth && cur) {
+                out.push(cur);
+                cur = ch;
+            } else {
+                cur = test;
+            }
+        }
+        if (cur) out.push(cur);
+    }
+    return out;
+}
+
+function drawTalisman() {
+    const canvas = $('talismanCanvas');
+    if (!canvas || !state.minElem || !state.user) return;
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const user = state.user;
+    const el = state.minElem;
+    const eName = C().elements[el.key].name;
+    const rnd = mulberry32((state.personalSeed || 7) + el.count * 131);
+
+    ctx.clearRect(0, 0, W, H);
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#161141');
+    bg.addColorStop(0.45, '#0b091e');
+    bg.addColorStop(1, '#05040d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    let g = ctx.createRadialGradient(360, 430, 20, 360, 430, 460);
+    g.addColorStop(0, 'rgba(157,78,221,0.55)');
+    g.addColorStop(0.45, 'rgba(96,60,190,0.25)');
+    g.addColorStop(1, 'rgba(5,4,13,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    g = ctx.createRadialGradient(360, 470, 10, 360, 470, 270);
+    g.addColorStop(0, 'rgba(245,208,97,0.28)');
+    g.addColorStop(1, 'rgba(245,208,97,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 120; i++) {
+        const x = rnd() * W;
+        const y = rnd() * H;
+        const r = rnd() * 1.8 + 0.4;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = rnd() > 0.6 ? 'rgba(245,208,97,0.85)' : 'rgba(255,255,255,0.75)';
+        ctx.globalAlpha = 0.25 + rnd() * 0.65;
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = 'rgba(245,208,97,0.9)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(30, 30, W - 60, H - 60);
+    ctx.strokeStyle = 'rgba(245,208,97,0.32)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(44, 44, W - 88, H - 88);
+
+    [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]].forEach((c) => {
+        ctx.save();
+        ctx.translate(c[0], c[1]);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#f5d061';
+        ctx.fillRect(-7, -7, 14, 14);
+        ctx.restore();
+    });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#f5d061';
+    ctx.font = '700 27px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    ctx.fillText(t('talisman.headline'), 360, 122);
+
+    ctx.fillStyle = 'rgba(216,180,254,0.9)';
+    ctx.font = '500 15px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    ctx.fillText(t('talisman.sub'), 360, 158);
+
+    const cx = 360;
+    const cy = 470;
+    const R = 148;
+
+    const cg = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
+    cg.addColorStop(0, 'rgba(255,255,255,0.98)');
+    cg.addColorStop(0.35, 'rgba(254,240,138,0.9)');
+    cg.addColorStop(0.72, 'rgba(157,78,221,0.6)');
+    cg.addColorStop(1, 'rgba(21,17,54,0.15)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(245,208,97,0.95)';
+    ctx.stroke();
+
+    for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R + 14), cy + Math.sin(a) * (R + 14));
+        ctx.lineTo(cx + Math.cos(a) * (R + 30), cy + Math.sin(a) * (R + 30));
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(245,208,97,0.8)' : 'rgba(192,132,252,0.4)';
+        ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = '#0b091e';
+    ctx.font = '700 138px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    ctx.fillText(el.glyph, cx, cy + 50);
+
+    const nameText = (user.name || '').substring(0, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 42px "Noto Serif KR", "Noto Serif CJK KR", serif';
+    ctx.fillText(nameText, 360, 706);
+
+    ctx.fillStyle = '#f5d061';
+    ctx.font = '600 21px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    ctx.fillText(t('talisman.element') + ' · ' + eName, 360, 752);
+
+    const dg = ctx.createLinearGradient(210, 0, 510, 0);
+    dg.addColorStop(0, 'rgba(245,208,97,0)');
+    dg.addColorStop(0.5, 'rgba(245,208,97,0.85)');
+    dg.addColorStop(1, 'rgba(245,208,97,0)');
+    ctx.fillStyle = dg;
+    ctx.fillRect(210, 786, 300, 1.5);
+
+    const rows = [
+        [t('talisman.numbers'), el.numbers],
+        [t('talisman.direction'), C().freeFix[el.key].direction],
+        [t('talisman.birth'), user.year + '.' + pad2(user.month) + '.' + pad2(user.day)]
+    ];
+    rows.forEach((row, i) => {
+        const yy = 850 + i * 66;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(196,181,253,0.85)';
+        ctx.font = '500 17px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+        ctx.fillText(row[0], 205, yy);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 21px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+        ctx.fillText(String(row[1]), 515, yy);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(226,232,240,0.9)';
+    ctx.font = '400 16px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    const lines = wrapLines(ctx, t('talisman.line', { el: eName }), 520);
+    lines.slice(0, 3).forEach((ln, i) => {
+        ctx.fillText(ln, 360, 1070 + i * 26);
+    });
+
+    ctx.fillStyle = 'rgba(245,208,97,0.75)';
+    ctx.font = '500 14px "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+    ctx.fillText(t('talisman.footer', { date: fmtDate(new Date()) }), 360, 1210);
+}
+
+/* ----------------------------------------------------------------------------
+   10. 유료 잠금 · 시안 결제 퍼널
+   ---------------------------------------------------------------------------- */
+function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
+function applyUnlockState() {
+    let unlocked = false;
+    try { unlocked = localStorage.getItem('cosmicSajuUnlock') === todayKey(); } catch (e) { unlocked = false; }
+    state.unlocked = unlocked;
+
+    const wrap = $('deepWrap');
+    if (wrap) wrap.classList.toggle('locked', !unlocked);
+    const cta = $('payCtaWrap');
+    if (cta) cta.classList.toggle('hidden', unlocked);
+    const banner = $('unlockedBanner');
+    if (banner) banner.classList.toggle('hidden', !unlocked);
+    const actions = $('talismanActions');
+    if (actions) actions.classList.toggle('hidden', !unlocked);
+}
+
+function openPayModal() {
+    const modal = $('payModal');
+    if (!modal) return;
+    $('payAmountText').textContent = PRICES[LANG];
+    const label = $('payConfirmLabel');
+    label.textContent = t('pay.payBtn');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePayModal() {
+    const modal = $('payModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function unlockDeep() {
+    try { localStorage.setItem('cosmicSajuUnlock', todayKey()); } catch (e) {}
+    applyUnlockState();
+    showToast(t('pay.unlockedToast'));
+    const banner = $('unlockedBanner');
+    if (banner) {
+        setTimeout(() => {
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+    }
+}
+
+let isPaying = false;
+
+function confirmPayment() {
+    if (isPaying) return;
+    isPaying = true;
+
+    const btn = $('payConfirmBtn');
+    const label = $('payConfirmLabel');
+    btn.disabled = true;
+    btn.classList.add('opacity-90');
+    label.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>' + t('pay.paying');
+
+    setTimeout(() => {
+        label.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i>' + t('pay.paid');
+        setTimeout(() => {
+            closePayModal();
+            unlockDeep();
+            isPaying = false;
+            btn.disabled = false;
+            btn.classList.remove('opacity-90');
+            label.textContent = t('pay.payBtn');
+        }, 700);
+    }, 1100);
+}
+
+function saveTalisman() {
+    const canvas = $('talismanCanvas');
+    if (!canvas) return;
+    try {
+        const link = document.createElement('a');
+        link.download = 'cosmic-charm-' + todayKey() + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(t('pay.saved'));
+    } catch (e) {
+        showToast(t('pay.saved'));
+    }
+}
+
+function initPayment() {
+    const openBtn = $('openPayBtn');
+    if (openBtn) openBtn.addEventListener('click', openPayModal);
+
+    ['payCloseBtn', 'payCancelBtn', 'payModalBackdrop'].forEach((id) => {
+        const b = $(id);
+        if (b) b.addEventListener('click', closePayModal);
+    });
+
+    document.querySelectorAll('.pay-method').forEach((b) => {
+        b.addEventListener('click', () => {
+            document.querySelectorAll('.pay-method').forEach((x) => x.classList.remove('selected'));
+            b.classList.add('selected');
+        });
+    });
+
+    const confirmBtn = $('payConfirmBtn');
+    if (confirmBtn) confirmBtn.addEventListener('click', confirmPayment);
+
+    const saveBtn = $('saveTalismanBtn');
+    if (saveBtn) saveBtn.addEventListener('click', saveTalisman);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closePayModal();
+            closeLangMenu();
+        }
+    });
+}
+
+/* ----------------------------------------------------------------------------
+   11. 확언 카드 & 소원 풍등
+   ---------------------------------------------------------------------------- */
+let currentAffIdx = 0;
+
+function initWishAndAffirmation() {
+    const drawBtn = $('drawAffirmationBtn');
+    const cardVisual = $('affirmationCardVisual');
+    const copyBtn = $('copyAffirmationBtn');
+
+    function renderAffirmation() {
+        const list = C().affirmations;
+        const item = list[currentAffIdx % list.length];
+        $('affirmationIcon').textContent = item.icon;
+        $('affirmationQuote').textContent = item.quote;
+        $('affirmationTag').textContent = item.tag;
+    }
+    refreshAffirmations = renderAffirmation;
+    renderAffirmation();
+
+    if (drawBtn) {
+        drawBtn.addEventListener('click', () => {
+            cosmicAudio.playSparkle();
+            cardVisual.style.transform = 'scale(0.95)';
+            cardVisual.style.opacity = '0.6';
+            setTimeout(() => {
+                currentAffIdx = (currentAffIdx + 1) % C().affirmations.length;
+                renderAffirmation();
+                cardVisual.style.transform = 'scale(1)';
+                cardVisual.style.opacity = '1';
+            }, 180);
+        });
+    }
+
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = $('affirmationQuote').textContent.trim();
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(t('copy.ok'));
+            } catch (err) {
+                showToast(t('copy.fail'));
+            }
+            document.body.removeChild(tempTextarea);
+        });
+    }
+
+    const sendWishBtn = $('sendWishBtn');
+    const wishInput = $('wishInput');
+    const lanternStage = $('lanternSkyStage');
+    const placeholder = $('lanternPlaceholder');
+    const recentContainer = $('recentWishesContainer');
+    const recentList = $('recentWishesList');
+
+    let wishes = [];
+    try { wishes = JSON.parse(localStorage.getItem('cosmicWishes') || '[]'); } catch (e) { wishes = []; }
+    if (!Array.isArray(wishes)) wishes = [];
+    renderSavedWishes();
+
+    function renderSavedWishes() {
+        if (!recentContainer || !recentList) return;
+        if (wishes.length === 0) {
+            recentContainer.classList.add('hidden');
+            return;
+        }
+        recentContainer.classList.remove('hidden');
+        recentList.innerHTML = wishes.slice(0, 5).map((w) => {
+            return '<li class="flex items-center justify-between bg-cosmic-950/60 px-3 py-1.5 rounded-lg border border-amber-400/15">' +
+                '<span class="text-indigo-100 truncate pr-2">🏮 ' + escapeHtml(w.text) + '</span>' +
+                '<span class="text-[10px] text-amber-300/70 shrink-0">' + escapeHtml(w.date || '') + '</span>' +
+                '</li>';
+        }).join('');
+    }
+
+    function launchWishLantern() {
+        const wishText = (wishInput.value || '').trim();
+        if (!wishText) {
+            showToast(t('wish.empty'));
+            return;
+        }
+        cosmicAudio.playCompletionChord();
+        if (placeholder) placeholder.style.display = 'none';
+
+        const lantern = document.createElement('div');
+        lantern.className = 'wish-lantern-anim absolute bottom-2 flex flex-col items-center pointer-events-none z-20';
+        lantern.style.left = (Math.random() * 40 + 20) + '%';
+        lantern.innerHTML = '<div class="px-3 py-1.5 rounded-xl bg-gradient-to-t from-amber-500 to-yellow-200 text-cosmic-950 font-bold text-[11px] shadow-[0_0_20px_rgba(245,208,97,0.9)] max-w-[180px] text-center">🏮 ' + escapeHtml(wishText) + '</div>' +
+            '<div class="w-2 h-2 bg-amber-300 rounded-full mt-1 blur-[1px]"></div>';
+        lanternStage.appendChild(lantern);
+        setTimeout(() => { lantern.remove(); }, 4600);
+
+        const now = new Date();
+        wishes.unshift({ text: wishText, date: (now.getMonth() + 1) + '/' + now.getDate() });
+        try { localStorage.setItem('cosmicWishes', JSON.stringify(wishes.slice(0, 10))); } catch (e) {}
+        renderSavedWishes();
+
+        wishInput.value = '';
+        showToast(t('wish.sent'));
+    }
+
+    if (sendWishBtn) sendWishBtn.addEventListener('click', launchWishLantern);
+    if (wishInput) {
+        wishInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') launchWishLantern();
+        });
+    }
+}
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+/* ----------------------------------------------------------------------------
+   12. 탭 전환 · 토스트
+   ---------------------------------------------------------------------------- */
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
+    const target = $('tab-' + tabName);
+    if (target) target.classList.remove('hidden');
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.remove('text-amber-300');
+        btn.classList.add('text-indigo-300/60');
+        const span = btn.querySelector('span');
+        if (span) span.classList.remove('font-bold');
+    });
+
+    const activeBtn = $('nav-' + tabName);
+    if (activeBtn) {
+        activeBtn.classList.remove('text-indigo-300/60');
+        activeBtn.classList.add('text-amber-300');
+        const span = activeBtn.querySelector('span');
+        if (span) span.classList.add('font-bold');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let toastTimeout;
+function showToast(msg) {
+    const toast = $('toastMessage');
+    const toastText = $('toastText');
+    if (!toast || !toastText) return;
+    toastText.textContent = msg;
+    toast.classList.remove('opacity-0', '-translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+    }, 2800);
+}
+
+/* ----------------------------------------------------------------------------
+   13. 초기화
+   ---------------------------------------------------------------------------- */
+function initLanguageControls() {
+    const langBtn = $('langBtn');
+    if (langBtn) {
+        langBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            $('langMenu').classList.toggle('hidden');
+        });
+    }
+    document.querySelectorAll('.lang-option').forEach((b) => {
+        b.addEventListener('click', () => setLanguage(b.dataset.lang));
+    });
+    document.addEventListener('click', (e) => {
+        const menu = $('langMenu');
+        if (!menu || menu.classList.contains('hidden')) return;
+        if (!menu.contains(e.target) && !$('langBtn').contains(e.target)) menu.classList.add('hidden');
+    });
+}
+
+function initSound() {
+    const soundBtn = $('soundToggleBtn');
+    const soundIcon = $('soundIcon');
+    if (soundBtn && soundIcon) {
+        soundBtn.addEventListener('click', () => {
+            const muted = cosmicAudio.toggleMute();
+            soundIcon.className = muted ? 'fa-solid fa-volume-xmark text-[11px] text-indigo-400' : 'fa-solid fa-volume-high text-[11px] text-amber-300';
+            showToast(t(muted ? 'sound.off' : 'sound.on'));
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initStarfield();
+    initFullScreenLightEffect();
+    initOrbParticles();
+    setupCosmicCharger();
+    initWishAndAffirmation();
+    initSajuForm();
+    initPayment();
+    initLanguageControls();
+    initSound();
+
+    setLanguage(detectLang(), { persist: false });
+    loadSavedUser();
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            if (state.user) drawTalisman();
+        }).catch(() => {});
+    }
+});
+
+    </script>
+</body>
+</html>
