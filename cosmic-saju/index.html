@@ -34,6 +34,9 @@
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Toss Payments JavaScript SDK v2 (결제창) -->
+    <script src="https://js.tosspayments.com/v2/standard"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -700,7 +703,7 @@
                     <button id="openPayBtn" type="button" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-cosmic-950 font-bold text-[13px] leading-snug break-keep shadow-[0_10px_30px_rgba(245,208,97,.35)] hover:brightness-105 active:scale-[.99] transition" data-i18n="pay.cta">
                         ✨ ₩990으로 부족한 기운 채우기 (심층 개운 처방 열기)
                     </button>
-                    <p class="text-center text-[10px] text-indigo-300/70" data-i18n="pay.ctaNote">시안 체험용 결제입니다. 실제 결제는 이루어지지 않습니다.</p>
+                    <p class="text-center text-[10px] text-indigo-300/70" data-i18n="pay.ctaNote">토스페이먼츠 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.</p>
                 </div>
 
             </div>
@@ -805,6 +808,17 @@
         <span id="toastText"></span>
     </div>
 
+    <!-- 결제 결과 안내 배너 (토스페이먼츠 successUrl/failUrl 복귀) -->
+    <div id="payResultBanner" class="fixed inset-x-0 top-0 z-[85] hidden px-3 pt-3">
+        <div id="payResultBannerInner" class="max-w-md mx-auto rounded-2xl border px-4 py-3 shadow-2xl flex items-start gap-2.5 bg-[#0b091e]/95 border-amber-400/50">
+            <i id="payResultBannerIcon" class="fa-solid fa-circle-check text-amber-300 text-sm mt-0.5"></i>
+            <p id="payResultBannerText" class="flex-1 text-[11.5px] font-medium leading-relaxed text-amber-100"></p>
+            <button id="payResultBannerClose" type="button" aria-label="close" class="shrink-0 w-6 h-6 rounded-full bg-white/10 text-indigo-200 flex items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-xmark text-[10px]"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- 하단 네비게이션 탭 바 -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cosmic-950/85 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
         <div class="max-w-md mx-auto grid grid-cols-3 h-16">
@@ -822,59 +836,6 @@
             </button>
         </div>
     </nav>
-
-    <!-- ===== 결제 시뮬레이션 모달 ===== -->
-    <div id="payModal" class="fixed inset-0 z-[70] hidden">
-        <div id="payModalBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-        <div class="modal-sheet absolute inset-x-0 bottom-0 mx-auto w-full max-w-md bg-[#0b091e] border-t border-amber-400/45 rounded-t-3xl p-5 pb-8 space-y-4 shadow-[0_-20px_60px_rgba(0,0,0,.85)]">
-            <div class="flex items-start justify-between">
-                <div>
-                    <p class="text-[9px] tracking-[0.22em] text-amber-400/80 font-bold">TOSS PAYMENTS</p>
-                    <h3 class="font-serif text-lg font-bold text-white" data-i18n="pay.modalTitle">결제 수단 선택</h3>
-                </div>
-                <button id="payCloseBtn" type="button" aria-label="close" class="w-8 h-8 rounded-full bg-white/10 text-indigo-200 flex items-center justify-center active:scale-95 transition">
-                    <i class="fa-solid fa-xmark text-xs"></i>
-                </button>
-            </div>
-
-            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-[11px] text-indigo-100 font-medium" data-i18n="pay.product">심층 개운 처방 (오늘 하루)</p>
-                    <p class="text-[10px] text-indigo-300/70 mt-0.5" data-i18n="pay.modalBrand">토스페이먼츠 · 간편결제 (시안)</p>
-                </div>
-                <p id="payAmountText" class="font-serif text-xl font-bold text-amber-300 whitespace-nowrap">₩990</p>
-            </div>
-
-            <div>
-                <p class="text-[11px] text-indigo-200 mb-1.5" data-i18n="pay.methodLabel">결제 수단</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" class="pay-method selected rounded-xl py-2.5 flex flex-col items-center gap-1" data-method="kakao">
-                        <i class="fa-solid fa-comment text-yellow-300 text-sm"></i>
-                        <span class="text-[10px] text-white" data-i18n="pay.methodKakao">카카오페이</span>
-                    </button>
-                    <button type="button" class="pay-method rounded-xl py-2.5 flex flex-col items-center gap-1" data-method="toss">
-                        <i class="fa-solid fa-bolt text-sky-300 text-sm"></i>
-                        <span class="text-[10px] text-white" data-i18n="pay.methodToss">토스페이</span>
-                    </button>
-                    <button type="button" class="pay-method rounded-xl py-2.5 flex flex-col items-center gap-1" data-method="card">
-                        <i class="fa-regular fa-credit-card text-indigo-200 text-sm"></i>
-                        <span class="text-[10px] text-white" data-i18n="pay.methodCard">신용·체크카드</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-amber-400/10 border border-amber-400/30 rounded-xl p-3">
-                <p class="text-[11px] text-amber-100/85 leading-relaxed" data-i18n="pay.notice">
-                    지금은 시안 체험 모드입니다. 실제 결제는 이루어지지 않으며, 토스페이먼츠 clientKey만 연결하면 그대로 실결제로 전환됩니다.
-                </p>
-            </div>
-
-            <button id="payConfirmBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 text-cosmic-950 font-bold text-sm shadow-lg shadow-amber-400/25 active:scale-[.99] transition">
-                <span id="payConfirmLabel" data-i18n="pay.payBtn">결제 체험하고 바로 열기</span>
-            </button>
-            <button id="payCancelBtn" type="button" class="w-full py-1.5 text-xs text-indigo-300" data-i18n="pay.cancel">취소</button>
-        </div>
-    </div>
 
     <!-- ===== 환불(청약철회)·이용안내 모달 ===== -->
     <div id="refundModal" class="fixed inset-0 z-[75] hidden">
@@ -976,7 +937,7 @@ const STRINGS = {
         'pay.diag': `지금 {name}님 사주에 가장 부족한 [{el}] 기운을 채워야 재물·대인운이 트입니다.`,
         'pay.diagSub': `무료 풀이는 여기까지입니다. 아래 심층 처방에서 오늘 바로 쓸 수 있는 해법을 확인하세요.`,
         'pay.lockTitle': `심층 개운 처방 잠금`,
-        'pay.lockSub': `결제 체험 후 전체 처방과 부적 카드가 열립니다`,
+        'pay.lockSub': `결제 후 전체 처방과 부적 카드가 열립니다`,
         'pay.card1Title': `1. 맞춤 개운 처방 3가지`,
         'pay.card1Sub': `지갑·책상 배치 / 피해야 할 말·행동 / 황금 시간대`,
         'pay.card2Title': `2. 이번 달 재물·행운 캘린더`,
@@ -988,10 +949,18 @@ const STRINGS = {
         'pay.talismanSub': `아래 버튼으로 스마트폰 배경화면(PNG)으로 저장하세요`,
         'pay.save': `📱 배경화면으로 저장 (PNG)`,
         'pay.cta': `✨ ₩990으로 부족한 기운 채우기 (심층 개운 처방 열기)`,
-        'pay.ctaNote': `시안 체험용 결제입니다. 실제 결제는 이루어지지 않습니다.`,
+        'pay.ctaNote': `토스페이먼츠 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.`,
+        'pay.orderName': `심층 개운 처방 (오늘 하루)`,
+        'pay.guestName': `우주 기운 고객`,
+        'pay.opening': `결제창 여는 중...`,
+        'pay.sdkFail': `결제 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.`,
+        'pay.openFail': `결제창을 열지 못했습니다. 잠시 후 다시 시도해 주세요.`,
+        'pay.successBanner': `결제가 확인되어 심층 개운 처방과 부적이 열렸습니다.`,
+        'pay.failBanner': `결제가 완료되지 않았습니다. 다시 시도해 주세요.`,
+        'pay.amountMismatch': `결제 금액이 일치하지 않아 처방을 열지 않았습니다. 고객센터로 문의해 주세요.`,
         'pay.unlockedTitle': `✨ 심층 개운 처방이 열렸습니다`,
         'pay.unlockedSub': `오늘 하루 동안 유지됩니다 · 자정 이후 다시 열람할 수 있습니다`,
-        'pay.unlockedToast': `결제 체험 완료! 심층 개운 처방이 열렸습니다`,
+        'pay.unlockedToast': `결제가 확인되었습니다! 심층 개운 처방이 열렸습니다`,
         'pay.rx1': `① 지갑 & 책상 배치`,
         'pay.rx2': `② 오늘 피해야 할 말·행동`,
         'pay.rx3': `③ 황금 시간대`,
@@ -1121,7 +1090,7 @@ const STRINGS = {
         'pay.diag': `{name}, your chart is lowest in {el} energy right now. Fill it and wealth and relationships begin to open.`,
         'pay.diagSub': `That's the free reading. The deep prescription below holds the moves you can use today.`,
         'pay.lockTitle': `Deep prescription locked`,
-        'pay.lockSub': `Try the checkout to reveal the full prescription and your charm card`,
+        'pay.lockSub': `Unlock the full prescription and your charm card with payment`,
         'pay.card1Title': `1. Three personalised fixes`,
         'pay.card1Sub': `Wallet & desk setup / words to avoid / golden hour`,
         'pay.card2Title': `2. This month's wealth calendar`,
@@ -1133,10 +1102,18 @@ const STRINGS = {
         'pay.talismanSub': `Save it as a phone wallpaper (PNG) with the button below`,
         'pay.save': `📱 Save as wallpaper (PNG)`,
         'pay.cta': `✨ Fill the missing energy for $0.99 (open the deep prescription)`,
-        'pay.ctaNote': `Demo checkout — no real payment is made.`,
+        'pay.ctaNote': `Opens the Toss Payments test checkout — no real charge is made.`,
+        'pay.orderName': `Deep fortune prescription (today)`,
+        'pay.guestName': `Cosmic guest`,
+        'pay.opening': `Opening checkout...`,
+        'pay.sdkFail': `The payment module could not be loaded. Please refresh and try again.`,
+        'pay.openFail': `The payment window could not be opened. Please try again shortly.`,
+        'pay.successBanner': `Payment confirmed — your deep prescription and talisman are unlocked.`,
+        'pay.failBanner': `The payment was not completed. Please try again.`,
+        'pay.amountMismatch': `The paid amount did not match, so the prescription stayed locked. Please contact support.`,
         'pay.unlockedTitle': `✨ Your deep prescription is open`,
         'pay.unlockedSub': `Unlocked for today · opens again after midnight`,
-        'pay.unlockedToast': `Demo payment complete — your deep prescription is open`,
+        'pay.unlockedToast': `Payment confirmed — your deep prescription is open`,
         'pay.rx1': `① Wallet & desk setup`,
         'pay.rx2': `② Words & actions to avoid today`,
         'pay.rx3': `③ Golden hour`,
@@ -1266,7 +1243,7 @@ const STRINGS = {
         'pay.diag': `今、{name}さんの四柱で最も不足しているのは「{el}」の気。ここを満たすと金運と人運が開けます。`,
         'pay.diagSub': `無料鑑定はここまで。下の深層処方に、今日すぐ使える策があります。`,
         'pay.lockTitle': `深層開運処方をロック中`,
-        'pay.lockSub': `決済を体験すると処方とお守りカードが開きます`,
+        'pay.lockSub': `決済すると処方とお守りカードが開きます`,
         'pay.card1Title': `1. あなた専用の開運策3つ`,
         'pay.card1Sub': `財布・机の配置／避けるべき言動／黄金時間`,
         'pay.card2Title': `2. 今月の金運カレンダー`,
@@ -1278,10 +1255,18 @@ const STRINGS = {
         'pay.talismanSub': `下のボタンでスマホ壁紙（PNG）として保存できます`,
         'pay.save': `📱 壁紙として保存（PNG）`,
         'pay.cta': `✨ ¥150で足りない気を満たす（深層開運処方を開く）`,
-        'pay.ctaNote': `デモ決済です。実際の請求は発生しません。`,
+        'pay.ctaNote': `Toss Paymentsのテスト決済画面が開きます。実際の請求は発生しません。`,
+        'pay.orderName': `深層開運処方（今日一日）`,
+        'pay.guestName': `宇宙のゲスト`,
+        'pay.opening': `決済画面を開いています…`,
+        'pay.sdkFail': `決済モジュールを読み込めませんでした。再読み込みしてもう一度お試しください。`,
+        'pay.openFail': `決済画面を開けませんでした。しばらくしてからもう一度お試しください。`,
+        'pay.successBanner': `決済が確認され、深層開運処方とお守りが開きました。`,
+        'pay.failBanner': `決済が完了しませんでした。もう一度お試しください。`,
+        'pay.amountMismatch': `決済金額が一致しなかったため、処方は開いていません。サポートまでお問い合わせください。`,
         'pay.unlockedTitle': `✨ 深層開運処方が開きました`,
         'pay.unlockedSub': `今日一日有効・日付が変わると再び開けます`,
-        'pay.unlockedToast': `デモ決済が完了しました。深層開運処方が開いています`,
+        'pay.unlockedToast': `決済が確認されました。深層開運処方が開いています`,
         'pay.rx1': `① 財布と机の配置`,
         'pay.rx2': `② 今日避けるべき言動`,
         'pay.rx3': `③ 黄金時間帯`,
@@ -1411,7 +1396,7 @@ const STRINGS = {
         'pay.diag': `现在{name}的八字最缺「{el}」之气，补足它，财运与人缘才会打开。`,
         'pay.diagSub': `免费解读到此为止。下面的深度处方里有今天就能用的办法。`,
         'pay.lockTitle': `深度开运处方已锁定`,
-        'pay.lockSub': `体验支付后即可查看完整处方与护符卡`,
+        'pay.lockSub': `支付后即可查看完整处方与护符卡`,
         'pay.card1Title': `1. 专属开运三策`,
         'pay.card1Sub': `钱包·桌面摆放 / 忌说的话与事 / 黄金时段`,
         'pay.card2Title': `2. 本月财运日历`,
@@ -1423,10 +1408,18 @@ const STRINGS = {
         'pay.talismanSub': `点击下方按钮保存为手机壁纸（PNG）`,
         'pay.save': `📱 保存为壁纸（PNG）`,
         'pay.cta': `✨ 支付 ¥7 补足缺失之气（打开深度开运处方）`,
-        'pay.ctaNote': `演示支付，不会产生真实扣款。`,
+        'pay.ctaNote': `将打开 Toss Payments 测试支付窗口 · 不会产生真实扣款。`,
+        'pay.orderName': `深度开运处方（今日一天）`,
+        'pay.guestName': `宇宙客人`,
+        'pay.opening': `正在打开支付窗口…`,
+        'pay.sdkFail': `支付模块加载失败，请刷新后重试。`,
+        'pay.openFail': `无法打开支付窗口，请稍后重试。`,
+        'pay.successBanner': `支付已确认，深度开运处方与护身符已开启。`,
+        'pay.failBanner': `支付未完成，请重试。`,
+        'pay.amountMismatch': `支付金额不一致，处方未开启，请联系客服。`,
         'pay.unlockedTitle': `✨ 深度开运处方已开启`,
         'pay.unlockedSub': `今日有效 · 次日零点后可再次查看`,
-        'pay.unlockedToast': `演示支付完成，深度开运处方已开启`,
+        'pay.unlockedToast': `支付已确认，深度开运处方已开启`,
         'pay.rx1': `① 钱包与桌面摆放`,
         'pay.rx2': `② 今日忌说的话与事`,
         'pay.rx3': `③ 黄金时段`,
@@ -1904,8 +1897,6 @@ function setLanguage(lang, opts) {
 
     buildDateSelects();
     buildTimeSelect();
-
-    $('payAmountText').textContent = PRICES[lang];
 
     if (state.user) renderSajuResult(state.user);
     refreshChargeTexts();
@@ -3112,21 +3103,152 @@ function applyUnlockState() {
     if (actions) actions.classList.toggle('hidden', !unlocked);
 }
 
-function openPayModal() {
-    const modal = $('payModal');
-    if (!modal) return;
-    $('payAmountText').textContent = PRICES[LANG];
-    const label = $('payConfirmLabel');
-    label.textContent = t('pay.payBtn');
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+/* ----------------------------------------------------------------------------
+   10. 결제 — 토스페이먼츠 v2 JavaScript SDK (테스트 결제창)
+   ---------------------------------------------------------------------------- */
+// 토스페이먼츠 공개 테스트 클라이언트 키 (테스트 결제 전용 — 실제 청구 없음)
+// 실제 상점 키로 바꿀 때는 개발자센터 > API 키 > API 개별 연동 키(결제창) 의 test_ck_… / live_ck_… 를 넣습니다.
+const TOSS_CLIENT_KEY = 'test_ck_OEP59LybZ8Byqe2RmGQr6GYo7pRe';
+const TOSS_AMOUNT_KRW = 990;
+let tossPaying = false;
+
+function tossCustomerKey() {
+    if (window.TossPayments && TossPayments.ANONYMOUS) return TossPayments.ANONYMOUS;
+    // 비회원 결제용 무작위 customerKey (22자 이상, 특수문자 포함)
+    return 'cosmic-anon-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
-function closePayModal() {
-    const modal = $('payModal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    document.body.style.overflow = '';
+function tossOrderId() {
+    return 'cosmic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function payPageUrl(status) {
+    return location.origin + location.pathname + '?tossStatus=' + status;
+}
+
+function savedUserName() {
+    try {
+        const d = JSON.parse(localStorage.getItem('cosmicSajuUser') || 'null');
+        if (d && d.name) return String(d.name).slice(0, 100);
+    } catch (e) {}
+    return '';
+}
+
+async function startTossPayment() {
+    if (tossPaying) return;
+    const btn = $('openPayBtn');
+
+    if (typeof window.TossPayments !== 'function') {
+        showPayResultBanner('fail', t('pay.sdkFail'));
+        return;
+    }
+
+    tossPaying = true;
+    if (btn) {
+        btn.dataset.originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add('opacity-80');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>' + t('pay.opening');
+    }
+
+    try {
+        const tossPayments = TossPayments(TOSS_CLIENT_KEY);
+        const payment = tossPayments.payment({ customerKey: tossCustomerKey() });
+        const name = savedUserName();
+
+        await payment.requestPayment({
+            method: 'CARD',
+            amount: { currency: 'KRW', value: TOSS_AMOUNT_KRW },
+            orderId: tossOrderId(),
+            orderName: t('pay.orderName'),
+            successUrl: payPageUrl('success'),
+            failUrl: payPageUrl('fail'),
+            customerName: name || t('pay.guestName'),
+            card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false }
+        });
+        // Redirect 방식: 결제 인증이 끝나면 successUrl 또는 failUrl로 이동하므로 이 아래는 보통 실행되지 않습니다.
+    } catch (err) {
+        const msg = (err && (err.message || err.code)) ? (err.message || err.code) : t('pay.openFail');
+        showPayResultBanner('fail', msg);
+    } finally {
+        tossPaying = false;
+        if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('opacity-80');
+            if (btn.dataset.originalText) btn.innerHTML = btn.dataset.originalText;
+        }
+    }
+}
+
+/* 결제 결과 배너 */
+let payBannerTimeout;
+function showPayResultBanner(kind, message) {
+    const wrap = $('payResultBanner');
+    const inner = $('payResultBannerInner');
+    const icon = $('payResultBannerIcon');
+    const text = $('payResultBannerText');
+    if (!wrap || !inner || !text) { if (message) showToast(message); return; }
+
+    text.textContent = message;
+    if (kind === 'success') {
+        inner.className = 'max-w-md mx-auto rounded-2xl border px-4 py-3 shadow-2xl flex items-start gap-2.5 bg-[#0b091e]/95 border-amber-400/50';
+        icon.className = 'fa-solid fa-circle-check text-amber-300 text-sm mt-0.5';
+        text.className = 'flex-1 text-[11.5px] font-medium leading-relaxed text-amber-100';
+    } else {
+        inner.className = 'max-w-md mx-auto rounded-2xl border px-4 py-3 shadow-2xl flex items-start gap-2.5 bg-rose-950/95 border-rose-400/60';
+        icon.className = 'fa-solid fa-triangle-exclamation text-rose-300 text-sm mt-0.5';
+        text.className = 'flex-1 text-[11.5px] font-medium leading-relaxed text-rose-100';
+    }
+    wrap.classList.remove('hidden');
+    clearTimeout(payBannerTimeout);
+    payBannerTimeout = setTimeout(hidePayResultBanner, 12000);
+}
+
+function hidePayResultBanner() {
+    const wrap = $('payResultBanner');
+    if (wrap) wrap.classList.add('hidden');
+}
+
+/* 토스 successUrl / failUrl 복귀 처리 */
+function handleTossRedirect() {
+    let params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    const status = params.get('tossStatus');
+    if (!status) return;
+
+    const paymentKey = params.get('paymentKey') || '';
+    const orderId = params.get('orderId') || '';
+    const amountRaw = params.get('amount');
+    const amount = amountRaw === null ? NaN : Number(String(amountRaw).replace(/[^0-9]/g, ''));
+
+    if (status === 'success') {
+        if (paymentKey && amount === TOSS_AMOUNT_KRW) {
+            try {
+                localStorage.setItem('cosmicSajuUnlock', todayKey());
+                localStorage.setItem('cosmicSajuLastPayment', JSON.stringify({
+                    paymentKey: paymentKey,
+                    orderId: orderId,
+                    amount: amount,
+                    at: new Date().toISOString()
+                }));
+            } catch (e) {}
+            applyUnlockState();
+            switchTab('saju');
+            showPayResultBanner('success', t('pay.successBanner'));
+            showToast(t('pay.unlockedToast'));
+            const banner = $('unlockedBanner');
+            if (banner) setTimeout(() => banner.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+        } else {
+            showPayResultBanner('fail', t('pay.amountMismatch'));
+        }
+    } else {
+        let msg = params.get('message') || t('pay.failBanner');
+        try { msg = decodeURIComponent(msg); } catch (e) {}
+        showPayResultBanner('fail', msg);
+    }
+
+    // 주소창의 결제 파라미터 정리
+    try { history.replaceState({}, document.title, location.origin + location.pathname + location.hash); } catch (e) {}
 }
 
 /* 환불(청약철회) 안내 모달 */
@@ -3165,31 +3287,6 @@ function unlockDeep() {
     }
 }
 
-let isPaying = false;
-
-function confirmPayment() {
-    if (isPaying) return;
-    isPaying = true;
-
-    const btn = $('payConfirmBtn');
-    const label = $('payConfirmLabel');
-    btn.disabled = true;
-    btn.classList.add('opacity-90');
-    label.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>' + t('pay.paying');
-
-    setTimeout(() => {
-        label.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i>' + t('pay.paid');
-        setTimeout(() => {
-            closePayModal();
-            unlockDeep();
-            isPaying = false;
-            btn.disabled = false;
-            btn.classList.remove('opacity-90');
-            label.textContent = t('pay.payBtn');
-        }, 700);
-    }, 1100);
-}
-
 function saveTalisman() {
     const canvas = $('talismanCanvas');
     if (!canvas) return;
@@ -3208,29 +3305,17 @@ function saveTalisman() {
 
 function initPayment() {
     const openBtn = $('openPayBtn');
-    if (openBtn) openBtn.addEventListener('click', openPayModal);
+    if (openBtn) openBtn.addEventListener('click', startTossPayment);
 
-    ['payCloseBtn', 'payCancelBtn', 'payModalBackdrop'].forEach((id) => {
-        const b = $(id);
-        if (b) b.addEventListener('click', closePayModal);
-    });
-
-    document.querySelectorAll('.pay-method').forEach((b) => {
-        b.addEventListener('click', () => {
-            document.querySelectorAll('.pay-method').forEach((x) => x.classList.remove('selected'));
-            b.classList.add('selected');
-        });
-    });
-
-    const confirmBtn = $('payConfirmBtn');
-    if (confirmBtn) confirmBtn.addEventListener('click', confirmPayment);
+    const bannerClose = $('payResultBannerClose');
+    if (bannerClose) bannerClose.addEventListener('click', hidePayResultBanner);
 
     const saveBtn = $('saveTalismanBtn');
     if (saveBtn) saveBtn.addEventListener('click', saveTalisman);
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            closePayModal();
+            hidePayResultBanner();
             closeRefundModal();
             closeLangMenu();
         }
@@ -3443,6 +3528,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     setLanguage(detectLang(), { persist: false });
     loadSavedUser();
+    handleTossRedirect();
 
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
