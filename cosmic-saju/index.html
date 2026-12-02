@@ -780,10 +780,12 @@
                     <span data-i18n="footer.mailOrder">통신판매업신고</span> <span class="tabular-nums">2023-서울양천-0172</span>
                 </p>
                 <p>
-                    <span data-i18n="footer.address">사업장 소재지</span> 서울시 양천구 신목로2길 7-12
+                    <span data-i18n="footer.address">사업장 소재지</span> [08005] 서울특별시 양천구 목동동로 202, 101동 9층 901호(목동, 현대아파트)
                 </p>
                 <p>
                     <span data-i18n="footer.support">고객센터</span>
+                    <a href="tel:050713654414" class="tabular-nums text-slate-300/80 underline underline-offset-2 decoration-slate-500/40 hover:text-amber-300/80 transition">0507-1365-4414</a>
+                    <span class="mx-1 text-slate-600/60">·</span>
                     <a href="mailto:jeacommerce@gmail.com" class="text-slate-300/80 underline underline-offset-2 decoration-slate-500/40 hover:text-amber-300/80 transition break-all">jeacommerce@gmail.com</a>
                 </p>
                 <p class="text-[10px] text-slate-500/60" data-i18n="footer.refundSummary">유료 디지털 콘텐츠는 결제 후 열람·다운로드 전 7일 이내 전액 환불되며, 열람·제공 개시 후에는 청약철회가 제한됩니다.</p>
@@ -792,6 +794,8 @@
             <!-- 환불(청약철회) 안내 · 얇은 미니 텍스트 링크 -->
             <div class="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px]">
                 <button id="refundBtn" type="button" class="underline underline-offset-2 decoration-slate-500/40 hover:text-slate-200 transition" data-i18n="footer.refundBtn">환불·이용안내</button>
+                <span class="text-slate-600/50">|</span>
+                <a href="./terms.html" class="underline underline-offset-2 decoration-slate-500/40 hover:text-slate-200 transition" data-i18n="footer.termsLink">이용약관 · Terms of Service</a>
                 <span class="text-slate-600/50">|</span>
                 <a href="./privacy.html" class="underline underline-offset-2 decoration-slate-500/40 hover:text-slate-200 transition" data-i18n="footer.privacyLink">개인정보처리방침 · Privacy Policy</a>
                 <span class="text-slate-600/50">|</span>
@@ -1020,6 +1024,7 @@ const STRINGS = {
         'footer.refundTitle': `환불·이용안내 (청약철회)`,
         'footer.refundBody': `본 서비스의 유료 디지털 콘텐츠(심층 개운 처방 및 맞춤 부적 월페이퍼)는 결제 후 열람·다운로드 전 7일 이내 전액 환불 가능하며, 디지털 콘텐츠 열람·제공 개시 이후에는 「전자상거래법」 제17조 제2항에 따라 청약철회가 제한됩니다.`,
         'footer.close': `확인`,
+        'footer.termsLink': `이용약관 · Terms of Service`,
         'footer.privacyLink': `개인정보처리방침 · Privacy Policy`,
         'footer.privacyNote': `입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.`
     },
@@ -1173,6 +1178,7 @@ const STRINGS = {
         'footer.refundTitle': `Refunds & Right of Withdrawal`,
         'footer.refundBody': `Paid digital content in this service (the in-depth fortune prescription and the personalised talisman wallpaper) can be fully refunded within 7 days of payment, before it is viewed or downloaded. Once the digital content has been accessed or provided, withdrawal of the offer is restricted under Article 17(2) of the Korean Act on Consumer Protection in Electronic Commerce, Etc.`,
         'footer.close': `Close`,
+        'footer.termsLink': `Terms of Service · 이용약관`,
         'footer.privacyLink': `Privacy Policy · 개인정보처리방침`,
         'footer.privacyNote': `Your saju details stay on this device only and are never sent to a server.`
     },
@@ -1326,6 +1332,7 @@ const STRINGS = {
         'footer.refundTitle': `返金・利用案内（申込みの撤回）`,
         'footer.refundBody': `本サービスの有料デジタルコンテンツ（詳細開運処方およびオーダーメイドお守り壁紙）は、お支払い後7日以内で未閲覧・未ダウンロードの場合に全額返金いたします。デジタルコンテンツの閲覧・提供開始後は、韓国「電子商取引法」第17条第2項により申込みの撤回が制限されます。`,
         'footer.close': `確認`,
+        'footer.termsLink': `利用規約 · 이용약관`,
         'footer.privacyLink': `プライバシーポリシー · 개인정보처리방침`,
         'footer.privacyNote': `入力された四柱の情報はこの端末にのみ保存され、サーバーへ送信されることはありません。`
     },
@@ -1479,6 +1486,7 @@ const STRINGS = {
         'footer.refundTitle': `退款·使用说明（撤销权）`,
         'footer.refundBody': `本服务的付费数字内容（深度开运处方及定制护符壁纸）在付款后7天内、未查看或未下载时可全额退款；数字内容开始查看或提供之后，依据韩国《电子商交易法》第17条第2项，撤销权将受到限制。`,
         'footer.close': `确认`,
+        'footer.termsLink': `使用条款 · 이용약관`,
         'footer.privacyLink': `隐私政策 · 개인정보처리방침`,
         'footer.privacyNote': `您输入的八字信息仅保存在本设备中，不会发送至服务器。`
     }
