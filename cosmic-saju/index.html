@@ -511,6 +511,9 @@
 
                 <!-- 상단 요약 배너 -->
                 <div class="glass-card-gold rounded-2xl p-5 relative overflow-hidden">
+                    <p id="fortuneDateLabel" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-200 bg-amber-400/10 border border-amber-300/30 rounded-full px-2.5 py-1 mb-2.5">
+                        <i class="fa-regular fa-calendar-check"></i><span id="fortuneDateText"></span>
+                    </p>
                     <div class="flex justify-between items-start mb-3">
                         <div class="min-w-0 pr-2">
                             <span id="resultUserTag" class="inline-block px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[11px] font-bold mb-1"></span>
@@ -936,6 +939,8 @@ const STRINGS = {
         'result.luckyAction': `💡 오늘의 추천 개운 행동`,
         'result.userTag': `{name}님 ({stem}{branch}생 · {cal})`,
         'result.pillar': `오늘의 일진 {stem}{branch}일과의 조화`,
+        'result.today': `{date} · 오늘의 운세`,
+        'result.dailyRefresh': `{date}의 새 운세로 업데이트했어요 ✨`,
 
         'pay.freeTag': `무료 진단`,
         'pay.diag': `지금 {name}님 사주에 가장 부족한 [{el}] 기운을 채워야 재물·대인운이 트입니다.`,
@@ -1090,6 +1095,8 @@ const STRINGS = {
         'result.luckyAction': `💡 Today's lucky action`,
         'result.userTag': `{name} · born {stem}{branch} ({cal})`,
         'result.pillar': `Harmony with today's {stem}{branch} day`,
+        'result.today': `{date} · Today's fortune`,
+        'result.dailyRefresh': `Updated with the fortune for {date} ✨`,
 
         'pay.freeTag': `FREE READING`,
         'pay.diag': `{name}, your chart is lowest in {el} energy right now. Fill it and wealth and relationships begin to open.`,
@@ -1244,6 +1251,8 @@ const STRINGS = {
         'result.luckyAction': `💡 今日のおすすめ開運行動`,
         'result.userTag': `{name}さん（{stem}{branch}生まれ・{cal}）`,
         'result.pillar': `今日の日辰 {stem}{branch} との調和`,
+        'result.today': `{date}の今日の運勢`,
+        'result.dailyRefresh': `{date}の新しい運勢に更新しました ✨`,
 
         'pay.freeTag': `無料診断`,
         'pay.diag': `今、{name}さんの四柱で最も不足しているのは「{el}」の気。ここを満たすと金運と人運が開けます。`,
@@ -1398,6 +1407,8 @@ const STRINGS = {
         'result.luckyAction': `💡 今日推荐开运行动`,
         'result.userTag': `{name}（{stem}{branch}年出生 · {cal}）`,
         'result.pillar': `与今日{stem}{branch}日的和谐`,
+        'result.today': `{date} · 今日运势`,
+        'result.dailyRefresh': `已更新为{date}的新运势 ✨`,
 
         'pay.freeTag': `免费诊断`,
         'pay.diag': `现在{name}的八字最缺「{el}」之气，补足它，财运与人缘才会打开。`,
@@ -1543,21 +1554,53 @@ const CONTENT = {
         fortune: {
             overall: [
                 '병오년 겨울의 맑은 기운이 {name}님의 사주 원국과 조화를 이루는 날입니다. 그동안 마음속으로만 그려왔던 계획이 있다면 오늘 작은 첫걸음을 내디뎌 보세요. 우주가 당신의 편에 서서 예상치 못한 순풍을 불어넣어 줍니다.',
-                '오늘은 {name}님 고유의 긍정적인 파동이 주변 사람들에게까지 밝은 영향을 미치는 날입니다. 사소한 우연처럼 보이는 일들이 사실은 큰 행운으로 이어지는 징검다리가 되니, 열린 마음으로 하루를 맞이하세요.'
+                '오늘은 {name}님 고유의 긍정적인 파동이 주변 사람들에게까지 밝은 영향을 미치는 날입니다. 사소한 우연처럼 보이는 일들이 사실은 큰 행운으로 이어지는 징검다리가 되니, 열린 마음으로 하루를 맞이하세요.',
+                '오늘 {name}님의 사주에는 막혀 있던 기운이 부드럽게 풀리는 흐름이 들어옵니다. 미뤄 둔 연락 한 통, 정리하지 못했던 서류 한 장이 생각보다 큰 문을 열어 줄 수 있으니 작은 일부터 가볍게 시작해 보세요.',
+                '하늘의 기운이 {name}님의 판단력을 맑게 비추는 날입니다. 여러 선택지 사이에서 망설였다면 오늘은 마음이 먼저 끌리는 쪽을 골라 보세요. 우주의 흐름이 그 선택을 뒤에서 밀어 줍니다.',
+                '오늘은 안으로 향하던 기운이 밖으로 뻗어 나가는 날입니다. 그동안 조용히 쌓아 온 노력이 주변에 자연스럽게 드러나고, 누군가가 {name}님을 먼저 알아보고 다가옵니다.',
+                '기대하지 않았던 곳에서 반가운 소식이 들려올 수 있는 하루입니다. 예정에 없던 자리나 가벼운 약속에 얼굴을 내비치면, 그 자리가 다음 기회의 씨앗이 됩니다.',
+                '{name}님의 사주에 따뜻한 기운이 감도는 날입니다. 스스로에게 너무 엄격했던 마음을 조금 내려놓으면, 답답하게 느껴지던 문제의 실마리가 의외로 가까운 곳에서 보입니다.',
+                '오늘은 큰 결단보다 작은 정리의 날입니다. 책상 위, 지갑 속, 휴대폰 알림을 가볍게 정돈하는 것만으로도 기운의 흐름이 트이고, 밀려 있던 일이 술술 풀리기 시작합니다.',
+                '우주의 박자가 {name}님에게 유리하게 맞춰지는 하루입니다. 남과 비교하는 마음을 잠시 내려놓고 내 속도로 움직이면, 오후로 갈수록 일이 뜻대로 풀려 나갑니다.',
+                '고요한 가운데 힘이 모이는 날입니다. 화려한 성과보다 오늘 해야 할 일 하나를 제대로 마무리하는 데 집중해 보세요. 그 단단함이 다음 운의 발판이 됩니다.'
             ],
             wealth: [
                 '재물운의 흐름이 매우 안정적이며 상승 곡선을 그립니다. 뜻밖의 보너스나 할인 혜택, 혹은 지인을 통한 알짜 정보를 얻게 될 가능성이 높습니다. 오늘 들어오는 작은 금전운을 감사히 여기면 더 큰 복으로 불어납니다.',
-                '당신의 성실함과 감각이 금전적 가치로 연결되는 시기입니다. 충동적인 지출만 살짝 조절한다면, 향후 큰 수익을 가져다줄 귀한 아이디어나 비즈니스 기회를 포착할 수 있습니다.'
+                '당신의 성실함과 감각이 금전적 가치로 연결되는 시기입니다. 충동적인 지출만 살짝 조절한다면, 향후 큰 수익을 가져다줄 귀한 아이디어나 비즈니스 기회를 포착할 수 있습니다.',
+                '작은 지출을 점검하기 좋은 날입니다. 구독 서비스나 자동 결제를 한 번 훑어보면 생각지 못한 돈이 새는 구멍을 막고, 그만큼 재물의 그릇이 단단해집니다.',
+                '재물운이 조용하지만 꾸준히 차오르는 흐름입니다. 눈앞의 이익보다 신뢰를 남기는 거래가 오늘의 선택이라면, 그 신뢰가 몇 배의 매출로 돌아옵니다.',
+                '오늘은 숫자를 확인하는 사람이 이기는 날입니다. 견적서, 정산서, 입금 내역을 한 번 더 들여다보면 놓치고 있던 금액을 찾아내거나 실수를 미리 막을 수 있습니다.',
+                '아이디어가 돈이 되는 감각이 살아 있습니다. 떠오른 아이디어를 메모해 두고 가까운 사람에게 가볍게 이야기해 보세요. 그 대화에서 가격과 시장이 보입니다.',
+                '재물의 흐름이 사람을 통해 들어옵니다. 오늘 만나는 사람, 오래 연락하지 않았던 거래처에 먼저 안부를 전해 보세요. 인사 한 줄이 발주 한 건으로 이어질 수 있습니다.',
+                '버는 힘보다 지키는 힘이 필요한 날입니다. 충동구매를 하루만 미루고 지갑을 닫아 두면, 그 돈이 더 좋은 기회를 잡는 종잣돈이 됩니다.',
+                '오늘은 작은 성취가 재물의 문을 두드리는 날입니다. 미뤄 둔 청구서를 보내거나 완성하지 못한 작업을 끝내면 그 뒤로 결제와 수금이 따라옵니다.',
+                '값을 매기는 일에 망설이지 마세요. {name}님의 시간과 실력에 정당한 가격을 붙이는 순간, 재물운이 그 기준에 맞춰 따라옵니다.'
             ],
             love: [
                 '대인운과 귀인운이 활짝 열려 있습니다. {name}님의 진심 어린 말 한마디가 상대방의 마음을 깊이 울리며, 오래된 인연과는 신뢰가 더욱 두터워지고 새로운 인연과는 기분 좋은 설렘이 피어납니다.',
-                '당신을 진심으로 응원하고 도와줄 귀인이 가까운 곳에 있습니다. 혼자 고민하기보다는 믿을 수 있는 사람과 가볍게 대화를 나누어 보세요. 그 속에서 명쾌한 해결책과 따뜻한 위로를 얻게 됩니다.'
+                '당신을 진심으로 응원하고 도와줄 귀인이 가까운 곳에 있습니다. 혼자 고민하기보다는 믿을 수 있는 사람과 가볍게 대화를 나누어 보세요. 그 속에서 명쾌한 해결책과 따뜻한 위로를 얻게 됩니다.',
+                '오늘은 말보다 표정이 더 큰 힘을 발휘하는 날입니다. 가까운 사람에게 짧게라도 눈을 맞추고 웃어 보세요. 그 온기가 관계의 온도를 몇 도 올려 줍니다.',
+                '오래 마음에 담아 둔 말이 있다면 오늘 가볍게 꺼내 보세요. 완벽한 타이밍을 기다리다 보면 때를 놓치기 쉬우니, 짧고 솔직한 한마디가 오히려 깊이 닿습니다.',
+                '귀인의 기운이 서쪽에서 들어옵니다. 업무 협업이나 모임 자리에서 처음 만나는 사람의 말을 끝까지 들어 주세요. 그중 한 사람이 {name}님의 다음 단계를 열어 줍니다.',
+                '관계에서 작은 오해가 생길 수 있는 날입니다. 짐작으로 판단하지 말고 한 번 더 물어보세요. 확인하는 한 마디가 쌓이면 신뢰가 오히려 두터워집니다.',
+                '오늘은 받는 것보다 먼저 주는 사람이 행운을 잡습니다. 작은 칭찬, 짧은 감사 메시지가 상대의 하루를 바꾸고 그 마음이 다시 {name}님에게 돌아옵니다.',
+                '인연의 흐름이 잔잔합니다. 화려한 만남보다 익숙한 사람들과의 편안한 시간이 마음을 채워 주니, 오래된 친구에게 연락해 보기 좋은 날입니다.',
+                '마음이 흔들린다면 잠시 혼자만의 시간을 가져 보세요. 감정을 정리하고 나면 상대의 진심이 보이고, 필요한 말이 자연스럽게 떠오릅니다.',
+                '오늘의 인연은 오래갑니다. 새로 만나는 사람에게 정성을 다해 인사를 건네면, 그 인연이 한 해를 넘겨 {name}님 곁에 남습니다.'
             ],
             health: [
                 '전반적인 에너지 순환이 원활하지만, 건조한 계절 기운을 다스리기 위해 따뜻한 물이나 차를 자주 마셔주는 것이 좋습니다. 잠깐의 스트레칭만으로도 몸과 마음이 한결 가벼워집니다.',
-                '정신적인 집중력이 높아지는 만큼 눈과 어깨의 피로를 틈틈이 풀어주세요. 오늘 밤에는 스마트폰을 잠시 내려놓고 편안한 호흡과 함께 숙면을 취하면 내일 더 큰 행운을 맞이할 수 있습니다.'
+                '정신적인 집중력이 높아지는 만큼 눈과 어깨의 피로를 틈틈이 풀어주세요. 오늘 밤에는 스마트폰을 잠시 내려놓고 편안한 호흡과 함께 숙면을 취하면 내일 더 큰 행운을 맞이할 수 있습니다.',
+                '어깨와 목이 굳기 쉬운 날입니다. 한 시간에 한 번, 자리에서 일어나 기지개를 켜 주세요. 짧은 움직임이 하루의 컨디션을 크게 바꿉니다.',
+                '소화기 쪽에 신경을 써야 하는 하루입니다. 급하게 먹기보다 천천히 씹고, 늦은 밤의 야식은 한 번만 참아 보세요. 속이 편하면 판단도 맑아집니다.',
+                '수면의 질이 운의 흐름을 좌우하는 날입니다. 잠들기 전 화면을 조금 일찍 내려놓고 방 온도를 살짝 낮춰 보세요. 깊은 잠이 내일의 집중력을 만들어 줍니다.',
+                '기운은 좋지만 열이 위로 뜰 수 있는 날입니다. 찬 음료보다 미지근한 물을 자주 마시고, 얕은 호흡을 깊게 고르는 것만으로도 몸이 안정됩니다.',
+                '오늘은 걷는 시간이 곧 운을 부르는 시간입니다. 점심 뒤 15분만 바깥 공기를 마시며 걸어 보세요. 머리가 맑아지고 미뤄 둔 생각이 정리됩니다.',
+                '눈과 손목이 피로하기 쉬운 날입니다. 화면 밝기를 낮추고 중간중간 먼 곳을 바라봐 주세요. 작은 배려가 저녁의 피로를 절반으로 줄여 줍니다.',
+                '몸이 보내는 신호에 귀를 기울이기 좋은 날입니다. 피곤함을 참고 밀어붙이기보다 한 시간 일찍 쉬어 보세요. 회복이 빠를수록 운도 빨리 따라옵니다.',
+                '마음의 긴장을 풀어 주는 것이 오늘의 건강법입니다. 따뜻한 차 한 잔과 좋아하는 음악 다섯 분이면 충분합니다. 편안한 마음이 몸의 기운을 고르게 합니다.'
             ],
-            keywords: ['귀인의 도움과 재물의 물꼬가 트이는 길일', '우주의 행운 파동이 당신을 중심으로 모이는 날', '오랜 노력이 빛을 발하고 반가운 소식이 오는 날', '직관력이 예리해져 최고의 선택을 내리는 날']
+            keywords: ['귀인의 도움과 재물의 물꼬가 트이는 길일', '우주의 행운 파동이 당신을 중심으로 모이는 날', '오랜 노력이 빛을 발하고 반가운 소식이 오는 날', '직관력이 예리해져 최고의 선택을 내리는 날', '작은 정리가 큰 운을 부르는 날', '말 한마디가 인연을 잇는 날', '숫자를 확인하면 재물이 지켜지는 날', '내 속도로 가면 일이 풀리는 날', '오래 쌓은 신뢰가 빛을 보는 날', '쉬어 가는 만큼 멀리 가는 날']
         },
         blessings: [
             '오늘 당신의 주변에 강력한 황금빛 보호막이 형성되었습니다. 뜻밖의 재물과 귀인이 당신을 찾아옵니다!',
@@ -1621,21 +1664,53 @@ const CONTENT = {
         fortune: {
             overall: [
                 'The clear winter energy of the year harmonises with {name}\'s chart today. If a plan has lived only in your head, take the smallest first step now — the cosmos is on your side and adds an unexpected tailwind.',
-                'Today {name}\'s own steady frequency brightens the people around you. Small coincidences are stepping stones to real luck, so meet the day with an open mind.'
+                'Today {name}\'s own steady frequency brightens the people around you. Small coincidences are stepping stones to real luck, so meet the day with an open mind.',
+                'A blocked current in your chart loosens gently today. One delayed call, one document finally filed — small things can open a much bigger door, so start with the easiest one.',
+                'The sky sharpens your judgement today. If you have been weighing options, follow the one your heart leans toward first; the current of the universe pushes behind that choice.',
+                'Energy that has been turned inward now reaches outward. Quiet effort you have built up shows naturally, and someone notices you and comes to you first.',
+                'Welcome news may arrive from a place you did not expect. Say yes to an unplanned meeting or a light invitation — that gathering can become the seed of the next chance.',
+                'A warm current runs through your chart today. Let go a little of the strictness you keep for yourself, and the answer to a knotty problem appears closer than you think.',
+                'Today favours small tidying more than big decisions. Clear the desk, the wallet and the notifications, and the flow opens — work that piled up starts moving again.',
+                'The rhythm of the cosmos lines up in your favour. Stop measuring yourself against others, move at your own pace, and the afternoon tilts your way.',
+                'Power gathers in quiet. Rather than chasing a showy result, finish one thing properly today; that solidity becomes the footing for the luck that follows.'
             ],
             wealth: [
                 'Your money flow is stable and rising. An unexpected bonus, a discount, or a useful tip through someone you know is likely. Be grateful for the small gain and it grows.',
-                'Your diligence and taste are turning into money now. Hold back on impulse spending and you will catch an idea or opportunity that pays much more later.'
+                'Your diligence and taste are turning into money now. Hold back on impulse spending and you will catch an idea or opportunity that pays much more later.',
+                'A good day to audit small spending. Scan your subscriptions and automatic payments and you may plug a leak you had forgotten — the vessel of your wealth grows firmer for it.',
+                'Money rises quietly and steadily. If today’s choice is one that leaves trust behind rather than a quick margin, that trust returns to you several times over.',
+                'Today the one who checks the numbers wins. Read the quote, the statement and the deposit record once more — you may find money you missed or stop a mistake before it lands.',
+                'Your sense for what sells is alive. Write the idea down and float it lightly with someone close; that conversation shows you the price and the market.',
+                'Wealth comes to you through people today. Greet a client you have not spoken to in a while — one line of hello can turn into an order.',
+                'Today asks you to keep rather than earn. Postpone one impulse purchase and close the wallet, and that money becomes seed capital for a better opening.',
+                'Small completions knock on the door of money. Send the invoice you have been putting off or finish the half-done job, and payments and collections follow behind.',
+                'Do not hesitate to name your price. The moment you set a fair value on your time and skill, your money luck rises to meet that standard.'
             ],
             love: [
                 'Social and benefactor luck is wide open. One sincere sentence from {name} lands deep — old ties grow more trusting and a new connection brings a pleasant flutter.',
-                'Someone who truly wants you to succeed is close by. Rather than worrying alone, talk lightly with someone you trust; a clear answer and warm comfort are waiting there.'
+                'Someone who truly wants you to succeed is close by. Rather than worrying alone, talk lightly with someone you trust; a clear answer and warm comfort are waiting there.',
+                'Today your expression carries more weight than your words. Catch the eye of someone close and smile, even briefly — that warmth lifts the temperature of the relationship.',
+                'If something has been sitting in your heart, bring it out lightly today. Waiting for the perfect moment usually loses the moment; a short honest sentence lands deeper.',
+                'Benefactor energy comes from the west. In a meeting or a collaboration, listen to the new person until they finish — one of them opens your next step.',
+                'A small misunderstanding can surface today. Rather than guessing, ask once more; each confirming question makes trust thicker, not thinner.',
+                'Today the one who gives first takes the luck. A small compliment or a short thank-you changes someone’s day, and that feeling comes back to you.',
+                'Connections move gently. Quiet time with familiar people fills you more than a dazzling encounter — a good day to call an old friend.',
+                'If your heart is unsettled, take a little time alone. Once the feeling settles you will see the other person’s sincerity, and the words you need arrive on their own.',
+                'A connection made today lasts. Greet a new person with real care and that bond stays by your side past the year.'
             ],
             health: [
                 'Your energy circulates well, but warm water or tea often will help against the dry season. A short stretch already makes body and mind lighter.',
-                'Focus is high, so ease the strain in your eyes and shoulders. Tonight, put the phone down, breathe slowly and sleep well — tomorrow\'s luck is bigger.'
+                'Focus is high, so ease the strain in your eyes and shoulders. Tonight, put the phone down, breathe slowly and sleep well — tomorrow\'s luck is bigger.',
+                'Neck and shoulders stiffen easily today. Stand and stretch once an hour — that small movement changes the whole day’s condition.',
+                'Look after your digestion today. Eat slowly, and skip the late-night snack just this once; a settled stomach makes for clearer judgement too.',
+                'Sleep quality decides the flow of your luck today. Put the screen down a little earlier and cool the room slightly — deep sleep builds tomorrow’s focus.',
+                'Energy is good, but heat may rise upward today. Drink lukewarm water often and slow your breathing; the body steadies quickly.',
+                'Walking is a way of calling luck today. Take fifteen minutes outside after lunch and the head clears, and postponed thoughts sort themselves out.',
+                'Eyes and wrists tire easily today. Lower the screen brightness and look far away now and then — that small care halves the evening fatigue.',
+                'A good day to listen to the body’s signals. Instead of pushing through tiredness, rest an hour earlier — quicker recovery brings the luck back sooner.',
+                'Releasing tension is today’s health practice. A warm cup of tea and five minutes of favourite music are enough; a calm mind evens out the body’s energy.'
             ],
-            keywords: ['A day when a benefactor opens the flow of money', 'The cosmic wave of luck gathers around you today', 'Long effort shines and welcome news arrives', 'Sharp intuition leads you to the best choice']
+            keywords: ['A day when a benefactor opens the flow of money', 'The cosmic wave of luck gathers around you today', 'Long effort shines and welcome news arrives', 'Sharp intuition leads you to the best choice', 'A day when small tidying invites big luck', 'One sentence that ties a connection together', 'Check the numbers and your money holds', 'At your own pace, things fall into place', 'Long-built trust finally shows its worth', 'Rest today, travel further tomorrow']
         },
         blessings: [
             'A powerful golden shield now surrounds you. Unexpected money and the right people are coming your way!',
@@ -1699,21 +1774,53 @@ const CONTENT = {
         fortune: {
             overall: [
                 '冬の澄んだ気が{name}さんの四柱と調和する日です。心の中だけで描いてきた計画があるなら、今日小さな一歩を踏み出してみて。宇宙が味方し、思いがけない追い風が吹きます。',
-                '今日は{name}さん固有の穏やかな波動が周りの人まで明るくします。小さな偶然に見えることが大きな幸運への飛び石になります。開いた心で一日を迎えてください。'
+                '今日は{name}さん固有の穏やかな波動が周りの人まで明るくします。小さな偶然に見えることが大きな幸運への飛び石になります。開いた心で一日を迎えてください。',
+                '詰まっていた気が今日はやわらかくほどけます。先延ばしにした連絡一本、片付けられなかった書類一枚が思いのほか大きな扉を開きます。簡単なものから始めてみて。',
+                '空が{name}さんの判断を澄ませる日です。選択肢の間で迷っていたなら、今日は心が先に惹かれるほうを選んで。宇宙の流れがその選択を後ろから押します。',
+                '内へ向いていた気が外へ伸びる日です。静かに積み上げてきた努力が自然に表れ、誰かが先に{name}さんを見つけて近づいてきます。',
+                '思いもしないところから嬉しい知らせが届くかもしれません。予定になかった集まりや軽い誘いに顔を出せば、その場が次の機会の種になります。',
+                '{name}さんの八字に温かい気が流れる日です。自分に厳しくしすぎた心を少しゆるめれば、行き詰まって見えた問題の糸口が意外と近くに見つかります。',
+                '今日は大きな決断より小さな整理の日です。机の上、財布の中、スマホの通知を軽く整えるだけで気の流れが開き、たまっていたことがすらすら進み始めます。',
+                '宇宙のリズムが{name}さんに味方する日です。人と比べる心を一旦置いて自分の速さで動けば、午後になるほど物事が思い通りに運びます。',
+                '静けさの中で力が集まる日です。派手な成果より、今日やるべきことを一つきちんと終えることに集中してみて。その堅さが次の運の足場になります。'
             ],
             wealth: [
                 '金運の流れは安定して上向きです。思いがけないボーナスや割引、知人からの有益な情報を得る可能性が高い日。小さな入りを感謝すれば、さらに大きな福に変わります。',
-                '誠実さと感性がお金に結びつく時期です。衝動的な支出を少し抑えるだけで、将来大きな収入をもたらすアイデアや商機を掴めます。'
+                '誠実さと感性がお金に結びつく時期です。衝動的な支出を少し抑えるだけで、将来大きな収入をもたらすアイデアや商機を掴めます。',
+                '小さな支出を見直すのに良い日です。サブスクや自動引き落としを一度確認すれば、忘れていた漏れを止められ、財布の器がしっかりします。',
+                '金運は静かに、しかし着実に上がる流れです。目の前の利益より信頼を残す取引を選べば、その信頼が何倍もの売上になって返ってきます。',
+                '今日は数字を確認する人が勝つ日です。見積書、精算書、入金記録をもう一度見れば、見落としていた金額を見つけたり、ミスを先に防げます。',
+                'アイデアがお金になる感覚が冴えています。思いついたことをメモし、近しい人に軽く話してみて。その会話から値段と市場が見えてきます。',
+                '金運は人を通じて入ってきます。久しく連絡していない取引先に先に挨拶を。一言の挨拶が一件の受注につながることがあります。',
+                '稼ぐ力より守る力が要る日です。衝動買いを一日だけ先延ばしして財布を閉じれば、そのお金がより良い機会をつかむ種銭になります。',
+                '今日は小さな達成が金運の扉を叩く日です。先延ばしの請求書を送る、中途半端な仕事を終える——そうすれば支払いと回収が後からついてきます。',
+                '値段をつけることに迷わないでください。自分の時間と技術に正当な価格を決めた瞬間、金運がその基準に合わせて上がってきます。'
             ],
             love: [
                 '人運と貴人運が大きく開いています。{name}さんの心からの一言が相手の胸に深く届き、古い縁は信頼が厚くなり、新しい縁には心地よいときめきが芽生えます。',
-                'あなたを本気で応援し助けてくれる貴人が近くにいます。一人で悩まず、信頼できる人と軽く話してみて。明確な答えと温かい慰めが得られます。'
+                'あなたを本気で応援し助けてくれる貴人が近くにいます。一人で悩まず、信頼できる人と軽く話してみて。明確な答えと温かい慰めが得られます。',
+                '今日は言葉より表情が力を持つ日です。近しい人と少しでも目を合わせて笑ってみて。その温かさが関係の温度を数度上げます。',
+                '心にしまってある言葉があるなら、今日そっと出してみて。完璧なタイミングを待つと逃しがちです。短く正直な一言のほうが深く届きます。',
+                '貴人の気は西から入ります。仕事の協働や集まりで初めて会う人の話を最後まで聞いてください。その中の一人が次の段階を開けてくれます。',
+                '関係に小さな行き違いが生じる日です。推測で決めつけず、もう一度聞いてみて。確認の一言が重なると、信頼はむしろ厚くなります。',
+                '今日はもらうより先に与える人が幸運をつかみます。小さな褒め言葉や短い感謝のメッセージが相手の一日を変え、その気持ちがまた{name}さんへ戻ってきます。',
+                '縁の流れは穏やかです。華やかな出会いより、慣れた人との楽な時間が心を満たします。古い友人に連絡するのに良い日です。',
+                '心が揺れるなら、少しだけ一人の時間をとって。気持ちが落ち着くと相手の本心が見え、必要な言葉が自然に浮かびます。',
+                '今日の縁は長く続きます。新しく会う人に心を込めて挨拶すれば、その縁は年を越えて{name}さんのそばに残ります。'
             ],
             health: [
                 '気の巡りは良好ですが、乾燥する季節の気を整えるため、温かい水やお茶をこまめに。少しのストレッチだけでも体と心が軽くなります。',
-                '集中力が高まるぶん、目と肩の疲れをこまめにほぐしてください。今夜はスマホを置き、ゆったり呼吸して眠れば、明日はもっと大きな幸運を迎えられます。'
+                '集中力が高まるぶん、目と肩の疲れをこまめにほぐしてください。今夜はスマホを置き、ゆったり呼吸して眠れば、明日はもっと大きな幸運を迎えられます。',
+                '肩と首がこりやすい日です。一時間に一度、立って伸びをして。小さな動きが一日の調子を大きく変えます。',
+                '胃腸に気を配りたい一日です。急いで食べずよく噛み、夜遅い間食は一度だけ我慢してみて。お腹が落ち着くと判断も澄みます。',
+                '睡眠の質が運の流れを左右する日です。寝る前に画面を少し早く置き、部屋を少し涼しく。深い眠りが明日の集中力をつくります。',
+                '気は良いものの、熱が上にのぼりやすい日です。冷たい飲み物よりぬるま湯をこまめに。浅い呼吸を深く整えるだけでも体は落ち着きます。',
+                '今日は歩く時間が運を呼ぶ時間です。昼食後に15分だけ外の空気を吸って歩いてみて。頭が澄み、先延ばしにした考えが整理されます。',
+                '目と手首が疲れやすい日です。画面の明るさを下げ、時々遠くを見て。小さな気配りが夜の疲れを半分にします。',
+                '体の声に耳を傾けるのに良い日です。疲れを我慢して押し切るより、一時間早く休んで。回復が早いほど運も早く戻ります。',
+                '心の緊張をほどくことが今日の健康法です。温かいお茶と好きな音楽五分で十分。穏やかな心が体の気を整えます。'
             ],
-            keywords: ['貴人の助けと金運の流れが開く吉日', '宇宙の幸運の波があなたを中心に集まる日', '長い努力が実り、嬉しい知らせが届く日', '直感が鋭くなり最良の選択ができる日']
+            keywords: ['貴人の助けと金運の流れが開く吉日', '宇宙の幸運の波があなたを中心に集まる日', '長い努力が実り、嬉しい知らせが届く日', '直感が鋭くなり最良の選択ができる日', '小さな整理が大きな運を呼ぶ日', '一言が縁をつなぐ日', '数字を確認すれば財が守られる日', '自分の速さで進めば道が開ける日', '長く積んだ信頼が実る日', '休むほど遠くへ行ける日']
         },
         blessings: [
             'あなたの周りに強力な黄金の守りが生まれました。思いがけないお金と貴人が訪れます！',
@@ -1777,21 +1884,53 @@ const CONTENT = {
         fortune: {
             overall: [
                 '冬日的清朗之气与{name}的八字相合。若有一个计划只在心里描过，今天就迈出最小的一步——宇宙站在你这边，会送来意外的顺风。',
-                '今天{name}自身平稳的波动会照亮身边的人。看似偶然的小事，其实是通向大运的垫脚石，请以敞开的心迎接这一天。'
+                '今天{name}自身平稳的波动会照亮身边的人。看似偶然的小事，其实是通向大运的垫脚石，请以敞开的心迎接这一天。',
+                '命盘中受阻的气息今天会柔和地松开。一通拖着的电话、一份没整理的文件，可能打开一扇更大的门，从最轻松的一件开始吧。',
+                '今天的天空让你的判断格外清明。若在几个选项之间犹豫，就选心里最先倾向的那个，宇宙的流向会在背后推它一把。',
+                '向内收的能量今天向外伸展。一直安静积累的努力自然显露，有人会先一步看见你并主动靠近。',
+                '欢迎的消息可能从不曾想到的地方传来。答应一场临时的小聚或轻松的邀约，那个场合就是下一次机会的种子。',
+                '温润的气息流经你的命盘。把对自己过分的严格放松一点，原本看似无解的问题，线索会比想象中更近。',
+                '今天适合小整理，胜过重大决定。收拾桌面、钱包和手机通知，气就通了，堆积的事情也会开始顺起来。',
+                '宇宙的节拍站到你这边。放下与人比较的心，按自己的速度走，越到下午事情越顺。',
+                '力量在安静中聚集。比起亮眼的成果，今天把该做的一件事好好收尾，这份扎实会成为下一段运气的立足点。'
             ],
             wealth: [
                 '财运的流向稳定上扬。很可能得到意外奖金、折扣或熟人带来的有用消息。把今天进来的小额财运当作感谢，它会变成更大的福。',
-                '你的踏实与眼光正转化为金钱。只要稍稍克制冲动消费，就能抓住未来带来更大收益的点子或生意机会。'
+                '你的踏实与眼光正转化为金钱。只要稍稍克制冲动消费，就能抓住未来带来更大收益的点子或生意机会。',
+                '适合检查小额支出的日子。浏览一遍订阅和自动扣款，可能补上一个遗忘的漏口，财库也随之更扎实。',
+                '财运安静却稳步上升。若今天的选择是留下信任而非眼前的小利，那份信任会以数倍的方式回到生意里。',
+                '今天是核对数字的人获胜。把报价单、结算单、入账记录再看一遍，可能找回遗漏的钱，或提前挡住一个错误。',
+                '把点子变成钱的感觉很敏锐。把想法记下来，轻松地跟身边的人说说，那场对话会显出价格与市场。',
+                '财运经由人而来。主动问候久未联系的客户，一句招呼可能变成一张订单。',
+                '今天要守胜于赚。把一次冲动消费推后一天，合上钱包，这笔钱就成了抓下一次机会的种子。',
+                '小的完成在敲财运的门。发出一直拖着的账单、收尾没做完的工作，后续的付款与回款会跟上来。',
+                '为自己的价值定价时不要犹豫。当你给时间和本事定下公道的价格，财运就会跟着这个标准升起。'
             ],
             love: [
                 '人缘与贵人运大开。{name}一句真心的话会深深打动对方，旧的关系信任更厚，新的相遇带来愉快的心动。',
-                '真心希望你成功、愿意帮你的人就在附近。别一个人闷着，找信得过的人轻松聊聊，清晰的答案和温暖的安慰就在其中。'
+                '真心希望你成功、愿意帮你的人就在附近。别一个人闷着，找信得过的人轻松聊聊，清晰的答案和温暖的安慰就在其中。',
+                '今天表情比言语更有力量。与身边的人对上目光、笑一笑，那份温度会让关系的温度升几度。',
+                '心里藏着的话，今天轻轻说出来。等完美时机常常会错过时机，简短而真诚的一句反而更能抵达。',
+                '贵人从西方而来。在合作或聚会上，把初次见面的人的话听完，其中一位会为你打开下一步。',
+                '今天可能出现小误会。别凭猜想判断，多问一句，确认的话累积起来，信任反而更厚。',
+                '今天先给予的人会抓住幸运。一句赞美、一条简短的感谢，会改变对方的一天，那份心意也会回到你身上。',
+                '缘分的流动很平缓。与熟悉的人安静相处比耀眼的相遇更能填满心，适合联系老朋友。',
+                '心若摇动，留一点独处的时间。情绪沉淀后会看见对方的真心，需要的话也自然浮现。',
+                '今天结下的缘会很长。真诚地问候新认识的人，这份缘会跨过一年留在你身边。'
             ],
             health: [
                 '整体气机顺畅，但为应对干燥的季节之气，宜多喝温水或热茶。哪怕短暂伸展，身心也会轻快许多。',
-                '专注力提升的同时，记得放松眼睛与肩膀。今晚放下手机，配合平稳呼吸好好睡一觉，明天会迎来更大的好运。'
+                '专注力提升的同时，记得放松眼睛与肩膀。今晚放下手机，配合平稳呼吸好好睡一觉，明天会迎来更大的好运。',
+                '肩颈容易僵硬的一天。每小时起身伸展一次，小小的动作会改变一整天的状态。',
+                '今天要照顾肠胃。别急着一口气吃完，多咀嚼，深夜的加餐忍一次就好，肚子安稳判断也清明。',
+                '睡眠质量左右今天的运势。睡前早一点放下屏幕，把房间调凉一些，深睡会带来明天的专注。',
+                '气不错，但热气容易上浮。多喝温水而不是冷饮，把呼吸放深放慢，身体很快会稳下来。',
+                '今天走路就是招运。午餐后到户外走十五分钟，头脑会清澈，搁置的念头也会理好。',
+                '眼睛和手腕容易疲劳。调低屏幕亮度，不时望望远方，这份小照顾能让晚上的疲惫减半。',
+                '今天是听身体信号的好日子。别硬撑着疲劳，提前一小时休息，恢复得快，运也回来得快。',
+                '放松心情是今天的健康法。一杯热茶和五分钟喜欢的音乐就够了，平静的心会让全身的气更匀。'
             ],
-            keywords: ['贵人相助、财路开启的吉日', '宇宙的幸运波动以你为中心汇聚', '长久努力发光，好消息将至', '直觉敏锐，能做出最好的选择']
+            keywords: ['贵人相助、财路开启的吉日', '宇宙的幸运波动以你为中心汇聚', '长久努力发光，好消息将至', '直觉敏锐，能做出最好的选择', '小整理招来大运的一天', '一句话牵起缘分的一天', '核对数字可守住财运的一天', '按自己的速度走，事情自会打开', '长久积累的信任终于发光', '歇得够，才走得更远']
         },
         blessings: [
             '你周围已经形成强大的金色护罩。意外的财富与贵人正在走向你！',
@@ -1833,6 +1972,8 @@ let LANG = 'ko';
 const state = {
     user: null,
     personalSeed: 0,
+    dailySeed: 0,
+    renderedDate: null,
     elements: null,
     minElem: null,
     unlocked: false,
@@ -2518,6 +2659,33 @@ function loadSavedUser() {
 }
 
 /* ----------------------------------------------------------------------------
+   6-1. 날짜 표시 · 시드 해시 유틸 (매일 운세가 바뀌도록)
+   ---------------------------------------------------------------------------- */
+function formatFortuneDate(d) {
+    const w = (C().weekdays && C().weekdays[d.getDay()]) ? C().weekdays[d.getDay()] : '';
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    if (LANG === 'ko') return m + '월 ' + day + '일 (' + w + ')';
+    if (LANG === 'ja') return m + '月' + day + '日(' + w + ')';
+    if (LANG === 'zh') return m + '月' + day + '日(周' + w + ')';
+    return MONTHS_EN[d.getMonth()] + ' ' + day + ' (' + w + ')';
+}
+
+/* 같은 시드라도 항목마다, 날짜마다 다른 결과가 나오도록 32비트 정수 해시를 섞습니다. */
+function seedHash(seed, salt) {
+    let h = Math.imul(((seed | 0) ^ Math.imul(salt | 0, 0x9E3779B1)) | 0, 0x85EBCA6B);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xC2B2AE35);
+    h ^= h >>> 16;
+    return h >>> 0;
+}
+
+function pickFrom(arr, seed, salt) {
+    if (!arr || !arr.length) return '';
+    return arr[seedHash(seed, salt) % arr.length];
+}
+
+/* ----------------------------------------------------------------------------
    7. 사주 결과 렌더링
    ---------------------------------------------------------------------------- */
 function renderSajuResult(user) {
@@ -2554,8 +2722,12 @@ function renderSajuResult(user) {
     $('resultSajuPillar').textContent = t('result.pillar', { stem: todayStem, branch: todayBranch });
 
     const personalSeed = userYear * 7 + userMonth * 13 + userDay * 19 + timeVal * 3;
-    const dailyCombinedSeed = personalSeed + dateSeed;
+    /* 예전에는 단순 합(personalSeed + dateSeed)이라 날짜가 바뀌어도 비슷한 문장이 반복됐습니다.
+       소수를 곱해 자릿수를 분리한 뒤, 항목별로 해시(salt)를 섞어 매일 다른 조합이 나오게 합니다. */
+    const dailyCombinedSeed = (personalSeed * 7919 + dateSeed * 104729) % 4294967296;
     state.personalSeed = personalSeed;
+    state.dailySeed = dailyCombinedSeed;
+    state.renderedDate = todayKey();
 
     const counts = [
         (personalSeed % 3) + 1,
@@ -2595,15 +2767,18 @@ function renderSajuResult(user) {
             '</div>';
     }).join('');
 
-    const score = 86 + (((dailyCombinedSeed % 14) + 14) % 14);
+    if ($('fortuneDateText')) $('fortuneDateText').textContent = t('result.today', { date: formatFortuneDate(today) });
+
+    const score = 86 + (seedHash(dailyCombinedSeed, 3) % 14);
     $('fortuneScoreText').textContent = t('result.scoreUnit', { n: score });
 
     const F = C().fortune;
-    $('fortuneKeyword').textContent = F.keywords[((dailyCombinedSeed % F.keywords.length) + F.keywords.length) % F.keywords.length];
-    $('fortuneOverall').textContent = F.overall[((dailyCombinedSeed % F.overall.length) + F.overall.length) % F.overall.length].split('{name}').join(user.name || '');
-    $('fortuneWealth').textContent = F.wealth[(((dailyCombinedSeed + 1) % F.wealth.length) + F.wealth.length) % F.wealth.length].split('{name}').join(user.name || '');
-    $('fortuneLove').textContent = F.love[(((dailyCombinedSeed + 2) % F.love.length) + F.love.length) % F.love.length].split('{name}').join(user.name || '');
-    $('fortuneHealth').textContent = F.health[((dailyCombinedSeed % F.health.length) + F.health.length) % F.health.length].split('{name}').join(user.name || '');
+    const fillName = (s) => String(s || '').split('{name}').join(user.name || '');
+    $('fortuneKeyword').textContent = pickFrom(F.keywords, dailyCombinedSeed, 11);
+    $('fortuneOverall').textContent = fillName(pickFrom(F.overall, dailyCombinedSeed, 17));
+    $('fortuneWealth').textContent = fillName(pickFrom(F.wealth, dailyCombinedSeed, 23));
+    $('fortuneLove').textContent = fillName(pickFrom(F.love, dailyCombinedSeed, 29));
+    $('fortuneHealth').textContent = fillName(pickFrom(F.health, dailyCombinedSeed, 31));
 
     const fx = C().freeFix[minElem.key];
     $('luckyColorSwatch').style.backgroundColor = minElem.hex;
@@ -2625,6 +2800,27 @@ function renderSajuResult(user) {
     renderCalendar();
     drawTalisman();
     applyUnlockState();
+}
+
+/* 앱을 끄지 않고 날짜가 바뀐 경우(자정을 넘김) 오늘 운세로 다시 그립니다. */
+function refreshFortuneIfNewDay() {
+    if (!state.user) return false;
+    const key = todayKey();
+    if (!state.renderedDate || state.renderedDate === key) return false;
+    renderSajuResult(state.user);
+    showToast(t('result.dailyRefresh', { date: formatFortuneDate(new Date()) }));
+    return true;
+}
+
+function initDailyRefresh() {
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'hidden') refreshFortuneIfNewDay();
+    });
+    window.addEventListener('focus', () => refreshFortuneIfNewDay());
+    window.addEventListener('pageshow', () => refreshFortuneIfNewDay());
+    setInterval(() => {
+        if (document.visibilityState !== 'hidden') refreshFortuneIfNewDay();
+    }, 60000);
 }
 
 /* ----------------------------------------------------------------------------
@@ -3536,6 +3732,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     setLanguage(detectLang(), { persist: false });
     loadSavedUser();
+    initDailyRefresh();
     handleTossRedirect();
 
     if (document.fonts && document.fonts.ready) {
