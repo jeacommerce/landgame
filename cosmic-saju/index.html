@@ -5211,6 +5211,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const n = g.balls.length;
+            for (let pass = 0; pass < 2; pass++) {
             for (let i = 0; i < n; i++) {
                 const a = g.balls[i];
                 if (!a) continue;
@@ -5256,6 +5257,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         b.vy -= ty * vt * 0.05;
                     }
                 }
+            }
             }
         }
 
@@ -5312,7 +5314,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!b || b.merged || b.stage !== a.stage) continue;
                 const dx = b.x - a.x;
                 const dy = b.y - a.y;
-                const rr = (a.r + b.r) * 0.99;
+                // 충돌 해소로 살짝 떨어진 상태에서도 '닿았다'고 보도록 여유를 둡니다.
+                const rr = (a.r + b.r) * 1.02 + 0.6;
                 if (dx * dx + dy * dy > rr * rr) continue;
 
                 a.merged = true;
