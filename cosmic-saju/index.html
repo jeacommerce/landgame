@@ -5372,8 +5372,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (b.age < 45) continue;               // 막 떨어진 구슬은 유예
             if (b.y - b.r < dangerY && b.vy > -1.6) { over = true; break; }
         }
-        if (over) g.warn += 1;
-        else g.warn = Math.max(0, g.warn - 3);
+        // 위험선을 넘은 순간부터 2.2초 남짓 쌓이면 종료.
+        // 잠깐 내려갔다 올라오는 흔들림에 타이머가 쉽게 리셋되지 않도록 감소는 천천히.
+        if (over) g.warn = Math.min(240, g.warn + 1);
+        else g.warn = Math.max(0, g.warn - 0.5);
+        if (stageBox) stageBox.classList.toggle('merge-warn', g.warn > 30);
         if (g.warn > DANGER_LIMIT) gameOver();
     }
 
@@ -5411,6 +5414,7 @@ document.addEventListener('DOMContentLoaded', function () {
         g.comboT = 0;
         g.record = false;
         g.startBest = g.best;
+        if (stageBox) stageBox.classList.remove('merge-warn');
         g.cur = randStage();
         g.next = randStage();
         g.aimX = clampAim(W / 2);
