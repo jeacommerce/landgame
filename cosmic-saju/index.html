@@ -298,6 +298,15 @@
         /* 탭 전환 페이드 */
         .tab-content { animation: tabFade .35s ease; }
         @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* 오행 수박게임 (우주 구슬 합치기) */
+        #mergeCanvas { touch-action: none; -ms-touch-action: none; -webkit-user-select: none; user-select: none; }
+        #mergeStage.merge-warn { animation: mergeWarnPulse 1.1s ease-in-out infinite; }
+        @keyframes mergeWarnPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
+            50% { box-shadow: 0 0 20px 2px rgba(248, 113, 113, .42); }
+        }
+        .merge-evo-dot { display: block; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between relative">
@@ -767,6 +776,69 @@
 
         </section>
 
+        <!-- ================= TAB 4: 오행 수박게임 (우주 구슬 합치기) ================= -->
+        <section id="tab-game" class="tab-content hidden py-1">
+
+            <div class="glass-card rounded-2xl p-3">
+
+                <!-- 제목 · 음소거 · 다시하기 -->
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                    <div class="min-w-0">
+                        <h2 class="font-serif text-[15px] font-bold text-amber-300 leading-tight truncate" data-i18n="game.title">🔮 오행 수박게임</h2>
+                        <p class="text-[10px] text-indigo-200/70 leading-snug mt-0.5 break-keep" data-i18n="game.sub">같은 오행 구슬을 합쳐 황금 우주를 완성하세요</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="mergeMuteBtn" type="button" aria-label="sound" aria-pressed="false"
+                            class="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center active:scale-95 transition">
+                            <i id="mergeMuteIcon" class="fa-solid fa-volume-high text-[11px] text-amber-300"></i>
+                        </button>
+                        <button id="mergeRestartBtn" type="button" aria-label="restart"
+                            class="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center active:scale-95 transition">
+                            <i class="fa-solid fa-rotate-right text-[11px] text-amber-300"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 점수 · 최고기록 · 다음 구슬 -->
+                <div class="grid grid-cols-3 gap-1.5 mb-2">
+                    <div class="rounded-xl bg-cosmic-950/75 border border-white/10 py-1 text-center">
+                        <div class="text-[9px] text-indigo-300/80 leading-none" data-i18n="game.score">점수</div>
+                        <div id="mergeScore" class="font-serif text-sm font-bold text-amber-200 tabular-nums leading-tight mt-0.5">0</div>
+                    </div>
+                    <div class="rounded-xl bg-cosmic-950/75 border border-white/10 py-1 text-center">
+                        <div class="text-[9px] text-indigo-300/80 leading-none" data-i18n="game.best">최고기록</div>
+                        <div id="mergeBest" class="font-serif text-sm font-bold text-indigo-100 tabular-nums leading-tight mt-0.5">0</div>
+                    </div>
+                    <div class="rounded-xl bg-cosmic-950/75 border border-white/10 py-1 flex flex-col items-center">
+                        <div class="text-[9px] text-indigo-300/80 leading-none" data-i18n="game.next">다음 구슬</div>
+                        <canvas id="mergeNextCanvas" width="44" height="44" style="width:22px;height:22px" class="mt-0.5"></canvas>
+                    </div>
+                </div>
+
+                <!-- 진화 순서 바 (한눈에 보는 9단계) -->
+                <div class="rounded-xl bg-cosmic-950/70 border border-white/10 px-1.5 py-1 mb-2">
+                    <div class="text-[9px] text-indigo-300/70 leading-none text-center mb-1" data-i18n="game.evo">구슬 진화 순서</div>
+                    <div id="mergeEvoBar" class="flex items-center justify-center gap-0.5"></div>
+                </div>
+
+                <!-- 게임 무대 -->
+                <div id="mergeStage" class="relative rounded-2xl overflow-hidden border border-amber-400/25 bg-cosmic-950/60">
+                    <canvas id="mergeCanvas" class="block w-full select-none" style="touch-action:none;"></canvas>
+
+                    <div id="mergeOverlay" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-cosmic-950/80 backdrop-blur-sm text-center px-4">
+                        <p class="font-serif text-lg font-bold text-amber-300" data-i18n="game.over.title">게임 오버</p>
+                        <p class="text-[11px] text-indigo-200/80" data-i18n="game.over.sub">구슬이 위험선을 넘었어요</p>
+                        <p class="text-sm text-white/90"><span data-i18n="game.score">점수</span> <span id="mergeOverScore" class="font-bold text-amber-200 tabular-nums">0</span></p>
+                        <p id="mergeOverRecord" class="hidden text-xs text-amber-200 font-bold" data-i18n="game.newRecord">🎉 신기록 달성!</p>
+                        <button id="mergeRestartBtn2" type="button"
+                            class="mt-1 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-cosmic-950 text-xs font-bold shadow-lg shadow-amber-400/30 active:scale-95 transition" data-i18n="game.restart">다시하기</button>
+                    </div>
+                </div>
+
+                <p class="text-[10px] text-indigo-300/60 text-center leading-snug mt-2 break-keep" data-i18n="game.hint">좌우로 드래그해 조준하고 손을 떼면 낙하합니다 · 탭하면 바로 떨어져요</p>
+            </div>
+        </section>
+
         <!-- 앱 하단 정보 · 사업자 정보 · 환불(청약철회) 안내 · 개인정보처리방침 (미니멀 푸터) -->
         <footer class="mt-10 mb-2 px-1 text-center text-[11px] leading-relaxed text-slate-400/70 break-keep">
 
@@ -828,18 +900,22 @@
 
     <!-- 하단 네비게이션 탭 바 -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cosmic-950/85 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
-        <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+        <div class="max-w-md mx-auto grid grid-cols-4 h-16">
             <button onclick="switchTab('charge')" id="nav-charge" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-300 transition">
                 <i class="fa-solid fa-sun text-lg"></i>
-                <span class="text-[11px] font-bold" data-i18n="nav.charge">우주 기운 충전</span>
+                <span class="text-[10px] font-bold whitespace-nowrap" data-i18n="nav.charge">우주 기운 충전</span>
             </button>
             <button onclick="switchTab('saju')" id="nav-saju" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
                 <i class="fa-solid fa-yin-yang text-lg"></i>
-                <span class="text-[11px] font-medium" data-i18n="nav.saju">오늘의 사주운세</span>
+                <span class="text-[10px] font-medium whitespace-nowrap" data-i18n="nav.saju">사주운세</span>
+            </button>
+            <button onclick="switchTab('game')" id="nav-game" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-gem text-lg"></i>
+                <span class="text-[10px] font-medium whitespace-nowrap" data-i18n="nav.game">기운 게임</span>
             </button>
             <button onclick="switchTab('wish')" id="nav-wish" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
                 <i class="fa-solid fa-wand-sparkles text-lg"></i>
-                <span class="text-[11px] font-medium" data-i18n="nav.wish">행운 부적/확언</span>
+                <span class="text-[10px] font-medium whitespace-nowrap" data-i18n="nav.wish">부적·확언</span>
             </button>
         </div>
     </nav>
@@ -883,8 +959,8 @@ const STRINGS = {
         'app.brand': `우주 기운 충전소`,
 
         'nav.charge': `우주 기운 충전`,
-        'nav.saju': `오늘의 사주운세`,
-        'nav.wish': `행운 부적/확언`,
+        'nav.saju': `사주운세`,
+        'nav.wish': `부적·확언`,
 
         'tab1.badge': `✨ 은하 중심부 행운 주파수 동기화 중`,
         'tab1.headline': `우주의 황금빛 기운을<br>당신에게 불어넣으세요`,
@@ -1031,7 +1107,30 @@ const STRINGS = {
         'footer.close': `확인`,
         'footer.termsLink': `이용약관 · Terms of Service`,
         'footer.privacyLink': `개인정보처리방침 · Privacy Policy`,
-        'footer.privacyNote': `입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.`
+        'footer.privacyNote': `입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.`,
+
+        /* 오행 수박게임 (무료 힐링 미니게임 · 결제·포인트 없음) */
+        'nav.game': `기운 게임`,
+        'game.title': `🔮 오행 수박게임`,
+        'game.sub': `같은 오행 구슬을 합쳐 황금 우주를 완성하세요`,
+        'game.score': `점수`,
+        'game.best': `최고기록`,
+        'game.next': `다음 구슬`,
+        'game.evo': `구슬 진화 순서`,
+        'game.hint': `좌우로 드래그해 조준하고 손을 떼면 낙하합니다 · 탭하면 바로 떨어져요`,
+        'game.restart': `다시하기`,
+        'game.over.title': `게임 오버`,
+        'game.over.sub': `구슬이 위험선을 넘었어요`,
+        'game.newRecord': `🎉 신기록 달성!`,
+        'game.s1': `목(木) 구슬`,
+        'game.s2': `화(火) 구슬`,
+        'game.s3': `토(土) 구슬`,
+        'game.s4': `금(金) 구슬`,
+        'game.s5': `수(水) 구슬`,
+        'game.s6': `달 구슬`,
+        'game.s7': `태양 구슬`,
+        'game.s8': `은하 구슬`,
+        'game.s9': `황금 우주 구슬`,
     },
 
     en: {
@@ -1187,7 +1286,30 @@ const STRINGS = {
         'footer.close': `Close`,
         'footer.termsLink': `Terms of Service · 이용약관`,
         'footer.privacyLink': `Privacy Policy · 개인정보처리방침`,
-        'footer.privacyNote': `Your saju details stay on this device only and are never sent to a server.`
+        'footer.privacyNote': `Your saju details stay on this device only and are never sent to a server.`,
+
+        /* Cosmic Merge — free healing mini-game (no payment, no points) */
+        'nav.game': `Cosmic Merge`,
+        'game.title': `🔮 Cosmic Merge`,
+        'game.sub': `Merge matching element orbs and grow them into a Golden Cosmos`,
+        'game.score': `Score`,
+        'game.best': `Best`,
+        'game.next': `Next`,
+        'game.evo': `Orb evolution`,
+        'game.hint': `Drag to aim, release to drop · tap to drop right away`,
+        'game.restart': `Restart`,
+        'game.over.title': `Game Over`,
+        'game.over.sub': `The orbs crossed the danger line`,
+        'game.newRecord': `🎉 New record!`,
+        'game.s1': `Wood orb`,
+        'game.s2': `Fire orb`,
+        'game.s3': `Earth orb`,
+        'game.s4': `Metal orb`,
+        'game.s5': `Water orb`,
+        'game.s6': `Moon orb`,
+        'game.s7': `Sun orb`,
+        'game.s8': `Galaxy orb`,
+        'game.s9': `Golden Cosmos orb`,
     },
 
     ja: {
@@ -1343,7 +1465,30 @@ const STRINGS = {
         'footer.close': `確認`,
         'footer.termsLink': `利用規約 · 이용약관`,
         'footer.privacyLink': `プライバシーポリシー · 개인정보처리방침`,
-        'footer.privacyNote': `入力された四柱の情報はこの端末にのみ保存され、サーバーへ送信されることはありません。`
+        'footer.privacyNote': `入力された四柱の情報はこの端末にのみ保存され、サーバーへ送信されることはありません。`,
+
+        /* 五行ゲーム（無料の癒しミニゲーム） */
+        'nav.game': `五行ゲーム`,
+        'game.title': `🔮 五行ゲーム`,
+        'game.sub': `同じ五行の玉を合わせて黄金の宇宙を育てよう`,
+        'game.score': `スコア`,
+        'game.best': `最高記録`,
+        'game.next': `次の玉`,
+        'game.evo': `玉の進化順`,
+        'game.hint': `左右にドラッグして狙い、離すと落下 · タップですぐ落ちます`,
+        'game.restart': `もう一度`,
+        'game.over.title': `ゲームオーバー`,
+        'game.over.sub': `玉が危険ラインを超えました`,
+        'game.newRecord': `🎉 新記録!`,
+        'game.s1': `木の玉`,
+        'game.s2': `火の玉`,
+        'game.s3': `土の玉`,
+        'game.s4': `金の玉`,
+        'game.s5': `水の玉`,
+        'game.s6': `月の玉`,
+        'game.s7': `太陽の玉`,
+        'game.s8': `銀河の玉`,
+        'game.s9': `黄金宇宙の玉`,
     },
 
     zh: {
@@ -1499,7 +1644,30 @@ const STRINGS = {
         'footer.close': `确认`,
         'footer.termsLink': `使用条款 · 이용약관`,
         'footer.privacyLink': `隐私政策 · 개인정보처리방침`,
-        'footer.privacyNote': `您输入的八字信息仅保存在本设备中，不会发送至服务器。`
+        'footer.privacyNote': `您输入的八字信息仅保存在本设备中，不会发送至服务器。`,
+
+        /* 五行合球（免费治愈小游戏 · 无付费、无积分） */
+        'nav.game': `五行合球`,
+        'game.title': `🔮 五行合球`,
+        'game.sub': `合并相同五行的珠子，养成黄金宇宙`,
+        'game.score': `分数`,
+        'game.best': `最高分`,
+        'game.next': `下一颗`,
+        'game.evo': `珠子进化顺序`,
+        'game.hint': `左右拖动瞄准，松开即落下 · 点击立刻落下`,
+        'game.restart': `重新开始`,
+        'game.over.title': `游戏结束`,
+        'game.over.sub': `珠子越过了警戒线`,
+        'game.newRecord': `🎉 新纪录!`,
+        'game.s1': `木之球`,
+        'game.s2': `火之球`,
+        'game.s3': `土之球`,
+        'game.s4': `金之球`,
+        'game.s5': `水之球`,
+        'game.s6': `月之球`,
+        'game.s7': `太阳之球`,
+        'game.s8': `银河之球`,
+        'game.s9': `黄金宇宙之球`,
     }
 };
 
@@ -4641,6 +4809,851 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+    </script>
+
+    <!-- ===== 오행 수박게임(우주 구슬 합치기) 엔진 ===== -->
+    <script>
+/* ============================================================================
+   오행 수박게임 (Cosmic Merge) — 우주 구슬 합치기
+   - 순수 Canvas 2D + 자체 원형 물리(중력 · 다중 서브스텝 충돌 · 벽/바닥 경계)
+   - 무료 힐링 미니게임: 결제 · 포인트 · 환전 · 사행성 요소 없음
+   ============================================================================ */
+(function () {
+    'use strict';
+
+    const TAU = Math.PI * 2;
+    const R_BASE = [17, 22, 28, 35, 43, 52, 62, 72, 82];
+    const STAGES = [
+        { a: '#effff6', b: '#34c07c', c: '#0e6b45', glow: '#6ee7b7', sym: '木', txt: '#08351f' },
+        { a: '#fff2e8', b: '#f2693a', c: '#8f2410', glow: '#fb7185', sym: '火', txt: '#fff3ea' },
+        { a: '#fff8da', b: '#d9a02a', c: '#7a4f0f', glow: '#fbbf24', sym: '土', txt: '#3f2607' },
+        { a: '#ffffff', b: '#aab6c9', c: '#5d6b80', glow: '#e2e8f0', sym: '金', txt: '#1e2a38' },
+        { a: '#def3ff', b: '#2b6fd4', c: '#0a2350', glow: '#60a5fa', sym: '水', txt: '#eaf6ff' },
+        { a: '#fdfaf2', b: '#c3bdac', c: '#6b6558', glow: '#ece7d8', sym: '月', txt: '#2c2a24' },
+        { a: '#fffce4', b: '#ffb01f', c: '#a4480a', glow: '#fde047', sym: '日', txt: '#5a2b02' },
+        { a: '#f6ecff', b: '#8b5cf6', c: '#33106f', glow: '#c084fc', sym: '銀河', txt: '#f8f0ff' },
+        { a: '#fffbe6', b: '#f0b429', c: '#7a3f00', glow: '#fbbf24', sym: '宇宙', txt: '#3b1f04' }
+    ];
+    const MAX_STAGE = STAGES.length;
+    const DROP_POOL = [1, 1, 2, 2, 3];
+    const GRAV = 0.62;
+    const SUBSTEPS = 4;
+    const MAX_V = 26;
+    const DROP_CD = 20;
+    const DANGER_LIMIT = 135;
+    const BEST_KEY = 'cosmicMergeBest';
+    const MUTE_KEY = 'cosmicMergeMuted';
+
+    const canvas = document.getElementById('mergeCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const stageBox = document.getElementById('mergeStage');
+    const nextCanvas = document.getElementById('mergeNextCanvas');
+    const nctx = nextCanvas ? nextCanvas.getContext('2d') : null;
+    const scoreEl = document.getElementById('mergeScore');
+    const bestEl = document.getElementById('mergeBest');
+    const overlayEl = document.getElementById('mergeOverlay');
+    const overScoreEl = document.getElementById('mergeOverScore');
+    const overRecordEl = document.getElementById('mergeOverRecord');
+    const evoBar = document.getElementById('mergeEvoBar');
+    const muteBtn = document.getElementById('mergeMuteBtn');
+    const muteIcon = document.getElementById('mergeMuteIcon');
+    const restartBtns = [
+        document.getElementById('mergeRestartBtn'),
+        document.getElementById('mergeRestartBtn2')
+    ].filter(Boolean);
+
+    let W = 320, H = 340, DPR = 1, k = 1, dangerY = 80;
+    let raf = 0, running = false, muted = false;
+    let bgN1 = null, bgN2 = null;
+
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+
+    const g = {
+        balls: [], parts: [], floats: [], stars: [],
+        score: 0, best: 0, startBest: 0, over: false,
+        cur: 1, next: 1, cd: 0, warn: 0,
+        combo: 0, comboT: 0,
+        aimX: 160, dragging: false, aimOn: false,
+        record: false, time: 0
+    };
+    try { g.best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) {}
+
+    /* ---------------------------------------------------------------- 오디오 */
+    let actx = null;
+    function ensureAudio() {
+        if (muted) return null;
+        try {
+            if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+            if (actx.state === 'suspended') actx.resume();
+            return actx;
+        } catch (e) { return null; }
+    }
+    function tone(freq, dur, type, vol, delay, slideTo) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+            const t0 = ac.currentTime + (delay || 0);
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(Math.max(30, freq), t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.014);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.05);
+        } catch (e) {}
+    }
+    function sfxDrop() { tone(300, 0.1, 'sine', 0.05, 0, 170); }
+    function sfxMerge(stage) {
+        const f = 300 * Math.pow(1.11, stage - 1);
+        tone(f, 0.55, 'sine', 0.085);
+        tone(f * 2, 0.36, 'triangle', 0.038);
+        tone(f * 3, 0.24, 'sine', 0.016);
+    }
+    function sfxBonus() {
+        for (let i = 0; i < 5; i++) tone(540 * Math.pow(1.19, i), 0.5, 'triangle', 0.045, i * 0.07);
+    }
+    function sfxOver() {
+        tone(340, 0.5, 'sine', 0.08, 0, 170);
+        tone(260, 0.6, 'sine', 0.06, 0.15, 120);
+        tone(170, 0.9, 'sine', 0.05, 0.32, 80);
+    }
+
+    /* -------------------------------------------------------------- 기본 유틸 */
+    function randStage() { return DROP_POOL[(Math.random() * DROP_POOL.length) | 0]; }
+    function stageR(stage) { return R_BASE[stage - 1] * k; }
+    function clampAim(x) {
+        const r = stageR(g.cur);
+        const v = (typeof x === 'number' && isFinite(x)) ? x : W / 2;
+        return Math.max(r + 3, Math.min(W - r - 3, v));
+    }
+    function makeBall(x, y, stage, vx, vy, pop) {
+        return {
+            x: x, y: y, vx: vx || 0, vy: vy || 0,
+            r: stageR(stage), stage: stage,
+            age: 0, merged: false,
+            rot: Math.random() * TAU,
+            rotV: (Math.random() - 0.5) * 0.02,
+            pop: (typeof pop === 'number') ? pop : 1
+        };
+    }
+
+    /* -------------------------------------------------------------- 그리기 */
+    function drawBall(c, x, y, r, stage, sc, mini, rot) {
+        const s = STAGES[stage - 1];
+        if (!s) return;
+        const rr = r * (typeof sc === 'number' ? sc : 1);
+        if (rr <= 0.4) return;
+        c.save();
+
+        if (!mini) {
+            c.shadowColor = s.glow;
+            c.shadowBlur = rr * 0.55;
+        }
+        const grad = c.createRadialGradient(x - rr * 0.36, y - rr * 0.42, rr * 0.07, x, y, rr * 1.03);
+        grad.addColorStop(0, s.a);
+        grad.addColorStop(0.52, s.b);
+        grad.addColorStop(1, s.c);
+        c.beginPath();
+        c.arc(x, y, rr, 0, TAU);
+        c.fillStyle = grad;
+        c.fill();
+        c.shadowBlur = 0;
+
+        // 테두리
+        c.beginPath();
+        c.arc(x, y, rr * 0.955, 0, TAU);
+        c.lineWidth = Math.max(0.7, rr * 0.06);
+        c.strokeStyle = stage >= 7 ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.42)';
+        c.stroke();
+
+        // 상위 구슬의 궤도 링
+        if (stage >= 6) {
+            c.save();
+            c.translate(x, y);
+            c.rotate((rot || 0) * 1.4);
+            c.beginPath();
+            c.ellipse(0, 0, rr * 1.24, rr * 0.5, 0, 0, TAU);
+            c.strokeStyle = 'rgba(255,255,255,0.34)';
+            c.lineWidth = Math.max(0.5, rr * 0.032);
+            c.stroke();
+            c.restore();
+        }
+
+        // 유리 같은 하이라이트
+        c.beginPath();
+        c.ellipse(x - rr * 0.3, y - rr * 0.38, rr * 0.3, rr * 0.19, -0.6, 0, TAU);
+        c.fillStyle = 'rgba(255,255,255,0.5)';
+        c.fill();
+
+        // 단계 심볼
+        const sym = s.sym || '';
+        const fs = rr * (sym.length > 1 ? 0.6 : 1.0);
+        c.font = '700 ' + fs.toFixed(1) + 'px "Noto Serif KR", "Noto Sans KR", serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = s.txt;
+        c.globalAlpha = 0.94;
+        c.fillText(sym, x, y + rr * 0.04);
+        c.globalAlpha = 1;
+
+        // 최종 단계 반짝임
+        if (stage === MAX_STAGE && !mini) {
+            for (let i = 0; i < 4; i++) {
+                const ang = (rot || 0) * 2 + (i * TAU) / 4;
+                const sx = x + Math.cos(ang) * rr * 0.62;
+                const sy = y + Math.sin(ang) * rr * 0.62;
+                c.fillStyle = 'rgba(255,255,255,0.9)';
+                c.beginPath();
+                c.arc(sx, sy, Math.max(0.8, rr * 0.05), 0, TAU);
+                c.fill();
+            }
+        }
+        c.restore();
+    }
+
+    function buildBackground() {
+        g.stars = [];
+        const count = Math.max(24, Math.round((W * H) / 4500));
+        for (let i = 0; i < count; i++) {
+            g.stars.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: Math.random() * 1.2 + 0.3,
+                a: Math.random() * 0.55 + 0.15,
+                tw: Math.random() * TAU,
+                sp: Math.random() * 0.03 + 0.006
+            });
+        }
+        bgN1 = ctx.createRadialGradient(W * 0.2, H * 0.12, 0, W * 0.2, H * 0.12, Math.max(W, H) * 0.85);
+        bgN1.addColorStop(0, 'rgba(124,58,237,0.30)');
+        bgN1.addColorStop(1, 'rgba(124,58,237,0)');
+        bgN2 = ctx.createRadialGradient(W * 0.82, H * 0.88, 0, W * 0.82, H * 0.88, Math.max(W, H) * 0.7);
+        bgN2.addColorStop(0, 'rgba(245,158,11,0.16)');
+        bgN2.addColorStop(1, 'rgba(245,158,11,0)');
+    }
+
+    function drawBackground() {
+        ctx.save();
+        ctx.fillStyle = '#070518';
+        ctx.fillRect(0, 0, W, H);
+        if (bgN1) { ctx.fillStyle = bgN1; ctx.fillRect(0, 0, W, H); }
+        if (bgN2) { ctx.fillStyle = bgN2; ctx.fillRect(0, 0, W, H); }
+        for (let i = 0; i < g.stars.length; i++) {
+            const s = g.stars[i];
+            const tw = 0.45 + 0.55 * Math.abs(Math.sin(s.tw + g.time * s.sp));
+            ctx.globalAlpha = s.a * tw;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, TAU);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(196,181,253,0.13)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0.5, 0);
+        ctx.lineTo(0.5, H);
+        ctx.moveTo(W - 0.5, 0);
+        ctx.lineTo(W - 0.5, H);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawDangerLine() {
+        const warnA = g.warn > 0 ? 0.32 + 0.55 * Math.min(1, g.warn / 70) : 0.2;
+        ctx.save();
+        ctx.setLineDash([5, 6]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(248,113,113,' + warnA.toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(248,113,113,0.85)';
+        ctx.shadowBlur = g.warn > 0 ? 14 : 4;
+        ctx.beginPath();
+        ctx.moveTo(0, dangerY);
+        ctx.lineTo(W, dangerY);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawAim() {
+        const r = stageR(g.cur);
+        const y = r + 8;
+        ctx.save();
+        const grad = ctx.createLinearGradient(0, y + r, 0, H);
+        grad.addColorStop(0, 'rgba(253,224,71,0.55)');
+        grad.addColorStop(1, 'rgba(253,224,71,0.02)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 7]);
+        ctx.beginPath();
+        ctx.moveTo(g.aimX, y + r);
+        ctx.lineTo(g.aimX, H - 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const bob = Math.sin(g.time * 0.07) * 1.5;
+        drawBall(ctx, g.aimX, y + bob, r, g.cur, 1, false, 0);
+        ctx.restore();
+    }
+
+    function drawParticles() {
+        if (!g.parts.length) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < g.parts.length; i++) {
+            const p = g.parts[i];
+            const a = Math.max(0, p.life / p.max);
+            ctx.globalAlpha = a;
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * (0.4 + a * 0.9), 0, TAU);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawFloats() {
+        if (!g.floats.length) return;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 13px "Noto Sans KR", sans-serif';
+        for (let i = 0; i < g.floats.length; i++) {
+            const f = g.floats[i];
+            const a = Math.min(1, f.life / 26);
+            ctx.globalAlpha = a;
+            ctx.fillStyle = f.color;
+            ctx.shadowColor = 'rgba(0,0,0,0.9)';
+            ctx.shadowBlur = 6;
+            ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.restore();
+    }
+
+    function drawWarnVignette() {
+        if (g.warn <= 8) return;
+        const a = Math.min(0.5, g.warn / (DANGER_LIMIT * 1.6));
+        const gr = ctx.createLinearGradient(0, 0, 0, dangerY + 40);
+        gr.addColorStop(0, 'rgba(248,113,113,' + a.toFixed(3) + ')');
+        gr.addColorStop(1, 'rgba(248,113,113,0)');
+        ctx.save();
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, W, dangerY + 40);
+        ctx.restore();
+    }
+
+    function render() {
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        drawBackground();
+        drawDangerLine();
+        for (let i = 0; i < g.balls.length; i++) {
+            const b = g.balls[i];
+            drawBall(ctx, b.x, b.y, b.r, b.stage, b.pop, false, b.rot);
+        }
+        if (!g.over && g.cd <= 0 && g.aimOn) drawAim();
+        drawParticles();
+        drawFloats();
+        drawWarnVignette();
+    }
+
+    function drawNext() {
+        if (!nctx || !nextCanvas) return;
+        const d = 44;
+        nctx.setTransform(1, 0, 0, 1, 0, 0);
+        nctx.clearRect(0, 0, d, d);
+        const stage = g.next || 1;
+        const r = 8 + stage * 0.95;
+        drawBall(nctx, d / 2, d / 2, r, stage, 1, true, 0);
+    }
+
+    /* -------------------------------------------------------------- 물리 엔진 */
+    function stepPhysics() {
+        const dt = 1 / SUBSTEPS;
+        const gs = GRAV * k;
+        for (let s = 0; s < SUBSTEPS; s++) {
+            for (let i = 0; i < g.balls.length; i++) {
+                const b = g.balls[i];
+                b.vy += gs * dt;
+                if (b.vy > MAX_V) b.vy = MAX_V;
+                b.x += b.vx * dt;
+                b.y += b.vy * dt;
+                b.rot += b.rotV * dt;
+                b.age += dt;
+
+                if (b.x - b.r < 0) {
+                    b.x = b.r;
+                    if (b.vx < 0) b.vx = -b.vx * 0.35;
+                } else if (b.x + b.r > W) {
+                    b.x = W - b.r;
+                    if (b.vx > 0) b.vx = -b.vx * 0.35;
+                }
+                if (b.y + b.r > H) {
+                    b.y = H - b.r;
+                    if (b.vy > 0) {
+                        b.vy = -b.vy * 0.2;
+                        if (Math.abs(b.vy) < 0.7) b.vy = 0;
+                    }
+                    b.vx *= 0.9;
+                }
+                if (b.y - b.r < -80) {
+                    b.y = -80 + b.r;
+                    if (b.vy < 0) b.vy = 0;
+                }
+            }
+
+            const n = g.balls.length;
+            for (let i = 0; i < n; i++) {
+                const a = g.balls[i];
+                if (!a) continue;
+                for (let j = i + 1; j < n; j++) {
+                    const b = g.balls[j];
+                    if (!b) continue;
+                    let dx = b.x - a.x;
+                    let dy = b.y - a.y;
+                    const rr = a.r + b.r;
+                    let d2 = dx * dx + dy * dy;
+                    if (d2 >= rr * rr) continue;
+                    let d = Math.sqrt(d2);
+                    if (d < 0.001) { dx = 0.01; dy = -0.02; d = 0.022; }
+                    const nx = dx / d;
+                    const ny = dy / d;
+                    const overlap = rr - d;
+                    const ma = a.r * a.r;
+                    const mb = b.r * b.r;
+                    const tm = ma + mb;
+                    const wa = mb / tm;
+                    const wb = ma / tm;
+                    a.x -= nx * overlap * wa * 0.86;
+                    a.y -= ny * overlap * wa * 0.86;
+                    b.x += nx * overlap * wb * 0.86;
+                    b.y += ny * overlap * wb * 0.86;
+
+                    const rvx = b.vx - a.vx;
+                    const rvy = b.vy - a.vy;
+                    const vn = rvx * nx + rvy * ny;
+                    if (vn < 0) {
+                        const e = 0.08;
+                        const imp = (-(1 + e) * vn) / (1 / ma + 1 / mb);
+                        a.vx -= (imp / ma) * nx;
+                        a.vy -= (imp / ma) * ny;
+                        b.vx += (imp / mb) * nx;
+                        b.vy += (imp / mb) * ny;
+                        const tx = -ny;
+                        const ty = nx;
+                        const vt = rvx * tx + rvy * ty;
+                        a.vx += tx * vt * 0.05;
+                        a.vy += ty * vt * 0.05;
+                        b.vx -= tx * vt * 0.05;
+                        b.vy -= ty * vt * 0.05;
+                    }
+                }
+            }
+        }
+
+        for (let i = 0; i < g.balls.length; i++) {
+            const b = g.balls[i];
+            if (b.pop < 1) b.pop = Math.min(1, b.pop + 0.14);
+        }
+    }
+
+    function burst(x, y, color, count, stage) {
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * TAU;
+            const sp = Math.random() * 3.1 + 0.7 + stage * 0.12;
+            g.parts.push({
+                x: x, y: y,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp - 1.3,
+                r: Math.random() * 2.3 + 0.7,
+                life: 34 + Math.random() * 28,
+                max: 62,
+                color: color
+            });
+        }
+    }
+
+    function updateFx() {
+        for (let i = g.parts.length - 1; i >= 0; i--) {
+            const p = g.parts[i];
+            p.vy += 0.055;
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 1;
+            if (p.life <= 0) g.parts.splice(i, 1);
+        }
+        for (let i = g.floats.length - 1; i >= 0; i--) {
+            const f = g.floats[i];
+            f.y -= 0.55;
+            f.life -= 1;
+            if (f.life <= 0) g.floats.splice(i, 1);
+        }
+    }
+
+    function resolveMerges() {
+        const list = g.balls;
+        const n = list.length;
+        let changed = false;
+        for (let i = 0; i < n; i++) {
+            const a = list[i];
+            if (!a || a.merged) continue;
+            for (let j = i + 1; j < n; j++) {
+                const b = list[j];
+                if (!b || b.merged || b.stage !== a.stage) continue;
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const rr = (a.r + b.r) * 0.99;
+                if (dx * dx + dy * dy > rr * rr) continue;
+
+                a.merged = true;
+                b.merged = true;
+                changed = true;
+
+                const mx = (a.x + b.x) / 2;
+                const my = (a.y + b.y) / 2;
+                const childStage = a.stage + 1;
+                g.combo = (g.comboT > 0) ? g.combo + 1 : 1;
+                g.comboT = 72;
+
+                if (childStage > MAX_STAGE) {
+                    // 황금 우주 2개 → 보너스 + 화려한 별빛 후 소멸
+                    g.score += 500;
+                    g.floats.push({ x: mx, y: my, text: '+500 ✨', life: 70, color: '#fde047' });
+                    burst(mx, my, '#fde047', 46, 12);
+                    burst(mx, my, '#c084fc', 26, 10);
+                    burst(mx, my, '#ffffff', 18, 8);
+                    sfxBonus();
+                    continue;
+                }
+
+                const child = makeBall(mx, my, childStage,
+                    (a.vx + b.vx) * 0.25,
+                    (a.vy + b.vy) * 0.25 - 1.1,
+                    0.3);
+                list.push(child);
+
+                const base = 20 + (childStage - 2) * 15;
+                const mult = Math.min(g.combo, 5);
+                const pts = base * mult;
+                g.score += pts;
+                g.floats.push({
+                    x: mx, y: my,
+                    text: '+' + pts + (mult > 1 ? ' ×' + mult : ''),
+                    life: 58,
+                    color: STAGES[childStage - 1].glow
+                });
+                burst(mx, my, STAGES[childStage - 1].glow, 12 + childStage * 3, childStage);
+                sfxMerge(childStage);
+            }
+        }
+        if (changed) {
+            g.balls = g.balls.filter(function (b) { return !b.merged; });
+            updateHud();
+        }
+    }
+
+    function updateDanger() {
+        let over = false;
+        for (let i = 0; i < g.balls.length; i++) {
+            const b = g.balls[i];
+            if (b.age < 45) continue;               // 막 떨어진 구슬은 유예
+            if (b.y - b.r < dangerY && b.vy > -1.6) { over = true; break; }
+        }
+        if (over) g.warn += 1;
+        else g.warn = Math.max(0, g.warn - 3);
+        if (g.warn > DANGER_LIMIT) gameOver();
+    }
+
+    /* -------------------------------------------------------------- 게임 상태 */
+    function updateHud() {
+        // 최고기록은 플레이 중에도 바로 갱신합니다.
+        if (g.score > g.best) {
+            g.best = g.score;
+            try { localStorage.setItem(BEST_KEY, String(g.best)); } catch (e) {}
+        }
+        if (scoreEl) scoreEl.textContent = String(g.score);
+        if (bestEl) bestEl.textContent = String(g.best);
+    }
+
+    function gameOver() {
+        if (g.over) return;
+        g.over = true;
+        g.record = g.score > 0 && g.score > g.startBest;
+        updateHud();
+        if (overScoreEl) overScoreEl.textContent = String(g.score);
+        if (overRecordEl) overRecordEl.classList.toggle('hidden', !g.record);
+        if (overlayEl) overlayEl.classList.remove('hidden');
+        sfxOver();
+    }
+
+    function restart() {
+        g.balls = [];
+        g.parts = [];
+        g.floats = [];
+        g.score = 0;
+        g.over = false;
+        g.cd = 0;
+        g.warn = 0;
+        g.combo = 0;
+        g.comboT = 0;
+        g.record = false;
+        g.startBest = g.best;
+        g.cur = randStage();
+        g.next = randStage();
+        g.aimX = clampAim(W / 2);
+        if (overlayEl) overlayEl.classList.add('hidden');
+        if (overRecordEl) overRecordEl.classList.add('hidden');
+        updateHud();
+        drawNext();
+        render();
+    }
+
+    function drop() {
+        if (g.over || g.cd > 0) return;
+        const stage = g.cur;
+        const r = stageR(stage);
+        const x = clampAim(g.aimX);
+        g.balls.push(makeBall(x, r + 8, stage, 0, 1.6, 1));
+        sfxDrop();
+        g.cd = DROP_CD;
+        g.cur = g.next;
+        g.next = randStage();
+        g.aimX = clampAim(g.aimX);
+        drawNext();
+    }
+
+    function loop() {
+        if (!running) return;
+        g.time += 1;
+        stepPhysics();
+        if (!g.over) {
+            resolveMerges();
+            updateDanger();
+            if (g.cd > 0) g.cd -= 1;
+            if (g.comboT > 0) {
+                g.comboT -= 1;
+                if (g.comboT === 0) g.combo = 0;
+            }
+        }
+        updateFx();
+        render();
+        raf = requestAnimationFrame(loop);
+    }
+
+    /* -------------------------------------------------------------- 입력 */
+    function localX(e) {
+        const rect = canvas.getBoundingClientRect();
+        return (e.clientX - rect.left) * (W / (rect.width || W));
+    }
+
+    function bindInput() {
+        canvas.addEventListener('pointerdown', function (e) {
+            if (g.over) return;
+            e.preventDefault();
+            ensureAudio();
+            g.dragging = true;
+            g.aimOn = true;
+            g.aimX = clampAim(localX(e));
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }, { passive: false });
+
+        canvas.addEventListener('pointermove', function (e) {
+            if (!g.dragging) return;
+            e.preventDefault();
+            g.aimX = clampAim(localX(e));
+        }, { passive: false });
+
+        function endPointer(e) {
+            if (!g.dragging) return;
+            g.dragging = false;
+            if (e && typeof e.clientX === 'number' && e.type !== 'pointercancel') {
+                g.aimX = clampAim(localX(e));
+            }
+            drop();
+        }
+        canvas.addEventListener('pointerup', endPointer);
+        canvas.addEventListener('pointercancel', endPointer);
+        canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+
+    /* -------------------------------------------------------------- 크기/수명 */
+    function resize() {
+        const rect = stageBox ? stageBox.getBoundingClientRect() : null;
+        let w = rect && rect.width ? Math.floor(rect.width) : 0;
+        if (!w || w < 120) w = Math.min(392, window.innerWidth - 56);
+        W = Math.max(220, w);
+
+        // 실제 화면에서 캔버스 위쪽 위치를 재서 남은 높이에 맞춥니다.
+        // (하단 고정 네비 64px + 힌트 문구 자리 28px 확보)
+        const cvTop = canvas.getBoundingClientRect().top;
+        let avail;
+        if (cvTop > 40 && cvTop < window.innerHeight - 120) {
+            avail = window.innerHeight - cvTop - 92;
+        } else {
+            avail = window.innerHeight - 268;
+        }
+        H = Math.floor(Math.max(240, Math.min(432, avail)));
+        if (!isFinite(H) || H < 200) H = 340;
+
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width = '100%';
+        canvas.style.height = H + 'px';
+
+        k = Math.max(0.7, Math.min(1.15, W / 400));
+
+        for (let i = 0; i < g.balls.length; i++) {
+            const b = g.balls[i];
+            b.r = stageR(b.stage);
+            b.x = Math.max(b.r, Math.min(W - b.r, b.x));
+            b.y = Math.min(H - b.r, Math.max(b.y, b.r));
+        }
+
+        dangerY = Math.max(62, Math.min(98, H * 0.23));
+        buildBackground();
+        g.aimX = clampAim(g.aimX);
+        if (nextCanvas) { nextCanvas.width = 44; nextCanvas.height = 44; }
+        drawNext();
+        render();
+    }
+
+    function isGameTab() {
+        const sec = document.getElementById('tab-game');
+        return !!sec && !sec.classList.contains('hidden');
+    }
+
+    function enter() {
+        g.aimOn = true;
+        resize();
+        if (!running) {
+            running = true;
+            raf = requestAnimationFrame(loop);
+        }
+    }
+
+    function leave() {
+        running = false;
+        g.dragging = false;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+    }
+
+    /* -------------------------------------------------------------- 다국어/Init */
+    function onLanguage() {
+        if (typeof t !== 'function') return;
+        if (evoBar) {
+            const dots = evoBar.querySelectorAll('canvas[data-stage]');
+            for (let i = 0; i < dots.length; i++) {
+                const idx = parseInt(dots[i].dataset.stage, 10);
+                const label = t('game.s' + idx);
+                dots[i].setAttribute('aria-label', label);
+                dots[i].title = label;
+            }
+        }
+        drawNext();
+        updateHud();
+        if (g.over && overScoreEl) overScoreEl.textContent = String(g.score);
+    }
+
+    function updateMuteUi() {
+        if (muteIcon) {
+            muteIcon.className = muted
+                ? 'fa-solid fa-volume-xmark text-[11px] text-indigo-400'
+                : 'fa-solid fa-volume-high text-[11px] text-amber-300';
+        }
+        if (muteBtn) muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    }
+
+    function buildEvoBar() {
+        if (!evoBar) return;
+        evoBar.innerHTML = '';
+        for (let i = 1; i <= MAX_STAGE; i++) {
+            if (i > 1) {
+                const sep = document.createElement('span');
+                sep.className = 'text-[9px] text-indigo-400/40 leading-none shrink-0';
+                sep.textContent = '›';
+                evoBar.appendChild(sep);
+            }
+            const cv = document.createElement('canvas');
+            cv.width = 44;
+            cv.height = 44;
+            cv.className = 'shrink-0';
+            cv.style.width = '22px';
+            cv.style.height = '22px';
+            cv.dataset.stage = String(i);
+            const c = cv.getContext('2d');
+            drawBall(c, 22, 22, 10.6, i, 1, true, 0);
+            evoBar.appendChild(cv);
+        }
+    }
+
+    function init() {
+        buildEvoBar();
+        if (nextCanvas) { nextCanvas.width = 44; nextCanvas.height = 44; }
+        updateMuteUi();
+        bindInput();
+        restart();
+
+        if (muteBtn) {
+            muteBtn.addEventListener('click', function () {
+                muted = !muted;
+                try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+                if (!muted) {
+                    ensureAudio();
+                    tone(660, 0.16, 'sine', 0.06);
+                }
+                updateMuteUi();
+            });
+        }
+        restartBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () { ensureAudio(); restart(); });
+        });
+
+        window.addEventListener('resize', function () {
+            if (isGameTab()) resize();
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) leave();
+            else if (isGameTab()) enter();
+        });
+
+        if (isGameTab()) enter();
+    }
+
+    /* 메인 앱의 탭 전환 · 언어 전환에 연결 (기존 동작은 그대로 유지) */
+    const baseSwitchTab = window.switchTab;
+    if (typeof baseSwitchTab === 'function') {
+        window.switchTab = function (name) {
+            baseSwitchTab(name);
+            if (name === 'game') enter();
+            else leave();
+        };
+    }
+    const baseSetLanguage = window.setLanguage;
+    if (typeof baseSetLanguage === 'function') {
+        window.setLanguage = function (lang, opts) {
+            baseSetLanguage(lang, opts);
+            try { onLanguage(); } catch (e) {}
+        };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
     </script>
 
     <!-- PWA 서비스 워커 등록 (이 앱 폴더 범위에서만 동작) -->
