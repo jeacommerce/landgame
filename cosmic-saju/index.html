@@ -5502,7 +5502,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             avail = window.innerHeight - 268;
         }
-        H = Math.floor(Math.max(240, Math.min(432, avail)));
+        H = Math.floor(Math.max(240, Math.min(380, avail)));
         if (!isFinite(H) || H < 200) H = 340;
 
         DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -5511,7 +5511,7 @@ document.addEventListener('DOMContentLoaded', function () {
         canvas.style.width = '100%';
         canvas.style.height = H + 'px';
 
-        k = Math.max(0.7, Math.min(1.15, W / 400));
+        k = Math.max(0.72, Math.min(1.12, W / 360));
 
         for (let i = 0; i < g.balls.length; i++) {
             const b = g.balls[i];
@@ -5520,7 +5520,7 @@ document.addEventListener('DOMContentLoaded', function () {
             b.y = Math.min(H - b.r, Math.max(b.y, b.r));
         }
 
-        dangerY = Math.max(62, Math.min(98, H * 0.23));
+        dangerY = Math.max(58, Math.min(82, H * 0.2));
         buildBackground();
         g.aimX = clampAim(g.aimX);
         if (nextCanvas) { nextCanvas.width = 44; nextCanvas.height = 44; }
