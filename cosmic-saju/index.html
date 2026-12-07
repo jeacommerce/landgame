@@ -34,8 +34,8 @@
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Toss Payments JavaScript SDK v2 (결제창) -->
-    <script src="https://js.tosspayments.com/v2/standard"></script>
+    <!-- PortOne(포트원) 브라우저 SDK v2 — 이지페이(KICC) 테스트 결제창 -->
+    <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
 
     <script>
         tailwind.config = {
@@ -715,7 +715,7 @@
                     <button id="openPayBtn" type="button" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-cosmic-950 font-bold text-[13px] leading-snug break-keep shadow-[0_10px_30px_rgba(245,208,97,.35)] hover:brightness-105 active:scale-[.99] transition" data-i18n="pay.cta">
                         ✨ ₩990으로 부족한 기운 채우기 (심층 개운 처방 열기)
                     </button>
-                    <p class="text-center text-[10px] text-indigo-300/70" data-i18n="pay.ctaNote">토스페이먼츠 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.</p>
+                    <p class="text-center text-[10px] text-indigo-300/70" data-i18n="pay.ctaNote">포트원(PortOne) 이지페이(KICC) 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.</p>
                 </div>
 
             </div>
@@ -887,7 +887,7 @@
         <span id="toastText"></span>
     </div>
 
-    <!-- 결제 결과 안내 배너 (토스페이먼츠 successUrl/failUrl 복귀) -->
+    <!-- 결제 결과 안내 배너 (포트원 redirectUrl 복귀) -->
     <div id="payResultBanner" class="fixed inset-x-0 top-0 z-[85] hidden px-3 pt-3">
         <div id="payResultBannerInner" class="max-w-md mx-auto rounded-2xl border px-4 py-3 shadow-2xl flex items-start gap-2.5 bg-[#0b091e]/95 border-amber-400/50">
             <i id="payResultBannerIcon" class="fa-solid fa-circle-check text-amber-300 text-sm mt-0.5"></i>
@@ -1034,7 +1034,7 @@ const STRINGS = {
         'pay.talismanSub': `아래 버튼으로 스마트폰 배경화면(PNG)으로 저장하세요`,
         'pay.save': `📱 배경화면으로 저장 (PNG)`,
         'pay.cta': `✨ ₩990으로 부족한 기운 채우기 (심층 개운 처방 열기)`,
-        'pay.ctaNote': `토스페이먼츠 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.`,
+        'pay.ctaNote': `포트원(PortOne) 이지페이(KICC) 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.`,
         'pay.orderName': `심층 개운 처방 (오늘 하루)`,
         'pay.guestName': `우주 기운 고객`,
         'pay.opening': `결제창 여는 중...`,
@@ -1213,7 +1213,7 @@ const STRINGS = {
         'pay.talismanSub': `Save it as a phone wallpaper (PNG) with the button below`,
         'pay.save': `📱 Save as wallpaper (PNG)`,
         'pay.cta': `✨ Fill the missing energy for $0.99 (open the deep prescription)`,
-        'pay.ctaNote': `Opens the Toss Payments test checkout — no real charge is made.`,
+        'pay.ctaNote': `Opens the PortOne (KICC EasyPay) test checkout — no real charge is made.`,
         'pay.orderName': `Deep fortune prescription (today)`,
         'pay.guestName': `Cosmic guest`,
         'pay.opening': `Opening checkout...`,
@@ -1392,7 +1392,7 @@ const STRINGS = {
         'pay.talismanSub': `下のボタンでスマホ壁紙（PNG）として保存できます`,
         'pay.save': `📱 壁紙として保存（PNG）`,
         'pay.cta': `✨ ¥150で足りない気を満たす（深層開運処方を開く）`,
-        'pay.ctaNote': `Toss Paymentsのテスト決済画面が開きます。実際の請求は発生しません。`,
+        'pay.ctaNote': `PortOne（KICCイージーペイ）のテスト決済画面が開きます。実際の請求は発生しません。`,
         'pay.orderName': `深層開運処方（今日一日）`,
         'pay.guestName': `宇宙のゲスト`,
         'pay.opening': `決済画面を開いています…`,
@@ -1571,7 +1571,7 @@ const STRINGS = {
         'pay.talismanSub': `点击下方按钮保存为手机壁纸（PNG）`,
         'pay.save': `📱 保存为壁纸（PNG）`,
         'pay.cta': `✨ 支付 ¥7 补足缺失之气（打开深度开运处方）`,
-        'pay.ctaNote': `将打开 Toss Payments 测试支付窗口 · 不会产生真实扣款。`,
+        'pay.ctaNote': `将打开 PortOne（KICC 便捷支付）测试支付窗口 · 不会产生真实扣款。`,
         'pay.orderName': `深度开运处方（今日一天）`,
         'pay.guestName': `宇宙客人`,
         'pay.opening': `正在打开支付窗口…`,
@@ -4479,26 +4479,40 @@ function applyUnlockState() {
 }
 
 /* ----------------------------------------------------------------------------
-   10. 결제 — 토스페이먼츠 v2 JavaScript SDK (테스트 결제창)
+   10. 결제 — 포트원(PortOne) 브라우저 SDK v2 · 이지페이(KICC) 테스트 결제창
    ---------------------------------------------------------------------------- */
-// 토스페이먼츠 공개 테스트 클라이언트 키 (테스트 결제 전용 — 실제 청구 없음)
-// 실제 상점 키로 바꿀 때는 개발자센터 > API 키 > API 개별 연동 키(결제창) 의 test_ck_… / live_ck_… 를 넣습니다.
-const TOSS_CLIENT_KEY = 'test_ck_OEP59LybZ8Byqe2RmGQr6GYo7pRe';
-const TOSS_AMOUNT_KRW = 990;
-let tossPaying = false;
+// 프론트엔드에 넣어도 되는 공개 식별값만 사용합니다. (API Secret 등 서버 키는 절대 넣지 않습니다.)
+// 스토어: 제아커머스 대표상점 / 채널: 테스트 모드 이지페이(KICC) 신모듈(kicc_v2, 공용 테스트 MID T0022470)
+// 이지페이(KICC) 테스트 결제는 실제 출금·승인이 일어나지 않습니다.
+const PORTONE_STORE_ID = 'store-67f81bf6-05c4-4d86-92df-df572d037679';
+const PORTONE_CHANNEL_KEY = 'channel-key-d73027dc-0678-4449-a51f-7d514db02f4a';
+const PAY_AMOUNT_KRW = 990;
+const PAY_RETURN_KEY = 'portoneReturn';
+let portonePaying = false;
 
-function tossCustomerKey() {
-    if (window.TossPayments && TossPayments.ANONYMOUS) return TossPayments.ANONYMOUS;
-    // 비회원 결제용 무작위 customerKey (22자 이상, 특수문자 포함)
-    return 'cosmic-anon-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+function newPaymentId() {
+    // 영문 대소문자·숫자·하이픈·밑줄만, 40자 이내 (포트원 paymentId 규칙)
+    return 'cosmic-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
-function tossOrderId() {
-    return 'cosmic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+function payLocale() {
+    if (LANG === 'ja') return 'JA_JP';
+    if (LANG === 'zh') return 'ZH_CN';
+    if (LANG === 'ko') return 'KO_KR';
+    return 'EN_US';
 }
 
-function payPageUrl(status) {
-    return location.origin + location.pathname + '?tossStatus=' + status;
+// 이지페이(KICC)는 구매자 이름 20바이트 제한이 있어 UTF-8 기준으로 잘라 넘깁니다.
+function truncateBytes(str, maxBytes) {
+    let out = '';
+    let bytes = 0;
+    for (const ch of String(str || '')) {
+        const size = new TextEncoder().encode(ch).length;
+        if (bytes + size > maxBytes) break;
+        out += ch;
+        bytes += size;
+    }
+    return out;
 }
 
 function savedUserName() {
@@ -4509,16 +4523,39 @@ function savedUserName() {
     return '';
 }
 
-async function startTossPayment() {
-    if (tossPaying) return;
+function payReturnUrl() {
+    return location.origin + location.pathname + '?' + PAY_RETURN_KEY + '=1';
+}
+
+/* 결제 성공 처리 — 오늘 하루 심층 처방·부적을 엽니다. */
+function unlockAfterPayment(paymentId, txId) {
+    try {
+        localStorage.setItem('cosmicSajuUnlock', todayKey());
+        localStorage.setItem('cosmicSajuLastPayment', JSON.stringify({
+            paymentId: paymentId || '',
+            txId: txId || '',
+            amount: PAY_AMOUNT_KRW,
+            at: new Date().toISOString()
+        }));
+    } catch (e) {}
+    applyUnlockState();
+    switchTab('saju');
+    showPayResultBanner('success', t('pay.successBanner'));
+    showToast(t('pay.unlockedToast'));
+    const banner = $('unlockedBanner');
+    if (banner) setTimeout(() => banner.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+}
+
+async function startPortonePayment() {
+    if (portonePaying) return;
     const btn = $('openPayBtn');
 
-    if (typeof window.TossPayments !== 'function') {
+    if (!window.PortOne || typeof window.PortOne.requestPayment !== 'function') {
         showPayResultBanner('fail', t('pay.sdkFail'));
         return;
     }
 
-    tossPaying = true;
+    portonePaying = true;
     if (btn) {
         btn.dataset.originalText = btn.innerHTML;
         btn.disabled = true;
@@ -4526,27 +4563,34 @@ async function startTossPayment() {
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>' + t('pay.opening');
     }
 
-    try {
-        const tossPayments = TossPayments(TOSS_CLIENT_KEY);
-        const payment = tossPayments.payment({ customerKey: tossCustomerKey() });
-        const name = savedUserName();
+    const paymentId = newPaymentId();
+    const name = truncateBytes(savedUserName() || t('pay.guestName'), 20);
 
-        await payment.requestPayment({
-            method: 'CARD',
-            amount: { currency: 'KRW', value: TOSS_AMOUNT_KRW },
-            orderId: tossOrderId(),
+    try {
+        const response = await window.PortOne.requestPayment({
+            storeId: PORTONE_STORE_ID,
+            channelKey: PORTONE_CHANNEL_KEY,
+            paymentId: paymentId,
             orderName: t('pay.orderName'),
-            successUrl: payPageUrl('success'),
-            failUrl: payPageUrl('fail'),
-            customerName: name || t('pay.guestName'),
-            card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false }
+            totalAmount: PAY_AMOUNT_KRW,
+            currency: 'KRW',
+            payMethod: 'CARD',
+            locale: payLocale(),
+            customer: { fullName: name },
+            redirectUrl: payReturnUrl()
         });
-        // Redirect 방식: 결제 인증이 끝나면 successUrl 또는 failUrl로 이동하므로 이 아래는 보통 실행되지 않습니다.
+
+        // 리디렉션 방식이면 이 자리에서 결제사 페이지로 이동하므로 아래는 팝업/일반 창 방식일 때만 실행됩니다.
+        if (response && response.code) {
+            showPayResultBanner('fail', response.message || response.code);
+        } else if (response && response.paymentId) {
+            unlockAfterPayment(response.paymentId, response.txId);
+        }
     } catch (err) {
         const msg = (err && (err.message || err.code)) ? (err.message || err.code) : t('pay.openFail');
         showPayResultBanner('fail', msg);
     } finally {
-        tossPaying = false;
+        portonePaying = false;
         if (btn) {
             btn.disabled = false;
             btn.classList.remove('opacity-80');
@@ -4584,40 +4628,20 @@ function hidePayResultBanner() {
     if (wrap) wrap.classList.add('hidden');
 }
 
-/* 토스 successUrl / failUrl 복귀 처리 */
-function handleTossRedirect() {
+/* 포트원 redirectUrl 복귀 처리 — 성공이면 code 가 없고, 실패면 code·message 가 붙습니다. */
+function handlePortoneRedirect() {
     let params;
     try { params = new URLSearchParams(location.search); } catch (e) { return; }
-    const status = params.get('tossStatus');
-    if (!status) return;
+    if (!params.has(PAY_RETURN_KEY)) return;
 
-    const paymentKey = params.get('paymentKey') || '';
-    const orderId = params.get('orderId') || '';
-    const amountRaw = params.get('amount');
-    const amount = amountRaw === null ? NaN : Number(String(amountRaw).replace(/[^0-9]/g, ''));
+    const paymentId = params.get('paymentId') || '';
+    const txId = params.get('txId') || '';
+    const code = params.get('code') || '';
 
-    if (status === 'success') {
-        if (paymentKey && amount === TOSS_AMOUNT_KRW) {
-            try {
-                localStorage.setItem('cosmicSajuUnlock', todayKey());
-                localStorage.setItem('cosmicSajuLastPayment', JSON.stringify({
-                    paymentKey: paymentKey,
-                    orderId: orderId,
-                    amount: amount,
-                    at: new Date().toISOString()
-                }));
-            } catch (e) {}
-            applyUnlockState();
-            switchTab('saju');
-            showPayResultBanner('success', t('pay.successBanner'));
-            showToast(t('pay.unlockedToast'));
-            const banner = $('unlockedBanner');
-            if (banner) setTimeout(() => banner.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
-        } else {
-            showPayResultBanner('fail', t('pay.amountMismatch'));
-        }
+    if (!code && paymentId) {
+        unlockAfterPayment(paymentId, txId);
     } else {
-        let msg = params.get('message') || t('pay.failBanner');
+        let msg = params.get('message') || code || t('pay.failBanner');
         try { msg = decodeURIComponent(msg); } catch (e) {}
         showPayResultBanner('fail', msg);
     }
@@ -4680,7 +4704,7 @@ function saveTalisman() {
 
 function initPayment() {
     const openBtn = $('openPayBtn');
-    if (openBtn) openBtn.addEventListener('click', startTossPayment);
+    if (openBtn) openBtn.addEventListener('click', startPortonePayment);
 
     const bannerClose = $('payResultBannerClose');
     if (bannerClose) bannerClose.addEventListener('click', hidePayResultBanner);
@@ -4904,7 +4928,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setLanguage(detectLang(), { persist: false });
     loadSavedUser();
     initDailyRefresh();
-    handleTossRedirect();
+    handlePortoneRedirect();
 
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
