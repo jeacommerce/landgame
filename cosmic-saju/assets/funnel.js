@@ -823,6 +823,7 @@
         const packs = MF_KEYWORDS[LANG] || MF_KEYWORDS.ko;
         const now = new Date();
         const rows = [];
+        let lastKw = '';
         for (let i = 0; i < 12; i++) {
             const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
             const y = d.getFullYear();
@@ -832,7 +833,14 @@
             /* 문구는 그 달의 기운 등급에 맞는 것만 고릅니다. */
             const tierKey = (s % 100) >= 70 ? 'good' : ((s % 100) <= 36 ? 'care' : 'mid');
             const pool = packs[tierKey] || packs.mid;
-            const kw = pool[seedHash(s * 7 + y * 100 + m, 73) % pool.length];
+            let kwIdx = seedHash(s * 7 + y * 100 + m, 73) % pool.length;
+            let kw = pool[kwIdx];
+            /* 바로 앞 달과 같은 문구가 겹치면 한 칸 옮깁니다. */
+            if (kw === lastKw && pool.length > 1) {
+                kwIdx = (kwIdx + 1) % pool.length;
+                kw = pool[kwIdx];
+            }
+            lastKw = kw;
             rows.push({
                 y: y, m: m, score: score, kw: kw,
                 tier: score >= 70 ? 'good' : (score <= 36 ? 'care' : 'mid'),
