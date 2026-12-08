@@ -414,12 +414,28 @@
         }
     };
 
-    /* 월별 재물 흐름 키워드 */
+    /* 월별 재물 흐름 키워드 — 달의 기운(좋음/보통/주의)에 맞는 문구만 사용 */
     const MF_KEYWORDS = {
-        ko: ['큰돈이 모이는 달', '계약·결제에 좋아요', '들어오는 돈이 많아요', '지출이 커지는 달', '새 일을 시작하기 좋아요', '사람을 통해 돈이 와요', '쉬어가며 정리하는 달', '예상 밖 지출을 조심'],
-        en: ['Big money gathers', 'Good for contracts', 'Money flows in', 'Spending grows', 'Good to start something', 'Money comes through people', 'Rest and tidy up', 'Watch surprise costs'],
-        ja: ['大きなお金が集まる月', '契約・支払いに良い', '入ってくるお金が多い', '出費が増える月', '新しいことを始めるのに良い', '人づてにお金が来る', '休んで整理する月', '思わぬ出費に注意'],
-        zh: ['大钱汇聚的月份', '适合签约与付款', '进账较多的月份', '支出变大的月份', '适合开始新事情', '因人而得财', '休息与整理的月份', '小心意外支出']
+        ko: {
+            good: ['큰돈이 모이는 달', '들어오는 돈이 많아요', '계약·결제에 좋아요', '사람을 통해 돈이 와요'],
+            mid: ['무난하게 흘러가는 달', '작은 돈이 차곡차곡', '새 일을 준비하기 좋아요', '한 달을 정리하기 좋은 때'],
+            care: ['지출이 커지는 달', '예상 밖 지출을 조심', '큰 결정은 조금 미루세요', '계약서를 꼼꼼히 보세요']
+        },
+        en: {
+            good: ['Big money gathers', 'Money flows in', 'Good for contracts', 'Money comes through people'],
+            mid: ['A steady month', 'Small sums add up', 'Good for preparing something new', 'A good month to tidy up'],
+            care: ['Spending grows', 'Watch surprise costs', 'Hold the big decisions a little', 'Read the contract twice']
+        },
+        ja: {
+            good: ['大きなお金が集まる月', '入ってくるお金が多い', '契約・支払いに良い', '人づてにお金が来る'],
+            mid: ['穏やかに流れる月', '小さなお金が貯まる', '新しいことの準備に良い', '一か月を整理するのに良い'],
+            care: ['出費が増える月', '思わぬ出費に注意', '大きな決断は少し待って', '契約書をよく確認して']
+        },
+        zh: {
+            good: ['大钱汇聚的月份', '进账较多的月份', '适合签约与付款', '因人而得财'],
+            mid: ['平稳流过的月份', '小钱慢慢积累', '适合准备新事情', '适合整理这个月'],
+            care: ['支出变大的月份', '小心意外支出', '大决定先缓一缓', '合同要看得仔细']
+        }
     };
 
     /* 2027 정미년 미리보기 (항목별 3가지 중 하나) */
@@ -804,7 +820,7 @@
 
         if (!state.personalSeed) return;
 
-        const pool = MF_KEYWORDS[LANG] || MF_KEYWORDS.ko;
+        const packs = MF_KEYWORDS[LANG] || MF_KEYWORDS.ko;
         const now = new Date();
         const rows = [];
         for (let i = 0; i < 12; i++) {
@@ -813,7 +829,9 @@
             const m = d.getMonth() + 1;
             const s = seedFor(y, m, 71);
             const score = s % 100;
-            /* 키워드는 점수와 별개 씨앗으로 뽑아 같은 달이 반복되지 않게 합니다. */
+            /* 문구는 그 달의 기운 등급에 맞는 것만 고릅니다. */
+            const tierKey = (s % 100) >= 70 ? 'good' : ((s % 100) <= 36 ? 'care' : 'mid');
+            const pool = packs[tierKey] || packs.mid;
             const kw = pool[seedHash(s * 7 + y * 100 + m, 73) % pool.length];
             rows.push({
                 y: y, m: m, score: score, kw: kw,
@@ -899,8 +917,8 @@
         '<circle cx="50" cy="70" r="18"/><path d="M50 52v36"/><path d="M32 70h36"/><path d="M37 57l26 26"/><path d="M63 57L37 83"/><path d="M50 26l2.4 6.2L58 34l-5.6 2.2L50 42l-2.4-5.8L42 34l5.6-1.8z"/>',
         /* VIII Strength — 무한대와 삼각형 */
         '<path d="M32 62c0-6 5-10 11-10s7 10 7 10 1-10 7-10 11 4 11 10-5 10-11 10-7-10-7-10-1 10-7 10-11-4-11-10z"/><path d="M50 86l-9-14h18z"/>',
-        /* IX Hermit — 등불과 지팡이 */
-        '<path d="M56 34v62"/><path d="M40 46h16v18H40z"/><path d="M40 46l8-8 8 8"/><path d="M48 38V26"/><path d="M48 68l-6 8"/>',
+        /* IX Hermit — 후드 쓴 은둔자와 등불 */
+        '<path d="M34 94V64a16 16 0 0 1 32 0v30"/><path d="M50 58l2.2 5.2 5.6.6-4.2 3.8 1.2 5.4-4.8-2.8-4.8 2.8 1.2-5.4-4.2-3.8 5.6-.6z"/><path d="M62 40l8-10"/><path d="M30 94h40"/>',
         /* X Wheel — 수레바퀴 */
         '<circle cx="50" cy="66" r="24"/><circle cx="50" cy="66" r="15"/><path d="M50 42v48"/><path d="M26 66h48"/><path d="M33 49l34 34"/><path d="M67 49L33 83"/>',
         /* XI Justice — 천칭 */
