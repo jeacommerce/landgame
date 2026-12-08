@@ -102,7 +102,7 @@
             'pay.successBanner': `결제가 확인되어 2026·2027 재물 그릇 리포트가 열렸습니다.`,
             'pay.unlockedToast': `결제 확인! 재물 그릇 리포트가 열렸습니다`,
             'pay.product': `2026·2027 재물 그릇 & 개운 리포트`,
-            'pay.mfTitle': `3. 월별 재물 흐름 (2026.12 ~ 2027.11)`,
+            'pay.mfTitle': `3. 월별 재물 흐름 (2026.12 ~ 2027.12)`,
             'pay.mfSub': `막대가 길수록 돈이 크게 들어오는 달이에요.`,
             'pay.mfBest': `돈이 들어오는 달`,
             'pay.mfWorst': `조심할 달`,
@@ -202,7 +202,7 @@
             'pay.successBanner': `Payment confirmed — your 2026·2027 wealth vessel report is open.`,
             'pay.unlockedToast': `Payment confirmed! Your wealth report is open`,
             'pay.product': `2026-2027 Wealth Vessel Report`,
-            'pay.mfTitle': `3. Monthly money flow (Dec 2026 – Nov 2027)`,
+            'pay.mfTitle': `3. Monthly money flow (Dec 2026 – Dec 2027)`,
             'pay.mfSub': `The longer the bar, the more money comes in that month.`,
             'pay.mfBest': `Money-in months`,
             'pay.mfWorst': `Careful months`,
@@ -302,7 +302,7 @@
             'pay.successBanner': `決済が確認され、2026・2027 財の器レポートが開きました。`,
             'pay.unlockedToast': `決済確認！財の器レポートが開きました`,
             'pay.product': `2026・2027 財の器レポート`,
-            'pay.mfTitle': `3. 月別の財の流れ（2026.12 ~ 2027.11）`,
+            'pay.mfTitle': `3. 月別の財の流れ（2026.12 ~ 2027.12）`,
             'pay.mfSub': `バーが長いほど、その月に入るお金が大きいです。`,
             'pay.mfBest': `お金が入る月`,
             'pay.mfWorst': `気をつける月`,
@@ -402,7 +402,7 @@
             'pay.successBanner': `付款已确认，2026·2027 财富之器报告已打开。`,
             'pay.unlockedToast': `付款确认！财富之器报告已打开`,
             'pay.product': `2026·2027 财富之器报告`,
-            'pay.mfTitle': `3. 每月财富流向（2026.12 ~ 2027.11）`,
+            'pay.mfTitle': `3. 每月财富流向（2026.12 ~ 2027.12）`,
             'pay.mfSub': `条形越长，那个月进来的钱越多。`,
             'pay.mfBest': `进财的月份`,
             'pay.mfWorst': `需要小心的月份`,
@@ -824,7 +824,7 @@
         const now = new Date();
         const rows = [];
         let lastKw = '';
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 13; i++) {
             const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
             const y = d.getFullYear();
             const m = d.getMonth() + 1;
