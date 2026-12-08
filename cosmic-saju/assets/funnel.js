@@ -1031,6 +1031,26 @@
         const pay = $f('fS7Pay');
         if (pay) pay.addEventListener('click', payFromFunnel);
 
+        /* 퍼널 안에서도 언어를 바꿀 수 있게 */
+        const langBtn = $f('funnelLangBtn');
+        const langMenu = $f('funnelLangMenu');
+        if (langBtn && langMenu) {
+            langBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                langMenu.classList.toggle('hidden');
+            });
+            langMenu.querySelectorAll('[data-flang]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    try { setLanguage(btn.dataset.flang); } catch (err) {}
+                    langMenu.classList.add('hidden');
+                });
+            });
+            document.addEventListener('click', function (e) {
+                if (langMenu.classList.contains('hidden')) return;
+                if (!langMenu.contains(e.target) && !langBtn.contains(e.target)) langMenu.classList.add('hidden');
+            });
+        }
+
         const qa = $f('qaReportBtn');
         if (qa) qa.addEventListener('click', function () {
             const has = state.user || (function () {
@@ -1071,6 +1091,11 @@
     /* 언어가 바뀌면 퍼널의 동적 문구·셀렉트도 다시 그림 */
     window.funnelOnLangChange = function () {
         if (!funnelEl()) return;
+        const code = $f('funnelLangCode');
+        if (code && typeof LANG_META !== 'undefined' && LANG_META[LANG]) code.textContent = LANG_META[LANG].code;
+        document.querySelectorAll('#funnelLangMenu [data-flang]').forEach(function (b) {
+            b.classList.toggle('is-on', b.dataset.flang === LANG);
+        });
         buildFunnelSelects();
         if (F.step >= 6 && state.user) buildVerdict();
         if (F.step === 7) buildReport();

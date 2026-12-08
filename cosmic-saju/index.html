@@ -350,7 +350,18 @@
             <div class="funnel-hero-fade"></div>
             <div class="funnel-topbar">
                 <div class="funnel-brand"><span class="fb-dot">✦</span><span data-i18n="app.brand">우주 기운 충전소</span></div>
-                <div class="funnel-count"><b id="funnelStepNo">1</b>/7</div>
+                <div class="funnel-topright">
+                    <button id="funnelLangBtn" class="funnel-lang" type="button" aria-label="language">
+                        <i class="fa-solid fa-globe text-[9px]"></i><span id="funnelLangCode">KR</span>
+                    </button>
+                    <div class="funnel-count"><b id="funnelStepNo">1</b>/7</div>
+                </div>
+                <div id="funnelLangMenu" class="funnel-lang-menu hidden">
+                    <button type="button" data-flang="ko">한국어</button>
+                    <button type="button" data-flang="en">English</button>
+                    <button type="button" data-flang="ja">日本語</button>
+                    <button type="button" data-flang="zh">中文</button>
+                </div>
             </div>
             <div class="funnel-titlebar">
                 <button id="funnelBackBtn" class="funnel-back invisible" type="button">

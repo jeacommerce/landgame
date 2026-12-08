@@ -112,6 +112,50 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     font-size: 8px;
     color: var(--fn-gold);
 }
+.funnel-topright { display: flex; align-items: center; gap: 10px; }
+.funnel-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(245, 208, 97, .34);
+    color: var(--fn-gold-soft);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    cursor: pointer;
+}
+.funnel-lang:active { opacity: .7; }
+.funnel-lang-menu {
+    position: absolute;
+    top: calc(max(12px, env(safe-area-inset-top)) + 34px);
+    right: 20px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+    border-radius: 14px;
+    background: rgba(10, 13, 32, .96);
+    border: 1px solid rgba(245, 208, 97, .35);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .6);
+    backdrop-filter: blur(10px);
+}
+.funnel-lang-menu button {
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: 0;
+    background: none;
+    color: rgba(232, 238, 255, .9);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+.funnel-lang-menu button.is-on { color: var(--fn-gold); background: rgba(245, 208, 97, .1); }
+
 .funnel-count {
     font-size: 12px;
     font-weight: 600;
