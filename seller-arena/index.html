@@ -347,7 +347,9 @@ a{color:inherit; text-decoration:none}
   function teamName(v){ return v === 'A' ? '🔥 A팀' : '⚡ B팀'; }
 
   // ---- vote ----
-  var vote = get(KS_VOTE, null);
+  var storedVote = get(KS_VOTE, null);
+  var vote = (storedVote && typeof storedVote === 'object') ? storedVote.vote : storedVote;
+  if (vote !== 'A' && vote !== 'B') vote = null;
 
   function paintVote(){
     $$('.vbtn').forEach(function(b){ b.classList.toggle('sel', vote === b.getAttribute('data-vote')); });
