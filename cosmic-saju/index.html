@@ -16,14 +16,26 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="우주 기운">
 
-    <!-- 공유 미리보기 (Open Graph) -->
+    <!-- 공유 미리보기 (Open Graph) — 카톡·스레드·X 공유 썸네일 -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="우주 기운 충전소">
-    <meta property="og:title" content="우주 기운 충전소 - Cosmic Energy & Saju">
-    <meta property="og:description" content="우주의 황금빛 기운을 충전하고, 오늘의 사주 운세와 행운 부적을 만나보세요.">
-    <meta property="og:image" content="./icon-512.png">
+    <meta property="og:title" content="2026·2027 재물 그릇 &amp; 개운 리포트 | 우주 기운 충전소">
+    <meta property="og:description" content="태어난 여덟 글자로 읽는 13개월의 돈 흐름 — 돈이 들어오는 달, 조심할 달, 오늘 바로 쓰는 맞춤 처방과 개운 부적.">
+    <meta property="og:image" content="https://jeacommerce.github.io/landgame/cosmic-saju/og-image.jpg">
+    <meta property="og:image:secure_url" content="https://jeacommerce.github.io/landgame/cosmic-saju/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="2026·2027 재물 그릇 &amp; 개운 리포트 — 달빛 아래 우주 기운을 읽는 지기">
     <meta property="og:url" content="https://jeacommerce.github.io/landgame/cosmic-saju/">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:locale:alternate" content="zh_CN">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="2026·2027 재물 그릇 &amp; 개운 리포트">
+    <meta name="twitter:description" content="13개월의 돈 흐름과 오늘의 맞춤 처방 — 사주로 읽는 재물의 달.">
+    <meta name="twitter:image" content="https://jeacommerce.github.io/landgame/cosmic-saju/og-image.jpg">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -36,6 +48,10 @@
 
     <!-- PortOne(포트원) 브라우저 SDK v2 — 이지페이(KICC) 테스트 결제창 -->
     <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
+
+    <!-- 스토리 퍼널 · 리포트 UI (v11) -->
+    <link rel="stylesheet" href="./assets/funnel.css">
+    <link rel="preload" as="image" href="./assets/char-master.jpg">
 
     <script>
         tailwind.config = {
@@ -324,6 +340,225 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between relative">
 
+<!-- ============================================================================
+     스토리 퍼널 — 2026·2027 재물 그릇 & 개운 리포트 (첫 방문 1/7 ~ 7/7)
+     ========================================================================= -->
+<div id="funnel" class="funnel hidden" role="dialog" aria-modal="true" aria-labelledby="funnelA11yTitle">
+    <div class="funnel-shell">
+        <div class="funnel-hero" id="funnelHero">
+            <img class="funnel-hero-img" src="./assets/char-master.jpg" alt="우주 기운을 읽는 지기 별하" width="900" height="1350">
+            <div class="funnel-hero-fade"></div>
+            <div class="funnel-topbar">
+                <div class="funnel-brand"><span class="fb-dot">✦</span><span data-i18n="app.brand">우주 기운 충전소</span></div>
+                <div class="funnel-count"><b id="funnelStepNo">1</b>/7</div>
+            </div>
+            <div class="funnel-titlebar">
+                <button id="funnelBackBtn" class="funnel-back invisible" type="button">
+                    <i class="fa-solid fa-chevron-left text-[9px]"></i><span data-i18n="funnel.back">이전</span>
+                </button>
+                <div class="funnel-report" data-i18n="funnel.report">2026·2027 재물 그릇 &amp; 개운 리포트</div>
+            </div>
+            <div class="funnel-progress"><div id="funnelProgressBar" class="funnel-progress-bar"></div></div>
+        </div>
+
+        <div class="funnel-body" id="funnelBody">
+            <h2 id="funnelA11yTitle" class="sr-only">2026·2027 재물 그릇 &amp; 개운 리포트</h2>
+
+            <!-- 1/7 인사 -->
+            <section class="funnel-step" data-fstep="1">
+                <p class="funnel-eyebrow" data-i18n="funnel.s1.role">우주 기운을 읽는 지기 · 별하</p>
+                <h1 class="funnel-h1" data-i18n="funnel.s1.title">당신의 재물 그릇,<br>제가 읽어 드릴게요</h1>
+                <p class="funnel-sub" data-i18n="funnel.s1.body">태어난 날과 시간이 만든 여덟 글자로, 돈이 들어오는 달과 조심해야 할 달을 짚어 드립니다. 1분이면 충분해요.</p>
+                <div class="fchips">
+                    <span class="fchip"><i class="fa-solid fa-yin-yang"></i><span data-i18n="funnel.s1.p1">무료 오행 진단</span></span>
+                    <span class="fchip"><i class="fa-regular fa-clock"></i><span data-i18n="funnel.s1.p2">1분이면 완료</span></span>
+                    <span class="fchip"><i class="fa-solid fa-globe"></i><span data-i18n="funnel.s1.p3">4개국어 지원</span></span>
+                </div>
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" data-fnext="2" id="fStartBtn">
+                        <span data-i18n="funnel.s1.cta">내 기운 읽기</span>
+                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                    </button>
+                    <button class="fbtn fbtn-link" type="button" id="fSkipBtn" data-i18n="funnel.s1.skip">먼저 둘러보기</button>
+                </div>
+            </section>
+
+            <!-- 2/7 이름·성별 -->
+            <section class="funnel-step hidden" data-fstep="2">
+                <p class="funnel-eyebrow" data-i18n="funnel.s2.role">첫 번째 · 이름</p>
+                <h1 class="funnel-h1" data-i18n="funnel.s2.title">뭐라고 불러 드릴까요?</h1>
+                <p class="funnel-sub" data-i18n="funnel.s2.body">리포트 첫 장에 이 이름으로 적어 드릴게요.</p>
+                <label class="flabel" for="fName" data-i18n="funnel.s2.nameLabel">이름 (또는 닉네임)</label>
+                <input id="fName" class="finput" type="text" maxlength="16" autocomplete="nickname" data-i18n-ph="funnel.s2.namePh" placeholder="예: 은하">
+                <label class="flabel" data-i18n="form.gender">성별</label>
+                <div class="fseg" role="group" aria-label="gender">
+                    <button type="button" data-fgender="female" class="is-on" data-i18n="form.female">여성</button>
+                    <button type="button" data-fgender="male" data-i18n="form.male">남성</button>
+                </div>
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" data-fnext="3" id="fS2Next"><span data-i18n="funnel.next">다음</span></button>
+                </div>
+            </section>
+
+            <!-- 3/7 생년월일·시간 -->
+            <section class="funnel-step hidden" data-fstep="3">
+                <p class="funnel-eyebrow" data-i18n="funnel.s3.role">두 번째 · 태어난 때</p>
+                <h1 class="funnel-h1" data-i18n="funnel.s3.title">태어난 날과 시간을 알려 주세요</h1>
+                <p class="funnel-sub" data-i18n="funnel.s3.body">여덟 글자(사주)가 여기서 나옵니다. 시간을 모르시면 '모름'으로 두셔도 괜찮아요.</p>
+
+                <label class="flabel" data-i18n="form.birth">생년월일</label>
+                <div class="fseg" style="margin-bottom:8px" role="group" aria-label="calendar">
+                    <button type="button" data-fcal="solar" class="is-on" data-i18n="form.solar">양력</button>
+                    <button type="button" data-fcal="lunar" data-i18n="form.lunar">음력</button>
+                </div>
+                <div class="frow3">
+                    <select id="fYear" class="fselect" aria-label="year"></select>
+                    <select id="fMonth" class="fselect" aria-label="month"></select>
+                    <select id="fDay" class="fselect" aria-label="day"></select>
+                </div>
+
+                <label class="flabel" for="fTime" data-i18n="form.time">태어난 시간 (시주)</label>
+                <select id="fTime" class="fselect" style="text-align:left;padding:0 15px" aria-label="time"></select>
+
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" data-fnext="4" id="fS3Next"><span data-i18n="funnel.next">다음</span></button>
+                </div>
+            </section>
+
+            <!-- 4/7 고민 -->
+            <section class="funnel-step hidden" data-fstep="4">
+                <p class="funnel-eyebrow" data-i18n="funnel.s4.role">세 번째 · 지금의 마음</p>
+                <h1 class="funnel-h1" data-i18n="funnel.s4.title">지금 가장 궁금한 건 무엇인가요?</h1>
+                <p class="funnel-sub" data-i18n="funnel.s4.body">고르신 고민에 맞춰 오늘의 기운을 먼저 읽어 드릴게요.</p>
+                <div class="fchoices" id="fConcernChoices">
+                    <button type="button" class="fchoice is-on" data-fconcern="wealth"><i class="fa-solid fa-coins text-[11px]"></i><span data-i18n="funnel.s4.wealth">재물 · 돈</span></button>
+                    <button type="button" class="fchoice" data-fconcern="work"><i class="fa-solid fa-briefcase text-[11px]"></i><span data-i18n="funnel.s4.work">일 · 사업</span></button>
+                    <button type="button" class="fchoice" data-fconcern="love"><i class="fa-solid fa-heart text-[11px]"></i><span data-i18n="funnel.s4.love">인연 · 애정</span></button>
+                    <button type="button" class="fchoice" data-fconcern="health"><i class="fa-solid fa-leaf text-[11px]"></i><span data-i18n="funnel.s4.health">건강 · 멘탈</span></button>
+                    <button type="button" class="fchoice" data-fconcern="career"><i class="fa-solid fa-compass text-[11px]"></i><span data-i18n="funnel.s4.career">진로 · 이직</span></button>
+                </div>
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" data-fnext="5" id="fS4Next"><span data-i18n="funnel.s4.cta">기운 읽기 시작</span></button>
+                </div>
+            </section>
+
+            <!-- 5/7 분석 애니메이션 -->
+            <section class="funnel-step hidden" data-fstep="5">
+                <p class="funnel-eyebrow" data-i18n="funnel.s5.role">기운을 읽는 중</p>
+                <h1 class="funnel-h1" data-i18n="funnel.s5.title">사주를 펼쳐 보는 중...</h1>
+                <div class="fanal">
+                    <div class="fanal-ring r1"></div>
+                    <div class="fanal-ring r2"></div>
+                    <div class="fanal-ring r3"></div>
+                    <div class="fanal-core"><span class="fanal-pct" id="fPct">0%</span></div>
+                </div>
+                <div class="fanal-log">
+                    <div class="fanal-line" id="fLog1"><span class="dot"></span><span data-i18n="funnel.s5.l1">생년월일시를 여덟 글자로 풀어내는 중</span></div>
+                    <div class="fanal-line" id="fLog2"><span class="dot"></span><span data-i18n="funnel.s5.l2">오행 다섯 기운의 분포를 재는 중</span></div>
+                    <div class="fanal-line" id="fLog3"><span class="dot"></span><span data-i18n="funnel.s5.l3">2026·2027 재물의 달을 계산하는 중</span></div>
+                </div>
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" data-fnext="6" id="fS5Next" style="visibility:hidden"><span data-i18n="funnel.s5.cta">결과 보기</span></button>
+                </div>
+            </section>
+
+            <!-- 6/7 무료 진단 -->
+            <section class="funnel-step hidden" data-fstep="6">
+                <p class="funnel-eyebrow" data-i18n="funnel.s6.role">무료 진단</p>
+                <h1 class="funnel-h1" id="fSumTitle">기운을 다 읽었어요</h1>
+                <p class="funnel-sub" data-i18n="funnel.s6.body">오늘의 기운과 부족한 오행을 먼저 짚어 드릴게요.</p>
+
+                <div class="fverdict">
+                    <div class="fscore-wrap">
+                        <div class="fscore-ring">
+                            <svg viewBox="0 0 80 80" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="fscoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#fff3c4"></stop>
+                                        <stop offset="55%" stop-color="#f5d061"></stop>
+                                        <stop offset="100%" stop-color="#c084fc"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="bg" cx="40" cy="40" r="34"></circle>
+                                <circle class="fg" id="fScoreArc" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
+                            </svg>
+                            <div class="fscore-num"><span id="fScoreNum">0</span></div>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fscore-label" data-i18n="funnel.s6.score">오늘의 우주 행운 지수</div>
+                            <div class="fscore-keyword" id="fKeyword">—</div>
+                        </div>
+                    </div>
+                    <div class="felems" id="fElems"></div>
+                    <div class="flack" id="fLack"></div>
+                    <p class="fconcern-line" id="fConcernText"></p>
+                </div>
+
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" data-fnext="7" id="fS6Next"><span data-i18n="funnel.s6.cta">재물 그릇 리포트 보기</span><i class="fa-solid fa-arrow-right text-[11px]"></i></button>
+                    <button class="fbtn fbtn-link" type="button" id="fS6Free" data-i18n="funnel.s6.more">오늘의 운세 · 개운법 전체 보기</button>
+                </div>
+            </section>
+
+            <!-- 7/7 유료 리포트 -->
+            <section class="funnel-step hidden" data-fstep="7">
+                <p class="funnel-eyebrow" data-i18n="funnel.s7.role">유료 리포트</p>
+                <h1 class="funnel-h1" data-i18n="funnel.s7.title">여기서부터가 진짜예요</h1>
+                <p class="funnel-sub" data-i18n="funnel.s7.body">13개월의 돈 흐름과 오늘 바로 쓰는 처방을 한 장에 담았습니다.</p>
+
+                <div class="freport">
+                    <img class="freport-orn" src="./assets/ornament-gold.png" alt="" width="190" height="190" loading="lazy">
+                    <span class="freport-badge" data-i18n="funnel.s7.badge">REPORT</span>
+                    <h3 class="freport-title" data-i18n="funnel.s7.pname"><span>2026·2027</span> 재물 그릇 &amp; 개운 리포트</h3>
+                    <div class="freport-list">
+                        <div class="freport-item">
+                            <span class="freport-ic"><i class="fa-solid fa-chart-simple"></i></span>
+                            <div>
+                                <p class="freport-it" data-i18n="funnel.s7.f1">월별 재물 흐름 (13개월)</p>
+                                <p class="freport-is" data-i18n="funnel.s7.f1s">돈이 들어오는 달과 조심할 달을 한눈에</p>
+                            </div>
+                        </div>
+                        <div class="freport-item">
+                            <span class="freport-ic"><i class="fa-solid fa-compass-drafting"></i></span>
+                            <div>
+                                <p class="freport-it" data-i18n="funnel.s7.f2">오늘 바로 쓰는 맞춤 처방 3가지</p>
+                                <p class="freport-is" data-i18n="funnel.s7.f2s">지갑·책상 배치 / 피할 말·행동 / 황금 시간대</p>
+                            </div>
+                        </div>
+                        <div class="freport-item">
+                            <span class="freport-ic"><i class="fa-solid fa-scroll"></i></span>
+                            <div>
+                                <p class="freport-it" data-i18n="funnel.s7.f3">나만의 맞춤 개운 부적</p>
+                                <p class="freport-is" data-i18n="funnel.s7.f3s">부족한 오행을 채우는 배경화면 (PNG 저장)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="freport-price">
+                        <span class="freport-price-label" data-i18n="funnel.s7.priceLabel">오늘 하루 열람</span>
+                        <span class="freport-price-val" id="fPrice">₩990</span>
+                    </div>
+                </div>
+
+                <div class="funnel-spacer"></div>
+                <div class="funnel-actions">
+                    <button class="fbtn fbtn-gold" type="button" id="fS7Pay">
+                        <span data-i18n="funnel.s7.cta">₩990으로 리포트 열기</span>
+                    </button>
+                    <button class="fbtn fbtn-ghost" type="button" id="fS7Later" data-i18n="funnel.s7.later">무료로 계속 둘러보기</button>
+                    <p class="funnel-note" data-i18n="funnel.s7.note">포트원(PortOne) 이지페이(KICC) 테스트 결제창이 열립니다 · 실제 청구는 이루어지지 않습니다.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+
     <!-- 1. 은하수 성운 배경 이미지 -->
     <div class="galaxy-wallpaper fixed inset-0 w-full h-full z-0 pointer-events-none"></div>
     <div id="bgDarkOverlay" class="fixed inset-0 w-full h-full bg-gradient-to-b from-[#05040d]/55 via-[#070514]/40 to-[#05040d]/75 z-0 pointer-events-none transition-opacity duration-1000"></div>
@@ -442,6 +677,38 @@
                         </button>
                     </div>
                 </div>
+            </div>
+
+            <!-- 바로 가기 (재방문 사용자 동선) -->
+            <div class="qa-wrap w-full">
+                <div class="qa-title"><i class="fa-solid fa-compass text-[10px]"></i><span data-i18n="qa.title">바로 가기</span></div>
+                <div class="qa-grid">
+                    <button type="button" class="qa-btn" onclick="switchTab('saju')">
+                        <span class="qa-ic"><i class="fa-solid fa-yin-yang"></i></span>
+                        <span class="qa-lb" data-i18n="qa.saju">오늘의 운세</span>
+                    </button>
+                    <button type="button" class="qa-btn" onclick="switchTab('match')">
+                        <span class="qa-ic"><i class="fa-solid fa-heart"></i></span>
+                        <span class="qa-lb" data-i18n="qa.match">궁합</span>
+                    </button>
+                    <button type="button" class="qa-btn" onclick="switchTab('tarot')">
+                        <span class="qa-ic"><i class="fa-solid fa-clone"></i></span>
+                        <span class="qa-lb" data-i18n="qa.tarot">타로</span>
+                    </button>
+                    <button type="button" class="qa-btn" onclick="switchTab('game')">
+                        <span class="qa-ic"><i class="fa-solid fa-gem"></i></span>
+                        <span class="qa-lb" data-i18n="qa.game">기운 게임</span>
+                    </button>
+                    <button type="button" class="qa-btn" onclick="switchTab('wish')">
+                        <span class="qa-ic"><i class="fa-solid fa-wand-sparkles"></i></span>
+                        <span class="qa-lb" data-i18n="qa.wish">부적·확언</span>
+                    </button>
+                </div>
+                <button type="button" class="qa-report" id="qaReportBtn">
+                    <i class="fa-solid fa-scroll text-[10px]"></i>
+                    <span data-i18n="qa.report">재물 그릇 리포트</span>
+                    <i class="fa-solid fa-chevron-right text-[9px] opacity-70"></i>
+                </button>
             </div>
         </section>
 
@@ -738,7 +1005,26 @@
                             </p>
                         </div>
 
-                        <!-- 3) 나만의 맞춤 개운 부적 -->
+                        <!-- 3) 월별 재물 흐름 (2026.12 ~ 2027.11) -->
+                        <div id="monthFlowCard" class="glass-card rounded-2xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-serif text-sm font-bold text-amber-300" data-mf-title>3. 월별 재물 흐름</h4>
+                                <i class="fa-solid fa-chart-simple text-amber-400/70 text-[11px]"></i>
+                            </div>
+                            <p class="text-[10.5px] text-indigo-300/85 -mt-1 leading-relaxed" data-mf-sub></p>
+                            <div data-mf-body class="space-y-2.5"></div>
+                        </div>
+
+                        <!-- 4) 2027 정미년 미리보기 -->
+                        <div id="ny27Card" class="glass-card-gold rounded-2xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-serif text-sm font-bold text-amber-300" data-ny-title>4. 2027 정미년 미리보기</h4>
+                                <span class="text-[9.5px] text-amber-200/75 text-right leading-tight" data-ny-sub></span>
+                            </div>
+                            <div data-ny-body class="space-y-2"></div>
+                        </div>
+
+                        <!-- 5) 나만의 맞춤 개운 부적 -->
                         <div class="glass-card-gold rounded-2xl p-4 space-y-3 text-center">
                             <div>
                                 <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="pay.talismanTitle">3. 나만의 맞춤 개운 부적</h4>
@@ -1116,7 +1402,7 @@
         </section>
 
         <!-- 앱 하단 정보 · 사업자 정보 · 환불(청약철회) 안내 · 개인정보처리방침 (미니멀 푸터) -->
-        <footer class="mt-10 mb-2 px-1 text-center text-[11px] leading-relaxed text-slate-400/70 break-keep">
+        <footer class="mt-10 mb-24 px-1 text-center text-[11px] leading-relaxed text-slate-400/70 break-keep">
 
             <!-- 사업자 필수 정보 (전자결제 PG 심사 항목) · 작고 차분하게 -->
             <div class="space-y-0.5">
@@ -1175,7 +1461,7 @@
     </div>
 
     <!-- 하단 네비게이션 탭 바 -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cosmic-950/85 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
+    <nav class="nav-bar fixed bottom-0 left-0 right-0 z-30 bg-cosmic-950/85 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
         <div class="max-w-md mx-auto grid grid-cols-6 h-16 px-0.5">
             <button onclick="switchTab('charge')" id="nav-charge" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-amber-300 transition">
                 <i class="fa-solid fa-sun text-[17px]"></i>
@@ -4264,6 +4550,7 @@ function setLanguage(lang, opts) {
     refreshTarotUI();
     refreshChargeTexts();
     refreshAffirmations();
+    if (typeof window.funnelOnLangChange === 'function') window.funnelOnLangChange();
     closeLangMenu();
 }
 
@@ -5060,6 +5347,8 @@ function renderSajuResult(user) {
     renderNewYear();
     drawTalisman();
     applyUnlockState();
+    if (window.renderMonthFlow) window.renderMonthFlow();
+    if (window.renderNy27) window.renderNy27();
 }
 
 /* 앱을 끄지 않고 날짜가 바뀐 경우(자정을 넘김) 오늘 운세로 다시 그립니다. */
@@ -5629,6 +5918,7 @@ function unlockAfterPayment(paymentId, txId) {
         }));
     } catch (e) {}
     applyUnlockState();
+    try { if (window.closeFunnel) window.closeFunnel('saju'); } catch (e) {}
     switchTab('saju');
     showPayResultBanner('success', t('pay.successBanner'));
     showToast(t('pay.unlockedToast'));
@@ -8053,5 +8343,8 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     </script>
+
+    <!-- 스토리 퍼널 · 월별 재물 흐름 · 황금 라인 타로 -->
+    <script src="./assets/funnel.js"></script>
 </body>
 </html>

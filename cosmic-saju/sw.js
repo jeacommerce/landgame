@@ -5,7 +5,7 @@
  */
 const SCOPE_PATH = '/landgame/cosmic-saju/';
 const CACHE_PREFIX = 'cosmic-saju-';
-const CACHE_NAME = CACHE_PREFIX + 'v10';
+const CACHE_NAME = CACHE_PREFIX + 'v11';
 
 const PRECACHE_URLS = [
   SCOPE_PATH,
@@ -20,7 +20,13 @@ const PRECACHE_URLS = [
   SCOPE_PATH + 'charm-fire.jpg',
   SCOPE_PATH + 'charm-earth.jpg',
   SCOPE_PATH + 'charm-metal.jpg',
-  SCOPE_PATH + 'charm-water.jpg'
+  SCOPE_PATH + 'charm-water.jpg',
+  SCOPE_PATH + 'og-image.jpg',
+  SCOPE_PATH + 'assets/funnel.css',
+  SCOPE_PATH + 'assets/funnel.js',
+  SCOPE_PATH + 'assets/char-master.jpg',
+  SCOPE_PATH + 'assets/tarot-back.jpg',
+  SCOPE_PATH + 'assets/ornament-gold.png'
 ];
 
 self.addEventListener('install', (event) => {
