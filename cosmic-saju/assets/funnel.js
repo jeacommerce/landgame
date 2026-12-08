@@ -532,6 +532,9 @@
         analyzed: false
     };
 
+    /* 앱이 공유/결제 파라미터를 정리(history.replaceState)하기 전의 원래 주소를 기억합니다. */
+    const INITIAL_SEARCH = location.search;
+
     const $f = function (id) { return document.getElementById(id); };
     const funnelEl = function () { return $f('funnel'); };
 
@@ -1105,7 +1108,7 @@
 
     /* 첫 방문 여부 판단 */
     function shouldShowFunnel() {
-        let params = new URLSearchParams(location.search);
+        let params = new URLSearchParams(INITIAL_SEARCH);
         if (params.get('funnel') === '1') return true;
         if (params.has('ref') || params.has('share') || params.has('portoneReturn')) return false;
         let saved = null;

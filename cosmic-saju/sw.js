@@ -5,7 +5,7 @@
  */
 const SCOPE_PATH = '/landgame/cosmic-saju/';
 const CACHE_PREFIX = 'cosmic-saju-';
-const CACHE_NAME = CACHE_PREFIX + 'v16';
+const CACHE_NAME = CACHE_PREFIX + 'v17';
 
 const PRECACHE_URLS = [
   SCOPE_PATH,
