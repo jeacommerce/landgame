@@ -298,6 +298,31 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     word-break: keep-all;
 }
 .funnel-spacer { flex: 1 1 auto !important; min-height: 12px; }
+/* 1단계 빈 공간을 채우는 은은한 별빛 궤도 */
+.funnel-step[data-fstep="1"] .funnel-spacer { position: relative; }
+.funnel-step[data-fstep="1"] .funnel-spacer::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 134px;
+    height: 134px;
+    margin: -67px 0 0 -67px;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 107, 255, .22);
+    box-shadow: inset 0 0 34px rgba(79, 214, 208, .09), 0 0 40px rgba(139, 107, 255, .08);
+}
+.funnel-step[data-fstep="1"] .funnel-spacer::after {
+    content: "✦";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 17px;
+    line-height: 1;
+    color: rgba(245, 208, 97, .6);
+    text-shadow: 0 0 16px rgba(245, 208, 97, .5), 0 0 46px rgba(139, 107, 255, .45);
+}
 
 /* ---------- 1단계 안내 칩 ---------- */
 .fchips {
@@ -501,8 +526,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     width: 108px;
     height: 108px;
     border-radius: 50%;
-    background: radial-gradient(circle at 40% 34%, #fff8dc 0%, #f5d061 34%, #b57a1c 72%, #2a1c05 100%);
-    box-shadow: 0 0 44px rgba(245, 208, 97, .45), inset 0 0 18px rgba(255, 255, 255, .35);
+    background: radial-gradient(circle at 40% 34%, #f4feff 0%, #a9f2ec 28%, #8b6bff 66%, #2a1750 100%);
+    box-shadow: 0 0 44px rgba(139, 107, 255, .5), 0 0 90px rgba(79, 214, 208, .28), inset 0 0 18px rgba(255, 255, 255, .4);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -523,7 +548,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     z-index: 2;
     font-size: 24px;
     font-weight: 800;
-    color: #2b1c05;
+    color: #141033;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
 }
