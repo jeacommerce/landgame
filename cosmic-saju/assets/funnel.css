@@ -623,11 +623,11 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 }
 .freport-orn {
     position: absolute;
-    top: -26px;
-    right: -52px;
-    width: 210px;
-    height: 210px;
-    opacity: .38;
+    top: -34px;
+    right: -54px;
+    width: 176px;
+    height: 176px;
+    opacity: .3;
     mix-blend-mode: screen;
     pointer-events: none;
 }
