@@ -307,6 +307,19 @@
             50% { box-shadow: 0 0 20px 2px rgba(248, 113, 113, .42); }
         }
         .merge-evo-dot { display: block; }
+        /* ===== 오늘의 타로: 3D 플립 카드 ===== */
+        .tarot-card { position: relative; aspect-ratio: 2 / 3; perspective: 900px; cursor: pointer; transition: transform .35s ease, opacity .45s ease, filter .45s ease; }
+        .tarot-inner { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; transform-style: preserve-3d; transition: transform .78s cubic-bezier(.2,.8,.25,1); }
+        .tarot-card.is-flipped .tarot-inner { transform: rotateY(180deg); }
+        .tarot-face { position: absolute; inset: 0; border-radius: 11px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .tarot-front { transform: rotateY(180deg); }
+        .tarot-card.is-dim { opacity: .24; transform: scale(.93); filter: saturate(.35); }
+        .tarot-card.picked { transform: translateY(-4px) scale(1.03); }
+
+        /* ===== 궁합 점수 링 · 결과 카드 ===== */
+        #matchRing { transition: stroke-dashoffset .9s cubic-bezier(.22,1,.36,1); }
+        #shareCardCanvas { background: #0b091e; }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between relative">
@@ -554,6 +567,46 @@
                     <p id="fiveElementsDesc" class="text-xs text-indigo-200/90 bg-cosmic-950/50 p-3 rounded-xl leading-relaxed"></p>
                 </div>
 
+                <!-- ===== 2026 병오년 신년운세 ===== -->
+                <div class="glass-card-gold rounded-2xl p-4 space-y-3 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-8 w-32 h-32 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-[10px] font-bold text-amber-200" data-i18n="newyear.badge">2026 병오년</span>
+                        <span class="text-base leading-none">🐴</span>
+                    </div>
+                    <div>
+                        <h4 class="font-serif text-base font-bold text-amber-300" data-i18n="newyear.title">2026 병오년 신년운세</h4>
+                        <p id="nyKeyword" class="text-[13px] font-bold text-white mt-0.5"></p>
+                        <p id="nyHeadline" class="text-[10.5px] text-indigo-200/85 mt-0.5" data-i18n="newyear.headline">불꽃처럼 타오르는 말의 해</p>
+                    </div>
+                    <p id="nyBody" class="text-xs text-indigo-100 leading-relaxed"></p>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-cosmic-950/70 rounded-xl p-2 border border-white/10">
+                            <span class="block text-[9.5px] text-indigo-300 mb-0.5" data-i18n="newyear.luckyColor">올해의 행운색</span>
+                            <div class="flex items-center justify-center gap-1">
+                                <span id="nyColorSwatch" class="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"></span>
+                                <span id="nyColorName" class="text-[9.5px] font-bold text-white leading-tight break-keep"></span>
+                            </div>
+                        </div>
+                        <div class="bg-cosmic-950/70 rounded-xl p-2 border border-white/10">
+                            <span class="block text-[9.5px] text-indigo-300 mb-0.5" data-i18n="newyear.luckyNum">행운의 숫자</span>
+                            <span id="nyNumber" class="text-[11px] font-bold text-amber-300"></span>
+                        </div>
+                        <div class="bg-cosmic-950/70 rounded-xl p-2 border border-white/10">
+                            <span class="block text-[9.5px] text-indigo-300 mb-0.5" data-i18n="newyear.myEl">나의 기운</span>
+                            <span id="nyElement" class="text-[11px] font-bold text-cyan-300"></span>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 text-[11px] leading-relaxed">
+                        <p class="flex gap-2"><i class="fa-solid fa-coins text-amber-400 text-[10px] mt-1 shrink-0"></i><span class="text-indigo-100"><b class="text-amber-300 font-bold" data-i18n="newyear.work">일 · 재물</b> · <span id="nyWork"></span></span></p>
+                        <p class="flex gap-2"><i class="fa-solid fa-heart text-pink-400 text-[10px] mt-1 shrink-0"></i><span class="text-indigo-100"><b class="text-pink-300 font-bold" data-i18n="newyear.love">인연 · 관계</b> · <span id="nyLove"></span></span></p>
+                        <p class="flex gap-2"><i class="fa-solid fa-leaf text-cyan-400 text-[10px] mt-1 shrink-0"></i><span class="text-indigo-100"><b class="text-cyan-300 font-bold" data-i18n="newyear.health">건강 · 컨디션</b> · <span id="nyHealth"></span></span></p>
+                    </div>
+                    <button id="nyShareBtn" type="button" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-amber-200 transition" data-i18n="newyear.share">
+                        <i class="fa-solid fa-share-nodes mr-1.5"></i>이 카드 저장·공유
+                    </button>
+                </div>
+
                 <!-- 세부 운세 카드 -->
                 <div class="space-y-3">
                     <div class="glass-card rounded-2xl p-4 space-y-1.5">
@@ -718,6 +771,229 @@
                     <p class="text-center text-[10px] text-indigo-300/70" data-i18n="pay.ctaNote">포트원(PortOne) 이지페이(KICC) 테스트 결제창이 열립니다 · 실제 결제(청구)는 이루어지지 않습니다.</p>
                 </div>
 
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: 오행 궁합 ================= -->
+        <section id="tab-match" class="tab-content hidden space-y-4 py-2">
+
+            <div class="glass-card-gold rounded-2xl p-5 space-y-2 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -right-8 w-32 h-32 rounded-full bg-pink-400/25 blur-3xl pointer-events-none"></div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-400/15 border border-pink-300/40 text-[10px] font-bold text-pink-200" data-i18n="match.badge">💞 입소문 궁합</span>
+                <h2 class="font-serif text-lg font-bold text-amber-300" data-i18n="match.title">친구·연인·동료 오행 궁합</h2>
+                <p class="text-[11px] text-indigo-100/85 leading-relaxed" data-i18n="match.sub">두 사람의 생년월일만 넣으면 오행 궁합 점수와 2026년 조언을 바로 봅니다.</p>
+            </div>
+
+            <div id="matchInviteBanner" class="hidden glass-card rounded-2xl p-3.5 text-[11.5px] leading-relaxed text-pink-100 border-pink-300/45"></div>
+
+            <form id="matchForm" class="space-y-3">
+
+                <!-- 나 -->
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold text-amber-300">🙋 <span data-i18n="match.meTitle">나</span></h3>
+                        <span id="matchMeSavedBadge" class="hidden text-[9.5px] px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/40 text-emerald-200" data-i18n="match.meSaved">내 사주 불러옴</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="matchMeName" type="text" maxlength="12" data-i18n-ph="match.namePh" placeholder="이름 또는 별명"
+                            class="col-span-2 w-full px-3 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white placeholder-indigo-400/40 focus:outline-none focus:border-amber-400">
+                        <select id="matchMeGender" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="female" data-i18n="form.female">여성</option>
+                            <option value="male" data-i18n="form.male">남성</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="text-[10px] text-indigo-200" data-i18n="match.birth">생년월일</span>
+                        <div class="flex gap-2 text-[10px]">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="matchMeCal" value="solar" checked class="accent-amber-400 mr-1">
+                                <span class="text-indigo-100" data-i18n="form.solar">양력</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="matchMeCal" value="lunar" class="accent-amber-400 mr-1">
+                                <span class="text-indigo-100" data-i18n="form.lunar">음력</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <select id="matchMeYear" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                        <select id="matchMeMonth" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                        <select id="matchMeDay" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-indigo-200 mb-1" data-i18n="match.time">태어난 시간</label>
+                        <select id="matchMeTime" class="w-full px-3 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                    </div>
+                </div>
+
+                <!-- 상대방 -->
+                <div class="glass-card rounded-2xl p-4 space-y-3 border-pink-300/30">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold text-pink-300">💞 <span data-i18n="match.youTitle">상대방</span></h3>
+                        <i class="fa-solid fa-heart-pulse text-pink-300/60 text-[11px]"></i>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="matchYouName" type="text" maxlength="12" data-i18n-ph="match.youNamePh" placeholder="친구 별명"
+                            class="col-span-2 w-full px-3 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white placeholder-indigo-400/40 focus:outline-none focus:border-pink-400">
+                        <select id="matchYouGender" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-pink-400">
+                            <option value="female" data-i18n="form.female">여성</option>
+                            <option value="male" data-i18n="form.male">남성</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="text-[10px] text-indigo-200" data-i18n="match.birth">생년월일</span>
+                        <div class="flex gap-2 text-[10px]">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="matchYouCal" value="solar" checked class="accent-pink-400 mr-1">
+                                <span class="text-indigo-100" data-i18n="form.solar">양력</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="matchYouCal" value="lunar" class="accent-pink-400 mr-1">
+                                <span class="text-indigo-100" data-i18n="form.lunar">음력</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <select id="matchYouYear" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-pink-400"></select>
+                        <select id="matchYouMonth" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-pink-400"></select>
+                        <select id="matchYouDay" class="w-full px-2 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-pink-400"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-indigo-200 mb-1" data-i18n="match.time">태어난 시간</label>
+                        <select id="matchYouTime" class="w-full px-3 py-2.5 rounded-xl bg-cosmic-950/80 border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-pink-400"></select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-400 to-pink-500 text-white font-bold text-sm shadow-lg shadow-pink-500/30 hover:brightness-105 active:scale-[0.98] transition" data-i18n="match.submit">
+                    💞 우리 궁합 보기
+                </button>
+            </form>
+
+            <!-- 궁합 결과 -->
+            <div id="matchResult" class="hidden space-y-4">
+
+                <div class="glass-card-gold rounded-2xl p-5 text-center space-y-3 relative overflow-hidden">
+                    <div class="absolute -bottom-12 -left-10 w-40 h-40 rounded-full bg-purple-500/25 blur-3xl pointer-events-none"></div>
+                    <p id="matchPairTitle" class="font-serif text-base font-bold text-white break-keep"></p>
+                    <div class="relative w-32 h-32 mx-auto">
+                        <svg class="absolute inset-0 w-32 h-32 -rotate-90 pointer-events-none" viewBox="0 0 128 128">
+                            <circle cx="64" cy="64" r="56" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7"></circle>
+                            <circle id="matchRing" cx="64" cy="64" r="56" fill="none" stroke="url(#matchGoldGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" class="transition-all duration-700"></circle>
+                            <defs>
+                                <linearGradient id="matchGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f9a8d4"></stop>
+                                    <stop offset="50%" stop-color="#fde047"></stop>
+                                    <stop offset="100%" stop-color="#c084fc"></stop>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="matchScoreText" class="font-serif text-3xl font-bold text-white">0</span>
+                            <span class="text-[9px] text-indigo-200" data-i18n="match.scoreLabel">오행 궁합 지수</span>
+                        </div>
+                    </div>
+                    <p id="matchVerdict" class="inline-block px-3 py-1 rounded-full bg-pink-400/20 border border-pink-300/50 text-xs font-bold text-pink-100"></p>
+                    <p id="matchBandAdvice" class="text-[11.5px] text-indigo-100 leading-relaxed"></p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="match.rowElTitle">타고난 기운의 관계</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-cosmic-950/70 rounded-xl p-2.5 border border-white/10 text-center">
+                            <p id="matchMeEl" class="text-sm font-bold text-white"></p>
+                            <p id="matchMeElName" class="text-[10px] text-indigo-300 mt-0.5 break-keep"></p>
+                        </div>
+                        <div class="bg-cosmic-950/70 rounded-xl p-2.5 border border-pink-300/25 text-center">
+                            <p id="matchYouEl" class="text-sm font-bold text-white"></p>
+                            <p id="matchYouElName" class="text-[10px] text-indigo-300 mt-0.5 break-keep"></p>
+                        </div>
+                    </div>
+                    <p id="matchRelText" class="text-xs text-indigo-100 leading-relaxed"></p>
+                    <div class="border-t border-white/10 pt-3 space-y-1.5">
+                        <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="match.rowFillTitle">부족한 기운 채우기</h4>
+                        <ul id="matchFillList" class="space-y-1.5 text-xs text-indigo-100 leading-relaxed"></ul>
+                    </div>
+                </div>
+
+                <div class="glass-card-gold rounded-2xl p-4 space-y-2">
+                    <h4 class="font-serif text-sm font-bold text-amber-300">🐴 <span data-i18n="match.y2026Title">2026 병오년, 함께할 때의 조언</span></h4>
+                    <p id="matchYearLead" class="text-xs text-indigo-100 leading-relaxed"></p>
+                    <ul id="matchYearLines" class="space-y-1.5 text-[11.5px] text-indigo-100 leading-relaxed"></ul>
+                    <p id="matchYearClose" class="text-[11px] text-amber-200/90 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="matchCardBtn" type="button" class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-cosmic-950 font-bold text-xs shadow-lg shadow-amber-400/30 active:scale-[.99] transition" data-i18n="match.cardBtn">
+                        <i class="fa-solid fa-image mr-1.5"></i>결과 카드 저장·공유
+                    </button>
+                    <button id="matchLinkBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-amber-200 transition" data-i18n="match.linkBtn">
+                        <i class="fa-solid fa-link mr-1"></i>궁합 링크 복사
+                    </button>
+                    <button id="matchRetryBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-medium text-indigo-200 transition" data-i18n="match.retryBtn">
+                        다른 사람과 보기
+                    </button>
+                </div>
+
+                <div class="glass-card-gold rounded-2xl p-4 text-center space-y-2">
+                    <button id="matchPayBtn" type="button" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-cosmic-950 font-bold text-[12.5px] leading-snug break-keep shadow-[0_10px_30px_rgba(245,208,97,.32)] active:scale-[.99] transition" data-i18n="match.cta">
+                        ✨ 오늘의 개운 처방·부적 보기 (₩990)
+                    </button>
+                    <p class="text-[10px] text-indigo-300/70" data-i18n="match.ctaNote">내 사주 기준으로 오늘의 심층 처방이 열립니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: 오늘의 타로 ================= -->
+        <section id="tab-tarot" class="tab-content hidden space-y-4 py-2">
+
+            <div class="glass-card-gold rounded-2xl p-5 space-y-2 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -left-8 w-32 h-32 rounded-full bg-indigo-500/30 blur-3xl pointer-events-none"></div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-400/15 border border-indigo-300/40 text-[10px] font-bold text-indigo-200" data-i18n="tarot.badge">🃏 오늘의 타로</span>
+                <h2 class="font-serif text-lg font-bold text-amber-300" data-i18n="tarot.title">오늘의 타로 한 장</h2>
+                <p class="text-[11px] text-indigo-100/85 leading-relaxed" data-i18n="tarot.sub">고민을 하나 고르고, 뒤집힌 카드 중 마음이 가는 한 장을 눌러 보세요.</p>
+            </div>
+
+            <div class="flex gap-1.5">
+                <button type="button" class="tarot-theme flex-1 py-2 rounded-xl text-[11px] font-bold border transition" data-theme="general" data-i18n="tarot.theme.general">오늘의 총운</button>
+                <button type="button" class="tarot-theme flex-1 py-2 rounded-xl text-[11px] font-bold border transition" data-theme="love" data-i18n="tarot.theme.love">연애·인간관계</button>
+                <button type="button" class="tarot-theme flex-1 py-2 rounded-xl text-[11px] font-bold border transition" data-theme="money" data-i18n="tarot.theme.money">재물·사업운</button>
+            </div>
+            <p class="text-center text-[10px] text-indigo-300/70 -mt-2" data-i18n="tarot.themeHint">테마를 바꾸면 카드가 새로 섞입니다</p>
+
+            <div id="tarotDeck" class="grid grid-cols-5 gap-1.5 px-0.5 pt-1 min-h-[112px]"></div>
+            <p id="tarotPickHint" class="text-center text-[11px] text-amber-200/85" data-i18n="tarot.pick">마음이 가는 카드를 눌러 뒤집어 보세요</p>
+
+            <div id="tarotResult" class="hidden space-y-4">
+                <div class="glass-card-gold rounded-2xl p-4 space-y-3 text-center">
+                    <p class="text-[10px] tracking-[0.2em] text-amber-200/80" data-i18n="tarot.picked">오늘 뽑은 카드</p>
+                    <div id="tarotResultCard" class="w-28 mx-auto"></div>
+                    <h3 id="tarotCardName" class="font-serif text-xl font-bold text-white"></h3>
+                    <p id="tarotCardKw" class="text-[11px] text-amber-200 font-medium"></p>
+                    <p id="tarotThemeNote" class="text-[10.5px] text-indigo-300/85"></p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h4 class="font-serif text-sm font-bold text-amber-300" data-i18n="tarot.meaning">카드의 해석</h4>
+                    <p id="tarotMeaning" class="text-xs text-indigo-100 leading-relaxed"></p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h4 class="font-serif text-sm font-bold text-emerald-300" data-i18n="tarot.action">오늘의 행동 조언</h4>
+                    <p id="tarotAction" class="text-xs text-indigo-100 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="tarotShareBtn" type="button" class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400 text-cosmic-950 font-bold text-xs shadow-lg shadow-indigo-400/30 active:scale-[.99] transition" data-i18n="tarot.share">
+                        <i class="fa-solid fa-image mr-1.5"></i>타로 카드 저장·공유
+                    </button>
+                    <button id="tarotAgainBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-amber-200 transition" data-i18n="tarot.again">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i>다시 뽑기
+                    </button>
+                    <button id="tarotPayBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-emerald-200 transition" data-i18n="tarot.cta">
+                        ₩990 개운 처방
+                    </button>
+                </div>
+                <p class="text-center text-[10px] text-indigo-300/70" data-i18n="tarot.ctaNote">뽑힌 카드의 기운을 내 사주에 맞춰 채워 보세요.</p>
             </div>
         </section>
 
@@ -900,25 +1176,61 @@
 
     <!-- 하단 네비게이션 탭 바 -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cosmic-950/85 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
-        <div class="max-w-md mx-auto grid grid-cols-4 h-16">
-            <button onclick="switchTab('charge')" id="nav-charge" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-300 transition">
-                <i class="fa-solid fa-sun text-lg"></i>
-                <span class="text-[10px] font-bold whitespace-nowrap" data-i18n="nav.charge">우주 기운 충전</span>
+        <div class="max-w-md mx-auto grid grid-cols-6 h-16 px-0.5">
+            <button onclick="switchTab('charge')" id="nav-charge" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-amber-300 transition">
+                <i class="fa-solid fa-sun text-[17px]"></i>
+                <span class="text-[9px] font-bold whitespace-nowrap" data-i18n="nav.charge">충전</span>
             </button>
-            <button onclick="switchTab('saju')" id="nav-saju" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
-                <i class="fa-solid fa-yin-yang text-lg"></i>
-                <span class="text-[10px] font-medium whitespace-nowrap" data-i18n="nav.saju">사주운세</span>
+            <button onclick="switchTab('saju')" id="nav-saju" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-yin-yang text-[17px]"></i>
+                <span class="text-[9px] font-medium whitespace-nowrap" data-i18n="nav.saju">사주운세</span>
             </button>
-            <button onclick="switchTab('game')" id="nav-game" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
-                <i class="fa-solid fa-gem text-lg"></i>
-                <span class="text-[10px] font-medium whitespace-nowrap" data-i18n="nav.game">기운 게임</span>
+            <button onclick="switchTab('match')" id="nav-match" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigo-300/60 hover:text-indigo-200 transition relative">
+                <i class="fa-solid fa-heart text-[17px]"></i>
+                <span class="text-[9px] font-medium whitespace-nowrap" data-i18n="nav.match">궁합</span>
             </button>
-            <button onclick="switchTab('wish')" id="nav-wish" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-300/60 hover:text-indigo-200 transition">
-                <i class="fa-solid fa-wand-sparkles text-lg"></i>
-                <span class="text-[10px] font-medium whitespace-nowrap" data-i18n="nav.wish">부적·확언</span>
+            <button onclick="switchTab('tarot')" id="nav-tarot" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-clone text-[17px]"></i>
+                <span class="text-[9px] font-medium whitespace-nowrap" data-i18n="nav.tarot">타로</span>
+            </button>
+            <button onclick="switchTab('game')" id="nav-game" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-gem text-[17px]"></i>
+                <span class="text-[9px] font-medium whitespace-nowrap" data-i18n="nav.game">기운 게임</span>
+            </button>
+            <button onclick="switchTab('wish')" id="nav-wish" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-indigo-300/60 hover:text-indigo-200 transition">
+                <i class="fa-solid fa-wand-sparkles text-[17px]"></i>
+                <span class="text-[9px] font-medium whitespace-nowrap" data-i18n="nav.wish">부적·확언</span>
             </button>
         </div>
     </nav>
+
+    <!-- ===== 결과 카드 저장·공유 모달 ===== -->
+    <div id="shareCardModal" class="fixed inset-0 z-[86] hidden">
+        <div id="shareCardBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="modal-sheet absolute inset-x-0 bottom-0 mx-auto w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#0b091e] border-t border-amber-400/45 rounded-t-3xl p-4 pb-8 space-y-3 shadow-[0_-20px_60px_rgba(0,0,0,.85)]">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="font-serif text-sm font-bold text-amber-300" data-i18n="share.title">결과 카드</h3>
+                    <p class="text-[10.5px] text-indigo-300/80 mt-0.5" data-i18n="share.sub">스레드·인스타 스토리·카톡에 올리기 좋은 카드예요</p>
+                </div>
+                <button id="shareCloseBtn" type="button" aria-label="close" class="shrink-0 w-7 h-7 rounded-full bg-white/10 text-indigo-200 flex items-center justify-center active:scale-95 transition">
+                    <i class="fa-solid fa-xmark text-[11px]"></i>
+                </button>
+            </div>
+            <canvas id="shareCardCanvas" width="1080" height="1350" class="w-full max-w-[300px] h-auto mx-auto rounded-2xl border border-amber-300/30 shadow-[0_12px_40px_rgba(0,0,0,.6)]"></canvas>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="shareDownloadBtn" type="button" class="py-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-cosmic-950 font-bold text-xs active:scale-[.99] transition" data-i18n="share.download">
+                    <i class="fa-solid fa-download mr-1"></i>이미지 저장
+                </button>
+                <button id="shareNativeBtn" type="button" class="py-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-amber-200 transition" data-i18n="share.native">
+                    <i class="fa-solid fa-share-nodes mr-1"></i>공유하기
+                </button>
+                <button id="shareLinkBtn" type="button" class="col-span-2 py-2.5 rounded-xl bg-white/8 border border-white/15 text-[11px] font-medium text-indigo-200 transition" data-i18n="share.link">
+                    <i class="fa-solid fa-link mr-1"></i>링크 복사
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ===== 환불(청약철회)·이용안내 모달 ===== -->
     <div id="refundModal" class="fixed inset-0 z-[75] hidden">
@@ -958,9 +1270,9 @@ const STRINGS = {
         'app.title': `우주 기운 충전소 & 오늘의 사주 운세`,
         'app.brand': `우주 기운 충전소`,
 
-        'nav.charge': `우주 기운 충전`,
+        'nav.charge': `충전`,
         'nav.saju': `사주운세`,
-        'nav.wish': `부적·확언`,
+        'nav.wish': `부적`,
 
         'tab1.badge': `✨ 은하 중심부 행운 주파수 동기화 중`,
         'tab1.headline': `우주의 황금빛 기운을<br>당신에게 불어넣으세요`,
@@ -1110,7 +1422,7 @@ const STRINGS = {
         'footer.privacyNote': `입력하신 사주 정보는 이 기기에만 저장되며 서버로 전송되지 않습니다.`,
 
         /* 오행 수박게임 (무료 힐링 미니게임 · 결제·포인트 없음) */
-        'nav.game': `기운 게임`,
+        'nav.game': `게임`,
         'game.title': `🔮 오행 수박게임`,
         'game.sub': `같은 오행 구슬을 합쳐 황금 우주를 완성하세요`,
         'game.score': `점수`,
@@ -1130,6 +1442,113 @@ const STRINGS = {
         'game.s6': `달 구슬`,
         'game.s7': `태양 구슬`,
         'game.s8': `은하 구슬`,
+
+        /* ===== 2026 신년운세 · 오행 궁합 · 타로 · 공유 카드 ===== */
+        'nav.match': `궁합`,
+        'nav.tarot': `타로`,
+
+        'newyear.badge': `2026 병오년`,
+        'newyear.title': `2026 병오년 신년운세`,
+        'newyear.headline': `불꽃처럼 타오르는 말의 해`,
+        'newyear.sub': `하늘의 불(丙)과 땅의 불(午)이 겹친 해 — 열정과 추진력이 두 배로 타오릅니다.`,
+        'newyear.luckyColor': `올해의 행운색`,
+        'newyear.luckyNum': `행운의 숫자`,
+        'newyear.myEl': `나의 기운`,
+        'newyear.work': `일 · 재물`,
+        'newyear.love': `인연 · 관계`,
+        'newyear.health': `건강 · 컨디션`,
+        'newyear.share': `이 카드 저장·공유`,
+
+        'match.badge': `💞 입소문 궁합`,
+        'match.title': `친구·연인·동료 오행 궁합`,
+        'match.sub': `두 사람의 생년월일만 넣으면 오행 궁합 점수와 2026년 조언을 바로 봅니다. 결과는 링크로 친구에게 보낼 수 있어요.`,
+        'match.inviteBanner': `💌 {name}님이 궁합을 보자고 보낸 링크예요. 내 생년월일만 넣으면 바로 결과가 나옵니다.`,
+        'match.inviteBannerNoName': `💌 친구가 보낸 궁합 링크예요. 내 생년월일만 넣으면 바로 결과가 나옵니다.`,
+        'match.meTitle': `나`,
+        'match.youTitle': `상대방`,
+        'match.namePh': `이름 또는 별명`,
+        'match.youNamePh': `친구 별명`,
+        'match.meSaved': `내 사주 불러옴`,
+        'match.birth': `생년월일`,
+        'match.time': `태어난 시간`,
+        'match.submit': `우리 궁합 보기`,
+        'match.scoreLabel': `오행 궁합 지수`,
+        'match.pairTitle': `{me} × {you}`,
+        'match.rowElTitle': `타고난 기운의 관계`,
+        'match.rowEl': `{meJosa} {a}, {youJosa} {b} — {rel}.`,
+        'match.rel.gen': `{from}의 기운이 {to}의 기운을 낳아 서로를 살리는 상생 관계예요`,
+        'match.rel.same': `같은 {el} 기운을 나눠 가진, 닮아서 편한 사이예요`,
+        'match.rel.ctrl': `{from}의 기운이 {to}의 기운을 다스리는 상극 관계라, 서로의 속도를 이해하는 게 열쇠예요`,
+        'match.rowFillTitle': `부족한 기운 채우기`,
+        'match.fill.mine': `{you}의 {el} 기운이 내게 부족한 {myel} 기운을 채워 줍니다.`,
+        'match.fill.theirs': `내 {el} 기운이 {you}에게 부족한 {thel} 기운을 채워 줍니다.`,
+        'match.fill.both': `서로의 부족한 기운을 정확히 채워 주는, 보기 드문 짝이에요.`,
+        'match.fill.same': `두 사람 모두 {el} 기운이 부족해요. 함께 채우는 개운법이 잘 맞습니다.`,
+        'match.fill.none': `부족한 기운이 겹치지만 비어 있는 곳이 같아서, 함께 채우면 훨씬 빨리 차요.`,
+        'match.verdictTitle': `두 사람의 결`,
+        'match.y2026Title': `2026 병오년, 함께할 때의 조언`,
+        'match.y2026Lead': `병오년은 불의 기운이 두 번 겹치는 열정의 해예요. 두 사람의 불을 어떻게 나누느냐가 한 해의 방향을 정합니다.`,
+        'match.y2026Line': `{name} — {tip}`,
+        'match.y2026Close': `서로의 기운을 빌려 주면 올해의 뜨거움이 부담이 아니라 추진력이 됩니다.`,
+        'match.cardBtn': `결과 카드 저장·공유`,
+        'match.linkBtn': `궁합 링크 복사`,
+        'match.retryBtn': `다른 사람과 보기`,
+        'match.linkCopied': `궁합 링크가 복사됐어요. 친구에게 붙여넣어 보내세요!`,
+        'match.shareText': `💞 {me} × {you} 오행 궁합 {score}점 — {verdict}
+너랑 나 사주 궁합 보자 → {url}`,
+        'match.cta': `오늘의 개운 처방·부적 보기 (₩990)`,
+        'match.ctaNote': `내 사주 기준으로 오늘의 심층 처방이 열립니다.`,
+        'match.needMe': `내 이름과 생년월일을 먼저 넣어 주세요`,
+        'match.done': `{me} × {you} 궁합 {score}점!`,
+
+        'tarot.badge': `🃏 오늘의 타로`,
+        'tarot.title': `오늘의 타로 한 장`,
+        'tarot.sub': `고민을 하나 고르고, 뒤집힌 카드 중 마음이 가는 한 장을 눌러 보세요.`,
+        'tarot.theme.general': `오늘의 총운`,
+        'tarot.theme.love': `연애·인간관계`,
+        'tarot.theme.money': `재물·사업운`,
+        'tarot.themeHint': `테마를 바꾸면 카드가 새로 섞입니다`,
+        'tarot.pick': `마음이 가는 카드를 눌러 뒤집어 보세요`,
+        'tarot.picked': `오늘 뽑은 카드`,
+        'tarot.keyword': `핵심 키워드`,
+        'tarot.meaning': `카드의 해석`,
+        'tarot.action': `오늘의 행동 조언`,
+        'tarot.note.general': `오늘 하루 전체의 흐름을 비추는 카드예요.`,
+        'tarot.note.love': `연애·인간관계의 흐름을 비추는 카드예요.`,
+        'tarot.note.money': `재물·사업의 흐름을 비추는 카드예요.`,
+        'tarot.share': `타로 카드 저장·공유`,
+        'tarot.again': `다시 뽑기`,
+        'tarot.cta': `오늘의 개운 처방·부적 보기 (₩990)`,
+        'tarot.ctaNote': `뽑힌 카드의 기운을 내 사주에 맞춰 채워 보세요.`,
+        'tarot.shareText': `🃏 오늘 내가 뽑은 타로는 "{card}" — {kw}
+나도 오늘의 타로 뽑기 → {url}`,
+
+        'share.title': `결과 카드`,
+        'share.sub': `스레드·인스타 스토리·카톡에 올리기 좋은 카드예요`,
+        'share.download': `이미지 저장`,
+        'share.native': `공유하기`,
+        'share.link': `링크 복사`,
+        'share.close': `닫기`,
+        'share.saved': `카드 이미지가 저장되었습니다`,
+        'share.saveFail': `이 브라우저에서는 자동 저장이 막혔어요. 이미지를 길게 눌러 저장해 주세요`,
+        'share.copyOk': `링크가 복사되었습니다`,
+        'share.copyFail': `복사가 막혔어요. 이미지를 길게 눌러 저장해 주세요`,
+        'share.sajuText': `{name}님의 2026 병오년 신년운세 · 오늘의 행운 파동 {score}점
+나도 2026년 운세 보기 → {url}`,
+        'share.source': `jeacommerce.github.io/landgame/cosmic-saju`,
+        'share.hashtag': `#우주기운충전소 #2026신년운세 #오행궁합`,
+        'card.year': `2026 병오년`,
+        'card.todayLuck': `오늘의 행운 파동`,
+        'card.compat': `오행 궁합`,
+        'card.tarot': `오늘의 타로`,
+        'card.luckColor': `행운색`,
+        'card.luckNum': `행운 숫자`,
+        'card.myEl': `나의 기운`,
+        'card.advice': `오늘의 조언`,
+        'card.matchEl': `타고난 기운`,
+        'card.matchFill': `부족한 기운 보완`,
+        'card.fillNone': `함께 채우기`,
+        'card.theme': `고민 테마`,
         'game.s9': `황금 우주 구슬`,
     },
 
@@ -1138,8 +1557,8 @@ const STRINGS = {
         'app.brand': `COSMIC ENERGY`,
 
         'nav.charge': `Charge`,
-        'nav.saju': `Daily Saju`,
-        'nav.wish': `Charm & Wish`,
+        'nav.saju': `Saju`,
+        'nav.wish': `Charms`,
 
         'tab1.badge': `✨ Syncing with the galaxy's luck frequency`,
         'tab1.headline': `Breathe in the<br>golden energy of the cosmos`,
@@ -1289,7 +1708,7 @@ const STRINGS = {
         'footer.privacyNote': `Your saju details stay on this device only and are never sent to a server.`,
 
         /* Cosmic Merge — free healing mini-game (no payment, no points) */
-        'nav.game': `Cosmic Merge`,
+        'nav.game': `Game`,
         'game.title': `🔮 Cosmic Merge`,
         'game.sub': `Merge matching element orbs and grow them into a Golden Cosmos`,
         'game.score': `Score`,
@@ -1309,6 +1728,113 @@ const STRINGS = {
         'game.s6': `Moon orb`,
         'game.s7': `Sun orb`,
         'game.s8': `Galaxy orb`,
+
+        /* ===== 2026 New Year · elemental compatibility · tarot · share card ===== */
+        'nav.match': `Match`,
+        'nav.tarot': `Tarot`,
+
+        'newyear.badge': `2026 Byeong-o Year`,
+        'newyear.title': `2026 New Year Fortune`,
+        'newyear.headline': `The year of the fire horse`,
+        'newyear.sub': `Fire in the sky and fire on earth meet in 2026 — passion and drive burn twice as bright.`,
+        'newyear.luckyColor': `Lucky colour of the year`,
+        'newyear.luckyNum': `Lucky numbers`,
+        'newyear.myEl': `Your element`,
+        'newyear.work': `Work & money`,
+        'newyear.love': `Love & people`,
+        'newyear.health': `Health & energy`,
+        'newyear.share': `Save · share this card`,
+
+        'match.badge': `💞 Compatibility`,
+        'match.title': `Five-element compatibility`,
+        'match.sub': `Two birth dates are all it takes to see your element compatibility score and advice for 2026. Send the result to a friend as a link.`,
+        'match.inviteBanner': `💌 {name} sent you this link to check your compatibility. Add your own birth date and the result appears right away.`,
+        'match.inviteBannerNoName': `💌 A friend sent you this compatibility link. Add your own birth date and the result appears right away.`,
+        'match.meTitle': `Me`,
+        'match.youTitle': `Them`,
+        'match.namePh': `Name or nickname`,
+        'match.youNamePh': `Their nickname`,
+        'match.meSaved': `Loaded from my chart`,
+        'match.birth': `Date of birth`,
+        'match.time': `Hour of birth`,
+        'match.submit': `See our compatibility`,
+        'match.scoreLabel': `Element compatibility`,
+        'match.pairTitle': `{me} × {you}`,
+        'match.rowElTitle': `Your innate elements`,
+        'match.rowEl': `{me} is {a}, {you} is {b} — {rel}.`,
+        'match.rel.gen': `one element gives birth to the other, a relationship that keeps both alive`,
+        'match.rel.same': `you share the same {el} energy, alike enough to feel at ease`,
+        'match.rel.ctrl': `one element governs the other, so understanding each other's pace is the key`,
+        'match.rowFillTitle': `Filling what is missing`,
+        'match.fill.mine': `{you}'s {el} energy fills the {myel} I lack.`,
+        'match.fill.theirs': `My {el} energy fills the {thel} {you} lack.`,
+        'match.fill.both': `You fill exactly what the other lacks — a rare pairing.`,
+        'match.fill.same': `You both lack {el} energy. Rituals you do together work especially well.`,
+        'match.fill.none': `You lack similar elements, but the same empty space means you can fill it faster together.`,
+        'match.verdictTitle': `Your bond`,
+        'match.y2026Title': `2026 advice for the two of you`,
+        'match.y2026Lead': `Byeong-o is a year of doubled fire. How you share that fire decides the direction of your year.`,
+        'match.y2026Line': `{name} — {tip}`,
+        'match.y2026Close': `Lend each other your element, and this year's heat becomes drive instead of friction.`,
+        'match.cardBtn': `Save · share result card`,
+        'match.linkBtn': `Copy compatibility link`,
+        'match.retryBtn': `Try with someone else`,
+        'match.linkCopied': `Link copied. Paste it to a friend!`,
+        'match.shareText': `💞 {me} × {you} — {score} pts on five-element compatibility ({verdict})
+Check our saju compatibility → {url}`,
+        'match.cta': `See today's luck ritual & charm (₩990)`,
+        'match.ctaNote': `Opens today's deeper reading based on your own chart.`,
+        'match.needMe': `Add your own name and birth date first`,
+        'match.done': `{me} × {you}: {score} pts!`,
+
+        'tarot.badge': `🃏 Today's tarot`,
+        'tarot.title': `One card for today`,
+        'tarot.sub': `Pick a concern, then tap the one face-down card that calls to you.`,
+        'tarot.theme.general': `Today overall`,
+        'tarot.theme.love': `Love & people`,
+        'tarot.theme.money': `Money & business`,
+        'tarot.themeHint': `Changing the theme reshuffles the cards`,
+        'tarot.pick': `Tap the card that calls to you`,
+        'tarot.picked': `Your card today`,
+        'tarot.keyword': `Keywords`,
+        'tarot.meaning': `What the card says`,
+        'tarot.action': `Today's action`,
+        'tarot.note.general': `This card mirrors the flow of your whole day.`,
+        'tarot.note.love': `This card mirrors the flow of love and relationships.`,
+        'tarot.note.money': `This card mirrors the flow of money and business.`,
+        'tarot.share': `Save · share tarot card`,
+        'tarot.again': `Draw again`,
+        'tarot.cta': `See today's luck ritual & charm (₩990)`,
+        'tarot.ctaNote': `Fill the energy of this card into your own chart.`,
+        'tarot.shareText': `🃏 My tarot card today is "{card}" — {kw}
+Draw your own → {url}`,
+
+        'share.title': `Result card`,
+        'share.sub': `Made for Threads, Instagram stories and KakaoTalk`,
+        'share.download': `Save image`,
+        'share.native': `Share`,
+        'share.link': `Copy link`,
+        'share.close': `Close`,
+        'share.saved': `Card image saved`,
+        'share.saveFail': `Automatic saving is blocked in this browser. Long-press the image to save it`,
+        'share.copyOk': `Link copied`,
+        'share.copyFail': `Copying is blocked. Long-press the image to save it`,
+        'share.sajuText': `{name}'s 2026 fire-horse reading · today's luck wave {score}
+See your own 2026 fortune → {url}`,
+        'share.source': `jeacommerce.github.io/landgame/cosmic-saju`,
+        'share.hashtag': `#CosmicEnergy #2026Fortune #ElementCompatibility`,
+        'card.year': `2026 · Year of the Fire Horse`,
+        'card.todayLuck': `Today's luck wave`,
+        'card.compat': `Element compatibility`,
+        'card.tarot': `Today's tarot`,
+        'card.luckColor': `Lucky colour`,
+        'card.luckNum': `Lucky numbers`,
+        'card.myEl': `Your element`,
+        'card.advice': `Today's advice`,
+        'card.matchEl': `Innate elements`,
+        'card.matchFill': `Missing energy filled`,
+        'card.fillNone': `Fill it together`,
+        'card.theme': `Theme`,
         'game.s9': `Golden Cosmos orb`,
     },
 
@@ -1316,9 +1842,9 @@ const STRINGS = {
         'app.title': `宇宙エナジーチャージャー＆今日の四柱推命`,
         'app.brand': `宇宙エナジー`,
 
-        'nav.charge': `気をチャージ`,
-        'nav.saju': `今日の四柱`,
-        'nav.wish': `お守り・宣言`,
+        'nav.charge': `チャージ`,
+        'nav.saju': `四柱`,
+        'nav.wish': `お守り`,
 
         'tab1.badge': `✨ 銀河中心の幸運周波数に同期中`,
         'tab1.headline': `宇宙の黄金の気を<br>あなたへ注ぎましょう`,
@@ -1468,7 +1994,7 @@ const STRINGS = {
         'footer.privacyNote': `入力された四柱の情報はこの端末にのみ保存され、サーバーへ送信されることはありません。`,
 
         /* 五行ゲーム（無料の癒しミニゲーム） */
-        'nav.game': `五行ゲーム`,
+        'nav.game': `ゲーム`,
         'game.title': `🔮 五行ゲーム`,
         'game.sub': `同じ五行の玉を合わせて黄金の宇宙を育てよう`,
         'game.score': `スコア`,
@@ -1488,6 +2014,113 @@ const STRINGS = {
         'game.s6': `月の玉`,
         'game.s7': `太陽の玉`,
         'game.s8': `銀河の玉`,
+
+        /* ===== 2026 新年運勢 · 五行相性 · タロット · シェアカード ===== */
+        'nav.match': `相性`,
+        'nav.tarot': `タロット`,
+
+        'newyear.badge': `2026 丙午年`,
+        'newyear.title': `2026 新年運勢`,
+        'newyear.headline': `炎のように燃え上がる馬の年`,
+        'newyear.sub': `天の火（丙）と地の火（午）が重なる2026年 — 情熱と推進力が二倍に燃え上がります。`,
+        'newyear.luckyColor': `今年のラッキーカラー`,
+        'newyear.luckyNum': `ラッキーナンバー`,
+        'newyear.myEl': `私の気`,
+        'newyear.work': `仕事・お金`,
+        'newyear.love': `ご縁・人間関係`,
+        'newyear.health': `健康・コンディション`,
+        'newyear.share': `このカードを保存・共有`,
+
+        'match.badge': `💞 五行相性`,
+        'match.title': `友達・恋人・同僚の五行相性`,
+        'match.sub': `二人の生年月日を入れるだけで、五行の相性スコアと2026年のアドバイスが出ます。結果はリンクで友達に送れます。`,
+        'match.inviteBanner': `💌 {name}さんから相性を見ようというリンクが届きました。ご自身の生年月日を入れるとすぐ結果が出ます。`,
+        'match.inviteBannerNoName': `💌 友達から相性リンクが届きました。ご自身の生年月日を入れるとすぐ結果が出ます。`,
+        'match.meTitle': `私`,
+        'match.youTitle': `お相手`,
+        'match.namePh': `名前またはニックネーム`,
+        'match.youNamePh': `相手のニックネーム`,
+        'match.meSaved': `自分の四柱を読み込みました`,
+        'match.birth': `生年月日`,
+        'match.time': `生まれた時刻`,
+        'match.submit': `二人の相性を見る`,
+        'match.scoreLabel': `五行相性スコア`,
+        'match.pairTitle': `{me} × {you}`,
+        'match.rowElTitle': `生まれ持った気の関係`,
+        'match.rowEl': `{me}は{a}、{you}は{b} — {rel}。`,
+        'match.rel.gen': `一方の気がもう一方を生み、互いを活かし合う相生の関係です`,
+        'match.rel.same': `同じ{el}の気を分け合った、似ているからこそ楽な間柄です`,
+        'match.rel.ctrl': `一方の気がもう一方を制する相剋の関係なので、互いのペースを理解することが鍵です`,
+        'match.rowFillTitle': `足りない気を補う`,
+        'match.fill.mine': `{you}の{el}の気が、私に足りない{myel}の気を満たしてくれます。`,
+        'match.fill.theirs': `私の{el}の気が、{you}に足りない{thel}の気を満たします。`,
+        'match.fill.both': `互いに足りない気をぴたりと補い合う、珍しい組み合わせです。`,
+        'match.fill.same': `二人とも{el}の気が足りません。一緒に行う開運法がよく効きます。`,
+        'match.fill.none': `足りない気が重なっていますが、空いている場所が同じなので一緒に補えば早く満ちます。`,
+        'match.verdictTitle': `二人の縁`,
+        'match.y2026Title': `2026 丙午年、一緒に過ごす時のアドバイス`,
+        'match.y2026Lead': `丙午年は火の気が二重に重なる情熱の年。二人の火をどう分け合うかが一年の方向を決めます。`,
+        'match.y2026Line': `{name} — {tip}`,
+        'match.y2026Close': `互いの気を貸し合えば、今年の熱は負担ではなく推進力になります。`,
+        'match.cardBtn': `結果カードを保存・共有`,
+        'match.linkBtn': `相性リンクをコピー`,
+        'match.retryBtn': `他の人と見る`,
+        'match.linkCopied': `相性リンクをコピーしました。友達に貼り付けて送ってください！`,
+        'match.shareText': `💞 {me} × {you} 五行相性 {score}点 — {verdict}
+私たちの四柱相性を見てみて → {url}`,
+        'match.cta': `今日の開運処方・お守りを見る（₩990）`,
+        'match.ctaNote': `自分の四柱をもとに今日の深い処方が開きます。`,
+        'match.needMe': `ご自身の名前と生年月日を先に入れてください`,
+        'match.done': `{me} × {you} 相性 {score}点！`,
+
+        'tarot.badge': `🃏 今日のタロット`,
+        'tarot.title': `今日のタロット一枚`,
+        'tarot.sub': `悩みを一つ選び、裏返ったカードの中から心が惹かれる一枚をタップしてください。`,
+        'tarot.theme.general': `今日の全体運`,
+        'tarot.theme.love': `恋愛・人間関係`,
+        'tarot.theme.money': `金運・仕事運`,
+        'tarot.themeHint': `テーマを変えるとカードが混ざり直します`,
+        'tarot.pick': `心が惹かれるカードをタップ`,
+        'tarot.picked': `今日引いたカード`,
+        'tarot.keyword': `キーワード`,
+        'tarot.meaning': `カードの解釈`,
+        'tarot.action': `今日の行動アドバイス`,
+        'tarot.note.general': `今日一日の流れを映すカードです。`,
+        'tarot.note.love': `恋愛・人間関係の流れを映すカードです。`,
+        'tarot.note.money': `お金・仕事の流れを映すカードです。`,
+        'tarot.share': `タロットカードを保存・共有`,
+        'tarot.again': `もう一度引く`,
+        'tarot.cta': `今日の開運処方・お守りを見る（₩990）`,
+        'tarot.ctaNote': `引いたカードの気を自分の四柱に合わせて満たしましょう。`,
+        'tarot.shareText': `🃏 今日引いたタロットは「{card}」— {kw}
+私も今日のタロットを引く → {url}`,
+
+        'share.title': `結果カード`,
+        'share.sub': `スレッズ・インスタストーリー・カカオトークにぴったりのカードです`,
+        'share.download': `画像を保存`,
+        'share.native': `共有する`,
+        'share.link': `リンクをコピー`,
+        'share.close': `閉じる`,
+        'share.saved': `カード画像を保存しました`,
+        'share.saveFail': `このブラウザでは自動保存ができません。画像を長押しして保存してください`,
+        'share.copyOk': `リンクをコピーしました`,
+        'share.copyFail': `コピーできませんでした。画像を長押しして保存してください`,
+        'share.sajuText': `{name}さんの2026丙午年の運勢 · 今日の幸運波 {score}
+私も2026年の運勢を見る → {url}`,
+        'share.source': `jeacommerce.github.io/landgame/cosmic-saju`,
+        'share.hashtag': `#宇宙エナジー #2026新年運勢 #五行相性`,
+        'card.year': `2026 丙午年`,
+        'card.todayLuck': `今日の幸運波`,
+        'card.compat': `五行相性`,
+        'card.tarot': `今日のタロット`,
+        'card.luckColor': `ラッキーカラー`,
+        'card.luckNum': `ラッキーナンバー`,
+        'card.myEl': `私の気`,
+        'card.advice': `今日のアドバイス`,
+        'card.matchEl': `生まれ持った気`,
+        'card.matchFill': `足りない気の補い`,
+        'card.fillNone': `一緒に補う`,
+        'card.theme': `テーマ`,
         'game.s9': `黄金宇宙の玉`,
     },
 
@@ -1496,8 +2129,8 @@ const STRINGS = {
         'app.brand': `宇宙能量`,
 
         'nav.charge': `能量充能`,
-        'nav.saju': `今日运势`,
-        'nav.wish': `护符·宣言`,
+        'nav.saju': `八字`,
+        'nav.wish': `护符`,
 
         'tab1.badge': `✨ 正在同步银河中心的幸运频率`,
         'tab1.headline': `让宇宙的黄金能量<br>注入你的身体`,
@@ -1647,7 +2280,7 @@ const STRINGS = {
         'footer.privacyNote': `您输入的八字信息仅保存在本设备中，不会发送至服务器。`,
 
         /* 五行合球（免费治愈小游戏 · 无付费、无积分） */
-        'nav.game': `五行合球`,
+        'nav.game': `合球`,
         'game.title': `🔮 五行合球`,
         'game.sub': `合并相同五行的珠子，养成黄金宇宙`,
         'game.score': `分数`,
@@ -1667,6 +2300,113 @@ const STRINGS = {
         'game.s6': `月之球`,
         'game.s7': `太阳之球`,
         'game.s8': `银河之球`,
+
+        /* ===== 2026 新年运势 · 五行合盘 · 塔罗 · 分享卡 ===== */
+        'nav.match': `合盘`,
+        'nav.tarot': `塔罗`,
+
+        'newyear.badge': `2026 丙午年`,
+        'newyear.title': `2026 新年运势`,
+        'newyear.headline': `如火焰般燃烧的马年`,
+        'newyear.sub': `天之火（丙）与地之火（午）重叠的2026年 — 热情与行动力将加倍燃烧。`,
+        'newyear.luckyColor': `今年的幸运色`,
+        'newyear.luckyNum': `幸运数字`,
+        'newyear.myEl': `我的气`,
+        'newyear.work': `工作·钱财`,
+        'newyear.love': `缘分·人际`,
+        'newyear.health': `健康·状态`,
+        'newyear.share': `保存·分享这张卡`,
+
+        'match.badge': `💞 五行合盘`,
+        'match.title': `朋友·恋人·同事五行合盘`,
+        'match.sub': `只要两人的出生日期，就能看到五行合盘分数与2026年建议。结果可以用链接发给朋友。`,
+        'match.inviteBanner': `💌 {name}发来了想和你算合盘的链接。填入自己的出生日期就会立刻出结果。`,
+        'match.inviteBannerNoName': `💌 朋友发来了合盘链接。填入自己的出生日期就会立刻出结果。`,
+        'match.meTitle': `我`,
+        'match.youTitle': `对方`,
+        'match.namePh': `名字或昵称`,
+        'match.youNamePh': `对方昵称`,
+        'match.meSaved': `已读取我的八字`,
+        'match.birth': `出生日期`,
+        'match.time': `出生时刻`,
+        'match.submit': `看看我们的合盘`,
+        'match.scoreLabel': `五行合盘指数`,
+        'match.pairTitle': `{me} × {you}`,
+        'match.rowElTitle': `天生之气的缘分`,
+        'match.rowEl': `{me}是{a}，{you}是{b} — {rel}。`,
+        'match.rel.gen': `一方的气生出另一方的气，是彼此滋养的相生关系`,
+        'match.rel.same': `共享同一种{el}之气，因为相似所以相处轻松`,
+        'match.rel.ctrl': `一方的气制约另一方，是相克关系，理解彼此的节奏是关键`,
+        'match.rowFillTitle': `补足欠缺的气`,
+        'match.fill.mine': `{you}的{el}之气能补上我缺乏的{myel}之气。`,
+        'match.fill.theirs': `我的{el}之气能补上{you}缺乏的{thel}之气。`,
+        'match.fill.both': `彼此刚好补上对方欠缺的气，是很罕见的组合。`,
+        'match.fill.same': `两人都缺{el}之气。一起做的开运法会特别有效。`,
+        'match.fill.none': `欠缺的气有些重叠，但空着的地方相同，一起补会快很多。`,
+        'match.verdictTitle': `两人的缘分`,
+        'match.y2026Title': `2026 丙午年，一起相处的建议`,
+        'match.y2026Lead': `丙午年是火气双重叠加的热情之年。如何分享两人的火，将决定这一年的方向。`,
+        'match.y2026Line': `{name} — {tip}`,
+        'match.y2026Close': `互相借力，今年的热度就会成为动力而不是负担。`,
+        'match.cardBtn': `保存·分享结果卡`,
+        'match.linkBtn': `复制合盘链接`,
+        'match.retryBtn': `换个人看看`,
+        'match.linkCopied': `合盘链接已复制，粘贴发给朋友吧！`,
+        'match.shareText': `💞 {me} × {you} 五行合盘 {score}分 — {verdict}
+一起来算我们的八字合盘 → {url}`,
+        'match.cta': `查看今日开运处方·护符（₩990）`,
+        'match.ctaNote': `按我的八字开启今日深层处方。`,
+        'match.needMe': `请先填写我的名字和出生日期`,
+        'match.done': `{me} × {you} 合盘 {score}分！`,
+
+        'tarot.badge': `🃏 今日塔罗`,
+        'tarot.title': `今日塔罗一张`,
+        'tarot.sub': `选一个烦恼，再点开那张最吸引你的背面卡牌。`,
+        'tarot.theme.general': `今日总运`,
+        'tarot.theme.love': `恋爱·人际`,
+        'tarot.theme.money': `财运·事业`,
+        'tarot.themeHint': `更换主题会重新洗牌`,
+        'tarot.pick': `点开最吸引你的那张卡`,
+        'tarot.picked': `今天抽到的卡`,
+        'tarot.keyword': `关键词`,
+        'tarot.meaning': `牌面解读`,
+        'tarot.action': `今日行动建议`,
+        'tarot.note.general': `这张卡映照你一整天的流动。`,
+        'tarot.note.love': `这张卡映照恋爱与人际关系的流动。`,
+        'tarot.note.money': `这张卡映照钱财与事业的流动。`,
+        'tarot.share': `保存·分享塔罗卡`,
+        'tarot.again': `重新抽一张`,
+        'tarot.cta': `查看今日开运处方·护符（₩990）`,
+        'tarot.ctaNote': `把抽到的气按自己的八字补起来吧。`,
+        'tarot.shareText': `🃏 我今天抽到的塔罗是「{card}」— {kw}
+我也要抽今日塔罗 → {url}`,
+
+        'share.title': `结果卡`,
+        'share.sub': `适合发到 Threads、IG 快拍和微信的卡片`,
+        'share.download': `保存图片`,
+        'share.native': `分享`,
+        'share.link': `复制链接`,
+        'share.close': `关闭`,
+        'share.saved': `卡片图片已保存`,
+        'share.saveFail': `此浏览器禁止自动保存，请长按图片保存`,
+        'share.copyOk': `链接已复制`,
+        'share.copyFail': `复制失败，请长按图片保存`,
+        'share.sajuText': `{name}的2026丙午年运势 · 今日幸运波 {score}
+我也看2026年运势 → {url}`,
+        'share.source': `jeacommerce.github.io/landgame/cosmic-saju`,
+        'share.hashtag': `#宇宙能量 #2026新年运势 #五行合盘`,
+        'card.year': `2026 丙午年`,
+        'card.todayLuck': `今日幸运波`,
+        'card.compat': `五行合盘`,
+        'card.tarot': `今日塔罗`,
+        'card.luckColor': `幸运色`,
+        'card.luckNum': `幸运数字`,
+        'card.myEl': `我的气`,
+        'card.advice': `今日建议`,
+        'card.matchEl': `天生之气`,
+        'card.matchFill': `欠缺之气的补足`,
+        'card.fillNone': `一起补足`,
+        'card.theme': `主题`,
         'game.s9': `黄金宇宙之球`,
     }
 };
@@ -2020,7 +2760,61 @@ const CONTENT = {
             { icon: '🌼', quote: '"나는 하루 세 번 크게 숨을 쉬고 내 삶에 감사한다. 감사의 기운이 나를 풍요롭게 한다."', tag: '#감사습관 #풍요충전' },
             { icon: '🥂', quote: '"나는 내 삶의 주인이다. 나는 무엇을 하는 시간을 즐겁고 떳떳하게 만든다."', tag: '#삶의주인 #당당한하루' },
             { icon: '🌈', quote: '"내일의 나는 오늘의 나 덕분에 더 편안하고 더 풍요롭다. 오늘의 나는 아주 잘하고 있다."', tag: '#미래의나에게 #잘하고있어' }
-        ]
+        ],
+        newYear: {
+            elements: {
+                wood: {
+                    kw: '도전과 성장',
+                    body: '새싹이 땅을 뚫듯 미뤄 둔 일을 시작하기 좋은 해입니다. 불이 나무를 태워 크게 번지듯, 작게 시작한 일이 입소문을 타고 커집니다.',
+                    work: '새 프로젝트·새 거래처 첫 제안에 유리합니다. 서류와 계약은 상반기에 매듭지으세요.',
+                    love: '먼저 다가가는 쪽이 이깁니다. 오래된 인연이 새롭게 피어날 수 있어요.',
+                    health: '열기가 오르기 쉬우니 늦은 야근보다 새벽 물 한 잔과 짧은 산책을 챙기세요.',
+                    color: '에메랄드 그린', hex: '#10b981', num: '3 · 8'
+                },
+                fire: {
+                    kw: '폭발과 확장',
+                    body: '두 개의 불이 만나 이름을 알리기 좋은 해입니다. 무대에 서고, 말하고, 팔아 보세요. 올해의 말 한마디가 3년치 홍보가 됩니다.',
+                    work: '영업·홍보·콘텐츠가 잘 먹히는 해입니다. 다만 말이 앞서지 않게 계약서로 남기세요.',
+                    love: '설렘이 뜨겁게 타오릅니다. 감정의 온도차를 자주 확인해 주세요.',
+                    health: '심장·혈압·수면을 살피세요. 매운 음식과 늦은 카페인을 줄이면 기운이 오래갑니다.',
+                    color: '코랄 레드', hex: '#f43f5e', num: '2 · 7'
+                },
+                earth: {
+                    kw: '축적과 안정',
+                    body: '불이 흙을 단단히 구워내듯, 지난해의 노력이 성과로 굳어지는 해입니다. 지키는 일이 곧 버는 일이 됩니다.',
+                    work: '단골과 재계약, 자산·재고 정리에 강합니다. 큰 확장보다 수익 구조를 다지기 좋아요.',
+                    love: '함께 밥을 먹고 집을 꾸미는 일이 관계를 깊게 합니다.',
+                    health: '소화기와 허리를 돌보세요. 따뜻한 밥을 천천히 먹는 것이 올해 최고의 개운법입니다.',
+                    color: '골든 옐로우', hex: '#f59e0b', num: '5 · 10'
+                },
+                metal: {
+                    kw: '결단과 결실',
+                    body: '불이 쇠를 벼리듯, 미뤄 둔 결정을 내리면 값진 결실을 거두는 해입니다. 자르는 용기가 재물을 부릅니다.',
+                    work: '정산·수금·협상에서 유리합니다. 애매하게 남긴 계약 하나를 올해 안에 정리하세요.',
+                    love: '말보다 행동이 통하는 해입니다. 약속을 지키는 것이 가장 큰 고백입니다.',
+                    health: '호흡기와 피부가 예민해질 수 있어요. 환기와 보습을 습관으로 만드세요.',
+                    color: '퓨어 화이트', hex: '#f8fafc', num: '4 · 9'
+                },
+                water: {
+                    kw: '지혜와 흐름',
+                    body: '불의 해에 물은 가장 귀한 기운입니다. 열기를 식히고 흐름을 읽는 사람이 결국 이깁니다.',
+                    work: '기획·분석·온라인 채널에서 성과가 나옵니다. 서두르지 않을수록 이득입니다.',
+                    love: '잔잔한 대화가 관계를 살립니다. 감정을 바로 쏘아 올리기보다 하루 묵혀 말하세요.',
+                    health: '수면과 수분이 곧 운입니다. 밤 11시 이전에 눕는 습관이 기운을 지켜 줍니다.',
+                    color: '미드나잇 블루', hex: '#1e3a8a', num: '1 · 6'
+                }
+            }
+        },
+        match: {
+            bands: [
+                { name: '천생연분', advice: '두 사람의 기운이 서로를 정확히 채워 주는, 흔치 않은 짝이에요. 함께 결정하는 일마다 운이 두 배가 됩니다.' },
+                { name: '찰떡궁합', advice: '말하지 않아도 통하는 사이예요. 한 사람이 지칠 때 다른 사람이 기운을 채워 주는 균형이 좋습니다.' },
+                { name: '좋은 짝', advice: '서로 다른 점이 오히려 강점이 되는 궁합이에요. 역할을 나누면 훨씬 멀리 갑니다.' },
+                { name: '알아가는 사이', advice: '지금은 맞춰 가는 시기예요. 기대를 조금 내려놓고 서로의 속도를 관찰하면 금세 가까워집니다.' },
+                { name: '다른 결의 만남', advice: '기운의 방향이 달라 부딪히기 쉬운 조합이에요. 그만큼 서로에게 없는 것을 배울 수 있습니다.' }
+            ]
+        }
+
     },
 
     en: {
@@ -2370,7 +3164,61 @@ const CONTENT = {
             { icon: '🌼', quote: '"Three times a day I breathe deeply and give thanks for my life. Gratitude makes me rich."', tag: '#gratitudepractice #abundancecharge' },
             { icon: '🥂', quote: '"I am the owner of my life. I make whatever I spend my time on joyful and proud."', tag: '#ownmylife #proudday' },
             { icon: '🌈', quote: '"The me of tomorrow is more at ease and more abundant thanks to the me of today. The me of today is doing great."', tag: '#fortomorrowme #doinggreat' }
-        ]
+        ],
+        newYear: {
+            elements: {
+                wood: {
+                    kw: 'Growth & bold starts',
+                    body: 'A year for starting what you kept putting off. Fire feeds on wood: small beginnings spread by word of mouth and grow far.',
+                    work: 'Good for first proposals to new clients and new projects. Close paperwork and contracts in the first half of the year.',
+                    love: 'The one who reaches out first wins. An old connection can bloom again.',
+                    health: 'Heat rises easily — choose an early glass of water and a short walk over late nights.',
+                    color: 'Emerald green', hex: '#10b981', num: '3 · 8'
+                },
+                fire: {
+                    kw: 'Blaze & expansion',
+                    body: 'Two fires meet — a year to be seen. Take the stage, speak up, sell. One sentence this year can do three years of promotion.',
+                    work: 'Sales, promotion and content work well. Put agreements in writing before your words run ahead.',
+                    love: 'Excitement burns hot. Check the temperature of each other\'s feelings often.',
+                    health: 'Watch heart, blood pressure and sleep. Less spicy food and late caffeine keeps your energy long.',
+                    color: 'Coral red', hex: '#f43f5e', num: '2 · 7'
+                },
+                earth: {
+                    kw: 'Accumulate & steady',
+                    body: 'As fire hardens clay, last year\'s effort sets into results. Protecting what you have is earning this year.',
+                    work: 'Strong for repeat clients, renewals and tidying assets and stock. Steady profit structures beat big expansion.',
+                    love: 'Sharing meals and making a home together deepens the bond.',
+                    health: 'Look after digestion and lower back. A warm meal eaten slowly is the year\'s best ritual.',
+                    color: 'Golden yellow', hex: '#f59e0b', num: '5 · 10'
+                },
+                metal: {
+                    kw: 'Decision & harvest',
+                    body: 'As fire tempers steel, the decisions you finally make pay off. The courage to cut brings money in.',
+                    work: 'Favourable for settlements, collections and negotiation. Finish the contract you left vague.',
+                    love: 'Actions speak louder than words this year. Keeping a promise is the biggest confession.',
+                    health: 'Respiratory tract and skin can turn sensitive. Make ventilation and moisturising a habit.',
+                    color: 'Pure white', hex: '#f8fafc', num: '4 · 9'
+                },
+                water: {
+                    kw: 'Wisdom & flow',
+                    body: 'In a fire year water is the most precious element. Whoever cools the heat and reads the current wins.',
+                    work: 'Results come from planning, analysis and online channels. The less you rush, the more you gain.',
+                    love: 'Quiet conversation keeps a relationship alive. Let feelings rest a day before you say them.',
+                    health: 'Sleep and water are your luck. Being in bed before 11 p.m. protects your energy.',
+                    color: 'Midnight blue', hex: '#1e3a8a', num: '1 · 6'
+                }
+            }
+        },
+        match: {
+            bands: [
+                { name: 'Made for each other', advice: 'Your energies fill each other exactly — a rare pairing. Every decision you make together doubles your luck.' },
+                { name: 'Perfect fit', advice: 'You understand each other without saying much. When one runs low, the other refills the balance.' },
+                { name: 'Good match', advice: 'Your differences become strengths. Divide the roles and you will go much further.' },
+                { name: 'Getting to know each other', advice: 'This is a season of adjusting. Lower expectations a little and watch each other\'s pace — closeness comes quickly.' },
+                { name: 'Opposite currents', advice: 'Your energies pull different ways, so clashes come easily. That also means you can learn what you each lack.' }
+            ]
+        }
+
     },
 
     ja: {
@@ -2720,7 +3568,61 @@ const CONTENT = {
             { icon: '🌼', quote: '"私は一日三回、深く息をして自分の人生に感謝する。感謝の気が私を豊かにする。"', tag: '#感謝の習慣 #豊かさを満たす' },
             { icon: '🥂', quote: '"私は自分の人生の主人だ。何をする時間も楽しく堂々としたものにする。"', tag: '#人生の主人 #堂々とした一日' },
             { icon: '🌈', quote: '"明日の私は今日の私のおかげで、もっと楽で豊かだ。今日の私はとてもよくやっている。"', tag: '#明日の私へ #よくやっている' }
-        ]
+        ],
+        newYear: {
+            elements: {
+                wood: {
+                    kw: '挑戦と成長',
+                    body: '若芽が土を破るように、先延ばしにしていたことを始めるのに良い年です。火が木を燃やして大きく広がるように、小さな始まりが口コミで大きくなります。',
+                    work: '新しい案件や新しい取引先への最初の提案に有利。書類と契約は上半期にまとめましょう。',
+                    love: '先に近づいた方が勝ちます。古いご縁が新しく花開くことも。',
+                    health: '熱がこもりやすいので、遅い残業より早朝の水一杯と短い散歩を。',
+                    color: 'エメラルドグリーン', hex: '#10b981', num: '3 · 8'
+                },
+                fire: {
+                    kw: '爆発と拡大',
+                    body: '二つの火が出会い、名前を知られるのに良い年です。舞台に立ち、語り、売ってみましょう。今年の一言が三年分の広報になります。',
+                    work: '営業・広報・コンテンツが効く年。言葉が先走らないよう契約書に残してください。',
+                    love: 'ときめきが熱く燃えます。二人の温度差をこまめに確かめて。',
+                    health: '心臓・血圧・睡眠に気を配って。辛い物と遅いカフェインを減らすと気が長持ちします。',
+                    color: 'コーラルレッド', hex: '#f43f5e', num: '2 · 7'
+                },
+                earth: {
+                    kw: '蓄積と安定',
+                    body: '火が土を固く焼くように、昨年の努力が成果として固まる年です。守ることがそのまま稼ぐことになります。',
+                    work: '常連・再契約、資産や在庫の整理に強い。大きく広げるより収益の仕組みを固めるのが吉。',
+                    love: '一緒に食事をし、住まいを整えることが関係を深めます。',
+                    health: '胃腸と腰をいたわって。温かいご飯をゆっくり食べるのが今年最高の開運法です。',
+                    color: 'ゴールデンイエロー', hex: '#f59e0b', num: '5 · 10'
+                },
+                metal: {
+                    kw: '決断と実り',
+                    body: '火が鉄を鍛えるように、先延ばしの決断を下すと値打ちある実りを得る年です。切る勇気がお金を呼びます。',
+                    work: '精算・回収・交渉に有利。曖昧にした契約を一つ今年中に片付けましょう。',
+                    love: '言葉より行動が通じる年。約束を守ることが最大の告白です。',
+                    health: '呼吸器と肌が敏感になりがち。換気と保湿を習慣に。',
+                    color: 'ピュアホワイト', hex: '#f8fafc', num: '4 · 9'
+                },
+                water: {
+                    kw: '知恵と流れ',
+                    body: '火の年に水は最も貴重な気です。熱を冷まし流れを読む人が結局は勝ちます。',
+                    work: '企画・分析・オンラインチャネルで成果が出ます。急がないほど得です。',
+                    love: '静かな会話が関係を生かします。感情をすぐぶつけず一日寝かせてから話して。',
+                    health: '睡眠と水分がそのまま運。23時前に横になる習慣が気を守ります。',
+                    color: 'ミッドナイトブルー', hex: '#1e3a8a', num: '1 · 6'
+                }
+            }
+        },
+        match: {
+            bands: [
+                { name: '天寿の縁', advice: '二人の気が互いをぴたりと満たす、珍しい組み合わせ。一緒に決めるたびに運が二倍になります。' },
+                { name: '抜群の相性', advice: '言葉にしなくても通じる間柄。片方が疲れた時にもう片方が気を満たすバランスが良いです。' },
+                { name: '良い組み合わせ', advice: '違うところが強みになる相性。役割を分けるとずっと遠くまで行けます。' },
+                { name: '知っていく途中', advice: '今は合わせていく時期。期待を少し下げて互いのペースを見れば、すぐ近くなれます。' },
+                { name: '異なる流れ', advice: '気の向きが違うのでぶつかりやすい組み合わせ。その分、互いにないものを学べます。' }
+            ]
+        }
+
     },
 
     zh: {
@@ -3070,8 +3972,189 @@ const CONTENT = {
             { icon: '🌼', quote: '"我一天三次深呼吸，感谢我的人生。感恩的能量让我丰盛。"', tag: '#感恩的习惯 #丰盛充电' },
             { icon: '🥂', quote: '"我是自己人生的主人。我让每一段时光都快乐而坦然。"', tag: '#人生的主人 #坦然的一天' },
             { icon: '🌈', quote: '"明天的我因为今天的我而更轻松、更丰盛。今天的我做得非常好。"', tag: '#给明天的我 #做得很好' }
-        ]
+        ],
+        newYear: {
+            elements: {
+                wood: {
+                    kw: '挑战与成长',
+                    body: '像新芽破土一样，是开始拖延已久之事的好年份。火助木势向外蔓延，小小的开端会因口碑而壮大。',
+                    work: '适合向新客户、新项目首次提案。文件与合同尽量在上半年敲定。',
+                    love: '先开口的人赢。旧的缘分也可能重新开花。',
+                    health: '容易上火，与其熬夜加班，不如清晨一杯水加一段短散步。',
+                    color: '翠绿色', hex: '#10b981', num: '3 · 8'
+                },
+                fire: {
+                    kw: '爆发与扩张',
+                    body: '两把火相遇，是被看见的一年。登台、发声、去卖。今年的一句话抵得上三年的宣传。',
+                    work: '销售、宣传、内容都很吃香。别让话跑在前面，重要的事写进合同。',
+                    love: '心动烧得很旺。记得经常确认彼此的温度差。',
+                    health: '留意心脏、血压与睡眠。少辣、少晚间咖啡因，气会更持久。',
+                    color: '珊瑚红', hex: '#f43f5e', num: '2 · 7'
+                },
+                earth: {
+                    kw: '积累与稳定',
+                    body: '火把土烧得坚实，去年的努力在今年凝固为成果。守住就是赚到。',
+                    work: '擅长老客户、续约、资产与库存整理。与其大扩张，不如打牢盈利结构。',
+                    love: '一起吃饭、一起布置家，会让关系更深。',
+                    health: '照顾肠胃与腰部。慢慢吃一顿热饭，是今年最好的开运法。',
+                    color: '金黄', hex: '#f59e0b', num: '5 · 10'
+                },
+                metal: {
+                    kw: '决断与收获',
+                    body: '火炼钢，拖延已久的决定一旦下定就会收获价值。敢切的勇气招来钱财。',
+                    work: '在结算、收款、谈判上有利。把含糊的合同在今年内理清。',
+                    love: '行动比言语更有效的一年。守信就是最大的告白。',
+                    health: '呼吸道与皮肤容易敏感，把通风与保湿变成习惯。',
+                    color: '纯白', hex: '#f8fafc', num: '4 · 9'
+                },
+                water: {
+                    kw: '智慧与流动',
+                    body: '火的一年里，水是最珍贵的气。能降温、读懂流向的人最终会赢。',
+                    work: '企划、分析、线上渠道会有成果。越不急越有利。',
+                    love: '平静的对话能让关系活下来。情绪别立刻抛出，放一天再说。',
+                    health: '睡眠与水分就是运气。11点前躺下的习惯会守住你的气。',
+                    color: '午夜蓝', hex: '#1e3a8a', num: '1 · 6'
+                }
+            }
+        },
+        match: {
+            bands: [
+                { name: '天生一对', advice: '两人的气刚好互补，是很难得的组合。一起做的每个决定，运气都会加倍。' },
+                { name: '绝佳合拍', advice: '不用说也懂的关系。一个人累的时候，另一个人补上气，平衡很好。' },
+                { name: '不错的搭档', advice: '不同之处反而成为优势的合盘。分工之后能走得更远。' },
+                { name: '正在熟悉', advice: '现在是彼此磨合的时期。把期待放低一些，观察对方的节奏，很快就能靠近。' },
+                { name: '不同的流向', advice: '气的方向不同，容易碰撞的组合。也正因此，能学到对方身上自己所缺的东西。' }
+            ]
+        }
+
     }
+};
+
+/* ============================================================================
+   오늘의 타로 — 메이저 아르카나 22장 (언어 공통 그래픽 + 4개국어 해석)
+   ============================================================================ */
+const TAROT_CARDS = [
+    { num: '0', icon: 'fa-wind', hue: 265 },
+    { num: 'I', icon: 'fa-hat-wizard', hue: 285 },
+    { num: 'II', icon: 'fa-moon', hue: 250 },
+    { num: 'III', icon: 'fa-seedling', hue: 140 },
+    { num: 'IV', icon: 'fa-crown', hue: 30 },
+    { num: 'V', icon: 'fa-book', hue: 40 },
+    { num: 'VI', icon: 'fa-heart', hue: 340 },
+    { num: 'VII', icon: 'fa-horse', hue: 20 },
+    { num: 'VIII', icon: 'fa-hand-fist', hue: 15 },
+    { num: 'IX', icon: 'fa-lightbulb', hue: 45 },
+    { num: 'X', icon: 'fa-circle-notch', hue: 200 },
+    { num: 'XI', icon: 'fa-scale-balanced', hue: 210 },
+    { num: 'XII', icon: 'fa-arrows-rotate', hue: 190 },
+    { num: 'XIII', icon: 'fa-feather', hue: 260 },
+    { num: 'XIV', icon: 'fa-droplet', hue: 195 },
+    { num: 'XV', icon: 'fa-link', hue: 0 },
+    { num: 'XVI', icon: 'fa-bolt', hue: 55 },
+    { num: 'XVII', icon: 'fa-star', hue: 220 },
+    { num: 'XVIII', icon: 'fa-cloud-moon', hue: 235 },
+    { num: 'XIX', icon: 'fa-sun', hue: 45 },
+    { num: 'XX', icon: 'fa-bullhorn', hue: 275 },
+    { num: 'XXI', icon: 'fa-globe', hue: 165 }
+];
+
+const TAROT_TEXT = {
+    ko: [
+        { name: '바보', kw: '새 시작 · 자유 · 도약', up: '아직 아무것도 정해지지 않은 가능성의 카드예요. 두려움보다 설렘을 따라 한 걸음 내디디면 길이 열립니다.', act: '오늘 미뤄 둔 첫걸음 하나를 10분만 해 보세요.' },
+        { name: '마법사', kw: '실행력 · 재능 · 말의 힘', up: '가지고 있는 재료로 무엇이든 만들어 낼 수 있는 카드예요. 말과 행동이 곧 주문이 되어 현실을 바꿉니다.', act: '하고 싶은 일을 오늘 한 사람에게 말로 꺼내 보세요.' },
+        { name: '여사제', kw: '직감 · 비밀 · 관찰', up: '말보다 침묵이 답을 주는 날이에요. 서두르지 말고 상대의 말과 나의 느낌을 관찰하세요.', act: '중요한 결정은 하루만 묵혀 두고 밤에 마음의 답을 적어 보세요.' },
+        { name: '여황제', kw: '풍요 · 돌봄 · 창조', up: '베풀고 돌보는 만큼 기운이 차오르는 카드예요. 몸과 공간을 아름답게 가꾸면 재물이 따라옵니다.', act: '책상이나 방 한 곳을 꽃이나 초록으로 꾸며 보세요.' },
+        { name: '황제', kw: '질서 · 책임 · 기반', up: '감정보다 규칙이 힘을 발휘하는 날이에요. 해야 할 일을 순서대로 정리하면 일이 풀립니다.', act: '오늘 할 일 세 가지를 적고 첫 번째부터 끝내세요.' },
+        { name: '교황', kw: '배움 · 조언 · 전통', up: '혼자 고민하기보다 경험자의 말을 들어보세요. 배움에 쓴 시간이 곧 재물이 됩니다.', act: '믿을 만한 사람에게 조언을 구하거나 강의 하나를 신청하세요.' },
+        { name: '연인', kw: '사랑 · 선택 · 조화', up: '마음이 끌리는 쪽이 정답인 카드예요. 관계에서는 솔직한 고백이 가장 강합니다.', act: '좋아하는 사람에게 먼저 안부를 전하세요.' },
+        { name: '전차', kw: '추진 · 승리 · 속도', up: '목표를 정하면 거침없이 나아갈 수 있는 날이에요. 다만 방향을 먼저 확인하세요.', act: '오늘의 목표 하나를 정해 점심 전에 첫 단추를 채우세요.' },
+        { name: '힘', kw: '용기 · 인내 · 부드러운 힘', up: '세게 미는 쪽보다 부드럽게 버티는 쪽이 이기는 카드예요. 감정을 다스리면 상황이 따라옵니다.', act: '화가 나는 순간에 숨을 세 번 크게 쉬고 말하세요.' },
+        { name: '은둔자', kw: '성찰 · 정리 · 혼자만의 시간', up: '잠시 물러나 나를 돌아볼 때 답이 보이는 카드예요. 사람보다 나와의 대화가 필요한 날입니다.', act: '30분이라도 혼자 걷거나 일기를 써 보세요.' },
+        { name: '운명의 수레바퀴', kw: '전환 · 기회 · 흐름', up: '흐름이 바뀌는 카드예요. 막혔던 일이 예상 밖의 곳에서 풀립니다.', act: '오늘 온 연락과 제안에 일단 답해 보세요.' },
+        { name: '정의', kw: '균형 · 계약 · 공정', up: '감정보다 사실과 약속이 중요한 날이에요. 조건을 분명히 하면 손해 보지 않습니다.', act: '계약서·견적·정산서에서 숫자 하나를 다시 확인하세요.' },
+        { name: '매달린 사람', kw: '멈춤 · 관점 전환 · 양보', up: '지금은 밀어붙일 때가 아니라 시각을 바꿀 때예요. 잠시 멈추면 다른 길이 보입니다.', act: '결론을 오늘 내지 말고 반대 입장에서 한 번 생각해 보세요.' },
+        { name: '죽음', kw: '끝과 시작 · 정리 · 재생', up: '끝내야 새것이 들어오는 카드예요. 미련을 정리하면 기운이 크게 돌아옵니다.', act: '더 이상 필요 없는 물건 하나를 버리거나 약속 하나를 정리하세요.' },
+        { name: '절제', kw: '조화 · 균형 · 회복', up: '속도를 조절하면 오래 가는 카드예요. 무리하지 않는 것이 최고의 전략입니다.', act: '오늘은 일과 쉼의 비율을 6대4로 맞춰 보세요.' },
+        { name: '악마', kw: '집착 · 유혹 · 습관', up: '나를 묶고 있는 습관을 들여다보는 카드예요. 끊어야 할 것을 알면서 미루고 있지 않나요?', act: '줄이고 싶은 습관을 오늘 하루만 참아 보세요.' },
+        { name: '탑', kw: '변화 · 돌파 · 각성', up: '갑작스러운 변화가 오히려 막힌 길을 뚫어 주는 카드예요. 흔들려도 무너지지는 않습니다.', act: '예상 밖의 일이 생기면 감정보다 다음 수를 먼저 적으세요.' },
+        { name: '별', kw: '희망 · 치유 · 소원', up: '가장 밝은 희망의 카드예요. 소원을 적으면 이루어질 방향으로 일이 움직입니다.', act: '밤에 소원 하나를 적고 감사한 일 세 가지를 떠올리세요.' },
+        { name: '달', kw: '불안 · 상상 · 직감', up: '보이지 않는 것이 마음을 흔드는 날이에요. 추측보다 확인이 필요한 때입니다.', act: '불안한 생각을 종이에 적고 사실인지 한 번 따져 보세요.' },
+        { name: '태양', kw: '성공 · 기쁨 · 총운 상승', up: '가장 좋은 기운의 카드예요. 오늘 시작하는 일은 밝은 결과로 이어집니다.', act: '미뤄 둔 부탁이나 제안을 오늘 당당히 꺼내 보세요.' },
+        { name: '심판', kw: '부활 · 소명 · 결정', up: '지난 일이 다시 기회로 돌아오는 카드예요. 한 번 접었던 일을 다시 꺼내 보세요.', act: '예전에 그만둔 일 하나에 다시 연락해 보세요.' },
+        { name: '세계', kw: '완성 · 성취 · 확장', up: '한 사이클이 완성되는 카드예요. 마무리한 일이 다음 단계로 이어집니다.', act: '끝내야 할 일 하나를 오늘 매듭짓고 스스로에게 보상하세요.' }
+    ],
+    en: [
+        { name: 'The Fool', kw: 'New start · Freedom · Leap', up: 'A card of pure possibility. Step forward following excitement rather than fear, and the road appears.', act: 'Spend just 10 minutes on the first step you have been putting off.' },
+        { name: 'The Magician', kw: 'Execution · Talent · Words', up: 'You can build anything from the materials you already have. Words and actions become spells that change reality.', act: 'Say the thing you want to do out loud to one person today.' },
+        { name: 'The High Priestess', kw: 'Intuition · Secret · Observation', up: 'Silence answers more than speech today. Slow down and observe both their words and your own feelings.', act: 'Let an important decision rest a day, then write the answer your heart gives at night.' },
+        { name: 'The Empress', kw: 'Abundance · Care · Creation', up: 'The more you give and care, the more your energy rises. Beautify your body and space and money follows.', act: 'Add flowers or greenery to one corner of your desk or room.' },
+        { name: 'The Emperor', kw: 'Order · Duty · Foundation', up: 'Rules work better than feelings today. Put tasks in order and everything unlocks.', act: 'Write your three tasks for today and finish the first one.' },
+        { name: 'The Hierophant', kw: 'Learning · Advice · Tradition', up: 'Listen to someone with experience instead of worrying alone. Time invested in learning becomes money.', act: 'Ask a trusted person for advice, or sign up for one class.' },
+        { name: 'The Lovers', kw: 'Love · Choice · Harmony', up: 'Whatever your heart leans toward is the answer. In relationships, an honest confession is the strongest move.', act: 'Reach out first to the person you like.' },
+        { name: 'The Chariot', kw: 'Drive · Victory · Speed', up: 'Set a goal and you can move without hesitation today. Just check the direction first.', act: 'Choose one goal and finish its first step before lunch.' },
+        { name: 'Strength', kw: 'Courage · Patience · Soft power', up: 'Gentle endurance beats force. Master your emotions and the situation follows.', act: 'When anger rises, breathe deeply three times before speaking.' },
+        { name: 'The Hermit', kw: 'Reflection · Clearing · Solitude', up: 'Step back and the answer appears. Today needs a conversation with yourself more than with others.', act: 'Walk alone for 30 minutes or write a journal page.' },
+        { name: 'Wheel of Fortune', kw: 'Turn · Chance · Flow', up: 'The current is shifting. What was blocked opens from an unexpected direction.', act: 'Say yes to at least one message or offer that arrives today.' },
+        { name: 'Justice', kw: 'Balance · Contract · Fairness', up: 'Facts and promises matter more than feelings today. Clear terms keep you from loss.', act: 'Double-check one number in a contract, quote or invoice.' },
+        { name: 'The Hanged Man', kw: 'Pause · New angle · Yielding', up: 'This is not a day to push but to change your viewpoint. Stop briefly and another way shows itself.', act: 'Do not conclude today — argue the opposite side once.' },
+        { name: 'Death', kw: 'Ending & beginning · Clearing · Rebirth', up: 'Something must end for the new to enter. Clear the leftovers and your energy returns doubled.', act: 'Throw out one thing you no longer need, or end one commitment.' },
+        { name: 'Temperance', kw: 'Harmony · Balance · Recovery', up: 'Adjusting your pace makes it last. Not overdoing it is the best strategy.', act: 'Balance work and rest six to four today.' },
+        { name: 'The Devil', kw: 'Attachment · Temptation · Habit', up: 'A card to look at the habit that binds you. Is there something you know you should stop and keep postponing?', act: 'Resist one habit you want to cut, just for today.' },
+        { name: 'The Tower', kw: 'Change · Breakthrough · Awakening', up: 'A sudden change opens the blocked path. You may shake, but you will not collapse.', act: 'When something unexpected happens, write the next move before the emotion.' },
+        { name: 'The Star', kw: 'Hope · Healing · Wish', up: 'The brightest card of hope. Write a wish and events begin to move toward it.', act: 'Write one wish tonight and name three things you are grateful for.' },
+        { name: 'The Moon', kw: 'Anxiety · Imagination · Instinct', up: 'What you cannot see unsettles you today. This is a time to verify rather than guess.', act: 'Write the anxious thought down and check whether it is a fact.' },
+        { name: 'The Sun', kw: 'Success · Joy · Rising fortune', up: 'The best energy of the deck. What you start today leads to a bright result.', act: 'Make the request or proposal you have been holding back.' },
+        { name: 'Judgement', kw: 'Revival · Calling · Decision', up: 'The past returns as an opportunity. Bring back the thing you once put down.', act: 'Contact one thing you gave up on before.' },
+        { name: 'The World', kw: 'Completion · Achievement · Expansion', up: 'One cycle completes. What you finish now leads straight into the next stage.', act: 'Close one loose end today and reward yourself for it.' }
+    ],
+    ja: [
+        { name: '愚者', kw: '新しい始まり · 自由 · 跳躍', up: 'まだ何も決まっていない可能性のカード。恐れよりときめきに従って一歩踏み出せば道が開きます。', act: '先延ばしにしていた第一歩を10分だけやってみましょう。' },
+        { name: '魔術師', kw: '実行力 · 才能 · 言葉の力', up: '手元にある材料で何でも作れるカード。言葉と行動が呪文となって現実を変えます。', act: 'やりたいことを今日ひとりに言葉で伝えてみましょう。' },
+        { name: '女教皇', kw: '直感 · 秘密 · 観察', up: '言葉より沈黙が答えをくれる日。急がず、相手の言葉と自分の感覚を観察しましょう。', act: '大事な決断は一日寝かせ、夜に心の答えを書き留めて。' },
+        { name: '女帝', kw: '豊かさ · 慈しみ · 創造', up: '与え、世話するほど気が満ちるカード。体と空間を美しく整えるとお金がついてきます。', act: '机か部屋の一角を花や緑で飾ってみましょう。' },
+        { name: '皇帝', kw: '秩序 · 責任 · 基盤', up: '感情よりルールが力を発揮する日。やることを順番に整理すれば物事がほどけます。', act: '今日のやることを三つ書き、一つ目から終わらせましょう。' },
+        { name: '教皇', kw: '学び · 助言 · 伝統', up: '一人で悩むより経験者の話を聞いて。学びに使った時間がそのままお金になります。', act: '信頼できる人に助言を求め、講座を一つ申し込んで。' },
+        { name: '恋人', kw: '愛 · 選択 · 調和', up: '心が惹かれる方が正解のカード。関係では正直な告白が一番強い武器です。', act: '好きな人に先に連絡してみましょう。' },
+        { name: '戦車', kw: '推進 · 勝利 · スピード', up: '目標を決めれば迷わず進める日。ただし方向を先に確かめて。', act: '今日の目標を一つ決め、昼までに第一歩を。' },
+        { name: '力', kw: '勇気 · 忍耐 · 柔らかな力', up: '強く押すより柔らかく耐える方が勝つカード。感情を整えれば状況がついてきます。', act: '腹が立った瞬間、大きく三回呼吸してから話して。' },
+        { name: '隠者', kw: '内省 · 整理 · 一人の時間', up: '少し退いて自分を振り返ると答えが見えるカード。人より自分との対話が必要な日です。', act: '30分でも一人で歩くか日記を書いてみましょう。' },
+        { name: '運命の輪', kw: '転換 · 機会 · 流れ', up: '流れが変わるカード。詰まっていたことが思いがけない場所で解けます。', act: '今日届いた連絡や提案にまず一度返事を。' },
+        { name: '正義', kw: '均衡 · 契約 · 公正', up: '感情より事実と約束が大事な日。条件を明確にすれば損をしません。', act: '契約書・見積・精算書の数字を一つ確認し直して。' },
+        { name: '吊られた男', kw: '停止 · 視点の転換 · 譲歩', up: '今は押し通す時ではなく視点を変える時。少し止まると別の道が見えます。', act: '今日は結論を出さず、反対の立場で一度考えて。' },
+        { name: '死神', kw: '終わりと始まり · 整理 · 再生', up: '終わらせてこそ新しいものが入るカード。未練を整理すると気が大きく戻ります。', act: 'もう要らない物を一つ捨てるか、約束を一つ手放して。' },
+        { name: '節制', kw: '調和 · 均衡 · 回復', up: 'ペースを整えれば長く続くカード。無理をしないことが最高の戦略です。', act: '今日は仕事と休みを6対4の割合にしてみましょう。' },
+        { name: '悪魔', kw: '執着 · 誘惑 · 習慣', up: '自分を縛っている習慣を見つめるカード。やめるべきと知りながら先延ばしにしていませんか。', act: '減らしたい習慣を今日一日だけ我慢してみましょう。' },
+        { name: '塔', kw: '変化 · 突破 · 覚醒', up: '突然の変化が詰まった道を開くカード。揺れても崩れはしません。', act: '予想外のことが起きたら、感情より次の一手を先に書いて。' },
+        { name: '星', kw: '希望 · 癒し · 願い', up: '最も明るい希望のカード。願いを書けば叶う方向へ物事が動きます。', act: '夜に願いを一つ書き、感謝できることを三つ思い出して。' },
+        { name: '月', kw: '不安 · 想像 · 直感', up: '見えないものが心を揺らす日。推測より確認が必要な時です。', act: '不安な考えを紙に書き、事実かどうか一度確かめて。' },
+        { name: '太陽', kw: '成功 · 喜び · 運気上昇', up: '一番良い気のカード。今日始めたことは明るい結果につながります。', act: '先延ばしにしていたお願いや提案を今日は堂々と。' },
+        { name: '審判', kw: '復活 · 使命 · 決断', up: '過去のことが再び機会として戻るカード。一度畳んだことをもう一度出してみましょう。', act: '昔やめたことに一つ、もう一度連絡してみましょう。' },
+        { name: '世界', kw: '完成 · 達成 · 拡大', up: '一つのサイクルが完成するカード。仕上げたことが次の段階へ続きます。', act: '終えるべきことを一つ今日決着させ、自分にご褒美を。' }
+    ],
+    zh: [
+        { name: '愚者', kw: '新的开始 · 自由 · 起跳', up: '一切都还未定的可能性之卡。跟随心动而非恐惧迈出一步，路就会出现。', act: '今天只花10分钟，做那件一直拖延的第一步。' },
+        { name: '魔术师', kw: '执行力 · 才能 · 言语之力', up: '用手上现有的材料就能创造出任何东西。言语与行动会成为咒语，改变现实。', act: '今天把一个想做的事，用嘴对一个人说出来。' },
+        { name: '女祭司', kw: '直觉 · 秘密 · 观察', up: '今天沉默比说话更能给出答案。别急，观察对方的话与自己的感觉。', act: '重要决定先放一天，晚上写下心里的答案。' },
+        { name: '女皇', kw: '丰盛 · 照顾 · 创造', up: '越是给予与照顾，气就越充盈。把身体与空间打理漂亮，财也会跟着来。', act: '用花或绿植布置桌面或房间的一角。' },
+        { name: '皇帝', kw: '秩序 · 责任 · 基础', up: '今天规则比情绪更有力量。把要做的事按顺序理清，事情就顺了。', act: '写下今天的三件事，先把第一件做完。' },
+        { name: '教皇', kw: '学习 · 建议 · 传统', up: '与其独自发愁，不如听听有经验的人怎么说。花在学习上的时间就是钱。', act: '向可信的人请教，或报名一门课程。' },
+        { name: '恋人', kw: '爱 · 选择 · 和谐', up: '心之所向就是答案。在关系里，坦白的告白最有力量。', act: '先向喜欢的人发一句问候。' },
+        { name: '战车', kw: '推进 · 胜利 · 速度', up: '定下目标就能一路向前。不过先确认方向。', act: '定下今天的一个目标，午饭前迈出第一步。' },
+        { name: '力量', kw: '勇气 · 忍耐 · 柔软的力量', up: '硬推不如柔和地坚持的一方会赢。管好情绪，局面就会跟上。', act: '生气的那一刻，先深呼吸三次再开口。' },
+        { name: '隐者', kw: '内省 · 整理 · 独处', up: '退后一步回顾自己，答案就会出现。今天更需要与自己的对话。', act: '独自散步30分钟，或写一页日记。' },
+        { name: '命运之轮', kw: '转折 · 机会 · 流动', up: '流向正在改变。卡住的事会从意想不到的地方解开。', act: '今天收到的联络和提议，先回应一次。' },
+        { name: '正义', kw: '平衡 · 合同 · 公正', up: '今天事实与承诺比情绪重要。条件写清楚就不会吃亏。', act: '把合同、报价或结算单上的一个数字再核对一次。' },
+        { name: '倒吊人', kw: '暂停 · 换视角 · 让步', up: '现在不是硬推的时候，而是该换视角。停一下就看见另一条路。', act: '今天先不下结论，站在反方想一次。' },
+        { name: '死神', kw: '结束与开始 · 整理 · 重生', up: '该结束的结束了，新的才会进来。清理牵挂，气会大幅回流。', act: '丢掉一件不再需要的东西，或结束一个约定。' },
+        { name: '节制', kw: '调和 · 平衡 · 恢复', up: '调好节奏才能走得长久。不过度就是最好的策略。', act: '今天把工作与休息调成六比四。' },
+        { name: '恶魔', kw: '执着 · 诱惑 · 习惯', up: '看看那条绑住你的习惯。有没有明知道该戒却一直拖着的事？', act: '想减掉的一个习惯，今天先忍一天。' },
+        { name: '高塔', kw: '变化 · 突破 · 觉醒', up: '突然的变化反而打通了堵住的路。会摇，但不会塌。', act: '突发状况来时，先写下下一步再处理情绪。' },
+        { name: '星星', kw: '希望 · 疗愈 · 愿望', up: '最明亮的希望之卡。写下愿望，事情就会朝实现的方向移动。', act: '晚上写下愿望，并想三件值得感谢的事。' },
+        { name: '月亮', kw: '不安 · 想象 · 直觉', up: '看不见的东西在摇动你的心。今天需要确认，而不是猜测。', act: '把不安的想法写下来，确认它到底是不是事实。' },
+        { name: '太阳', kw: '成功 · 喜悦 · 运势上升', up: '最好的一张气之卡。今天开始的事会有明亮的结果。', act: '把一直没说的请求或提议，今天大方地提出来。' },
+        { name: '审判', kw: '复活 · 使命 · 决定', up: '过去的事会以机会的形式回来。把曾经放下的东西再拿出来一次。', act: '对以前放弃的一件事，重新联系一次。' },
+        { name: '世界', kw: '完成 · 成就 · 扩展', up: '一个循环完成。收尾的事会直接通向下一步。', act: '今天把该收尾的一件事收好，并奖励自己。' }
+    ]
 };
 
 /* 오행 기본 정의 (언어 공통) */
@@ -3176,6 +4259,9 @@ function setLanguage(lang, opts) {
     buildTimeSelect();
 
     if (state.user) renderSajuResult(state.user);
+    if ($('matchMeYear')) { buildPersonSelects('Me', 1995, 1, 1); buildPersonSelects('You', 1995, 1, 1); }
+    if (state.compat) renderMatchResult();
+    refreshTarotUI();
     refreshChargeTexts();
     refreshAffirmations();
     closeLangMenu();
@@ -3752,6 +4838,8 @@ function initSajuForm() {
             try { localStorage.setItem('cosmicSajuUser', JSON.stringify(userData)); } catch (e2) {}
 
             cosmicAudio.playSparkle();
+            state.user = userData;
+            syncMatchMeFromSaju();
             renderSajuResult(userData);
             showToast(t('toast.saved', { name }));
         });
@@ -3939,6 +5027,7 @@ function renderSajuResult(user) {
     if ($('fortuneDateText')) $('fortuneDateText').textContent = t('result.today', { date: formatFortuneDate(today) });
 
     const score = 86 + (seedHash(dailyCombinedSeed, 3) % 14);
+    state.fortuneScore = score;
     $('fortuneScoreText').textContent = t('result.scoreUnit', { n: score });
 
     const F = C().fortune;
@@ -3968,6 +5057,7 @@ function renderSajuResult(user) {
     $('rx3Text').textContent = pickFrom(deep.hours, dailyCombinedSeed, 59);
 
     renderCalendar();
+    renderNewYear();
     drawTalisman();
     applyUnlockState();
 }
@@ -4842,6 +5932,967 @@ function escapeHtml(str) {
 }
 
 /* ----------------------------------------------------------------------------
+   11-2. 2026 병오년 신년운세 · 오행 궁합 · 오늘의 타로 · 결과 카드 공유
+   ---------------------------------------------------------------------------- */
+const SITE_URL = 'https://jeacommerce.github.io/landgame/cosmic-saju/';
+const STEM_ELEM = ['wood', 'wood', 'fire', 'fire', 'earth', 'earth', 'metal', 'metal', 'water', 'water'];
+const BRANCH_ELEM = ['water', 'earth', 'wood', 'wood', 'earth', 'fire', 'fire', 'earth', 'metal', 'metal', 'earth', 'water'];
+const GEN_NEXT = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+const CTRL_NEXT = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
+
+function strHash(s) {
+    let h = 2166136261;
+    s = String(s == null ? '' : s);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+}
+
+function elDef(key) {
+    for (let i = 0; i < ELEMENTS.length; i++) if (ELEMENTS[i].key === key) return ELEMENTS[i];
+    return ELEMENTS[0];
+}
+
+function elName(key) {
+    const d = C().elements[key];
+    return d ? d.name : key;
+}
+
+/* 한국어 조사(은/는) 자동 선택 — 이름 뒤에 자연스럽게 붙도록 */
+function kk(word, pair) {
+    const w = String(word == null ? '' : word);
+    if (LANG !== 'ko' || !w) return w;
+    const s = pair || '은는';
+    const c = w.charCodeAt(w.length - 1);
+    const last = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 1;
+    return w + (last ? s.charAt(0) : s.charAt(1));
+}
+
+function personProfile(u) {
+    const y = parseInt(u && u.year, 10) || 1995;
+    const m = parseInt(u && u.month, 10) || 1;
+    const d = parseInt(u && u.day, 10) || 1;
+    const tv = (!u || u.time === 'unknown' || u.time === '' || u.time === null || u.time === undefined) ? 5 : (parseInt(u.time, 10) || 0);
+    const seed = y * 7 + m * 13 + d * 19 + tv * 3;
+    const counts = [
+        (seed % 3) + 1,
+        ((seed >> 2) % 3) + 1,
+        ((seed >> 3) % 3) + 1,
+        ((seed >> 4) % 3) + 1,
+        ((seed >> 5) % 3) + 1
+    ];
+    let mi = 0;
+    counts.forEach(function (c, i) { if (c < counts[mi]) mi = i; });
+    const stemIdx = (((y - 4) % 10) + 10) % 10;
+    const branchIdx = (((y - 4) % 12) + 12) % 12;
+    return {
+        year: y, month: m, day: d, time: tv, seed: seed, counts: counts,
+        lacking: ELEMENTS[mi].key,
+        stem: STEM_ELEM[stemIdx],
+        branch: BRANCH_ELEM[branchIdx],
+        name: (u && u.name) ? String(u.name).slice(0, 20) : ''
+    };
+}
+
+function elemRelation(a, b) {
+    if (a === b) return { type: 'same', from: a, to: b };
+    if (GEN_NEXT[a] === b) return { type: 'gen', from: a, to: b };
+    if (GEN_NEXT[b] === a) return { type: 'gen', from: b, to: a };
+    if (CTRL_NEXT[a] === b) return { type: 'ctrl', from: a, to: b };
+    return { type: 'ctrl', from: b, to: a };
+}
+
+function computeCompat(meInfo, youInfo) {
+    const A = personProfile(meInfo);
+    const B = personProfile(youInfo);
+    const rel = elemRelation(A.branch, B.branch);
+    const srel = elemRelation(A.stem, B.stem);
+    let score = 60;
+    if (rel.type === 'gen') score += 16;
+    else if (rel.type === 'same') score += 12;
+    else score += 3;
+    const feedMe = GEN_NEXT[B.branch] === A.lacking;
+    const feedYou = GEN_NEXT[A.branch] === B.lacking;
+    if (feedMe) score += 9;
+    if (feedYou) score += 7;
+    if (srel.type === 'gen') score += 4;
+    else if (srel.type === 'same') score += 2;
+    else score -= 2;
+    if (A.month === B.month) score += 1;
+    const keyA = A.year + '-' + A.month + '-' + A.day;
+    const keyB = B.year + '-' + B.month + '-' + B.day;
+    const pairKey = [keyA, keyB].sort().join('|');
+    score += (strHash(pairKey + '|compat-v1') % 9) - 4;
+    score = Math.max(38, Math.min(99, score));
+    const band = score >= 90 ? 0 : score >= 80 ? 1 : score >= 70 ? 2 : score >= 60 ? 3 : 4;
+    return { me: A, you: B, rel: rel, srel: srel, score: score, band: band, feedMe: feedMe, feedYou: feedYou, pairKey: pairKey, meInfo: meInfo, youInfo: youInfo };
+}
+
+/* ---- 궁합 폼 ---- */
+const MATCH_FIELD_KEYS = ['Year', 'Month', 'Day', 'Time'];
+
+function buildPersonSelects(prefix, defY, defM, defD) {
+    const ySel = $('match' + prefix + 'Year');
+    const mSel = $('match' + prefix + 'Month');
+    const dSel = $('match' + prefix + 'Day');
+    if (!ySel || !mSel || !dSel) return;
+    const yv = ySel.value || String(defY || 1995);
+    const mv = mSel.value || String(defM || 1);
+    const dv = dSel.value || String(defD || 1);
+    const yearLabel = (y) => LANG === 'ko' ? y + '년' : (LANG === 'en' ? String(y) : y + '年');
+    const monthLabel = (m) => LANG === 'ko' ? m + '월' : (LANG === 'en' ? MONTHS_EN[m - 1] : m + '月');
+    const dayLabel = (d) => LANG === 'ko' ? d + '일' : (LANG === 'en' ? String(d) : d + '日');
+
+    let yh = '';
+    for (let y = 2026; y >= 1940; y--) yh += '<option value="' + y + '">' + yearLabel(y) + '</option>';
+    ySel.innerHTML = yh;
+    ySel.value = yv;
+    if (!ySel.value) ySel.value = String(defY || 1995);
+
+    let mh = '';
+    for (let m = 1; m <= 12; m++) mh += '<option value="' + m + '">' + monthLabel(m) + '</option>';
+    mSel.innerHTML = mh;
+    mSel.value = mv;
+    if (!mSel.value) mSel.value = String(defM || 1);
+
+    let dh = '';
+    for (let d = 1; d <= 31; d++) dh += '<option value="' + d + '">' + dayLabel(d) + '</option>';
+    dSel.innerHTML = dh;
+    dSel.value = dv;
+    if (!dSel.value) dSel.value = String(defD || 1);
+
+    const tSel = $('match' + prefix + 'Time');
+    if (tSel) {
+        const tv = tSel.value || 'unknown';
+        let th = '<option value="unknown">' + t('form.timeUnknown') + '</option>';
+        C().hours.forEach(function (h, i) { th += '<option value="' + i + '">' + h + '</option>'; });
+        tSel.innerHTML = th;
+        tSel.value = tv;
+        if (!tSel.value) tSel.value = 'unknown';
+    }
+}
+
+function fillPersonFields(prefix, u) {
+    if (!u) return;
+    const nameEl = $('match' + prefix + 'Name');
+    if (nameEl) nameEl.value = u.name || '';
+    const gEl = $('match' + prefix + 'Gender');
+    if (gEl) gEl.value = u.gender === 'male' ? 'male' : 'female';
+    const calEl = document.querySelector('input[name="match' + prefix + 'Cal"][value="' + (u.calendarType === 'lunar' ? 'lunar' : 'solar') + '"]');
+    if (calEl) calEl.checked = true;
+    const ySel = $('match' + prefix + 'Year');
+    const mSel = $('match' + prefix + 'Month');
+    const dSel = $('match' + prefix + 'Day');
+    if (ySel && u.year) ySel.value = String(u.year);
+    if (mSel && u.month) mSel.value = String(u.month);
+    if (dSel && u.day) dSel.value = String(u.day);
+    const tSel = $('match' + prefix + 'Time');
+    if (tSel) tSel.value = (u.time === undefined || u.time === null || u.time === '') ? 'unknown' : String(u.time);
+}
+
+function readPersonFields(prefix) {
+    const nameEl = $('match' + prefix + 'Name');
+    const gEl = $('match' + prefix + 'Gender');
+    const calEl = document.querySelector('input[name="match' + prefix + 'Cal"]:checked');
+    const ySel = $('match' + prefix + 'Year');
+    const mSel = $('match' + prefix + 'Month');
+    const dSel = $('match' + prefix + 'Day');
+    const tSel = $('match' + prefix + 'Time');
+    return {
+        name: ((nameEl && nameEl.value) || '').trim().slice(0, 12),
+        gender: (gEl && gEl.value) === 'male' ? 'male' : 'female',
+        calendarType: calEl ? calEl.value : 'solar',
+        year: parseInt(ySel && ySel.value, 10) || 1995,
+        month: parseInt(mSel && mSel.value, 10) || 1,
+        day: parseInt(dSel && dSel.value, 10) || 1,
+        time: (tSel && tSel.value) || 'unknown'
+    };
+}
+
+function runMatch() {
+    const me = readPersonFields('Me');
+    const you = readPersonFields('You');
+    if (!me.name) { showToast(t('match.needMe')); const el = $('matchMeName'); if (el) el.focus(); return; }
+    if (!you.name) you.name = t('match.youTitle');
+    state.compat = computeCompat(me, you);
+    state.compat.meName = me.name;
+    state.compat.youName = you.name;
+    renderMatchResult();
+    cosmicAudio.playSparkle();
+    showToast(t('match.done', { me: me.name, you: you.name, score: state.compat.score }));
+    const box = $('matchResult');
+    if (box) setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+}
+
+function renderMatchResult() {
+    const r = state.compat;
+    const box = $('matchResult');
+    if (!r || !box) return;
+    box.classList.remove('hidden');
+
+    const meName = r.meName || r.me.name || t('match.meTitle');
+    const youName = r.youName || r.you.name || t('match.youTitle');
+
+    if ($('matchPairTitle')) $('matchPairTitle').textContent = t('match.pairTitle', { me: meName, you: youName });
+    if ($('matchScoreText')) $('matchScoreText').textContent = String(r.score);
+    const ring = $('matchRing');
+    if (ring) {
+        const len = 351.9;
+        ring.setAttribute('stroke-dashoffset', String(Math.max(0, len - (len * r.score) / 100)));
+    }
+
+    const bands = (C().match && C().match.bands) ? C().match.bands : [];
+    const band = bands[r.band] || { name: '', advice: '' };
+    if ($('matchVerdict')) $('matchVerdict').textContent = band.name;
+    if ($('matchBandAdvice')) $('matchBandAdvice').textContent = band.advice;
+
+    if ($('matchMeEl')) $('matchMeEl').textContent = elDef(r.me.branch).glyph + ' ' + elName(r.me.branch);
+    if ($('matchMeElName')) $('matchMeElName').textContent = meName;
+    if ($('matchYouEl')) $('matchYouEl').textContent = elDef(r.you.branch).glyph + ' ' + elName(r.you.branch);
+    if ($('matchYouElName')) $('matchYouElName').textContent = youName;
+
+    let relTxt = '';
+    if (r.rel.type === 'gen') relTxt = t('match.rel.gen', { from: elName(r.rel.from), to: elName(r.rel.to) });
+    else if (r.rel.type === 'same') relTxt = t('match.rel.same', { el: elName(r.rel.from) });
+    else relTxt = t('match.rel.ctrl', { from: elName(r.rel.from), to: elName(r.rel.to) });
+    if ($('matchRelText')) {
+        $('matchRelText').textContent = t('match.rowEl', {
+            me: meName, meJosa: kk(meName), a: elName(r.me.branch),
+            you: youName, youJosa: kk(youName), b: elName(r.you.branch), rel: relTxt
+        });
+    }
+
+    const fill = [];
+    if (r.feedMe && r.feedYou) {
+        fill.push(t('match.fill.both'));
+    } else {
+        if (r.feedMe) fill.push(t('match.fill.mine', { you: youName, el: elName(r.you.branch), myel: elName(r.me.lacking) }));
+        if (r.feedYou) fill.push(t('match.fill.theirs', { el: elName(r.me.branch), you: youName, thel: elName(r.you.lacking) }));
+        if (!fill.length) {
+            if (r.me.lacking === r.you.lacking) fill.push(t('match.fill.same', { el: elName(r.me.lacking) }));
+            else fill.push(t('match.fill.none'));
+        }
+    }
+    if ($('matchFillList')) {
+        $('matchFillList').innerHTML = fill.map(function (s) {
+            return '<li class="flex gap-1.5"><span class="text-amber-300 shrink-0 leading-relaxed">✦</span><span>' + escapeHtml(s) + '</span></li>';
+        }).join('');
+    }
+
+    const nyMe = (C().newYear && C().newYear.elements[r.me.branch]) || {};
+    const nyYou = (C().newYear && C().newYear.elements[r.you.branch]) || {};
+    if ($('matchYearLead')) $('matchYearLead').textContent = t('match.y2026Lead');
+    if ($('matchYearLines')) {
+        const lines = [
+            t('match.y2026Line', { name: meName, tip: elName(r.me.branch) + ' · ' + (nyMe.kw || '') }),
+            t('match.y2026Line', { name: youName, tip: elName(r.you.branch) + ' · ' + (nyYou.kw || '') })
+        ];
+        $('matchYearLines').innerHTML = lines.map(function (s) {
+            return '<li class="flex gap-1.5"><span class="text-pink-300 shrink-0 leading-relaxed">·</span><span>' + escapeHtml(s) + '</span></li>';
+        }).join('');
+    }
+    if ($('matchYearClose')) $('matchYearClose').textContent = t('match.y2026Close');
+
+    const badge = $('matchMeSavedBadge');
+    if (badge) badge.classList.toggle('hidden', !state.user);
+}
+
+function compatShareUrl(meInfo) {
+    const u = meInfo || {};
+    const q = [
+        'ref=compat',
+        'n=' + encodeURIComponent(String(u.name || '').slice(0, 20)),
+        'y=' + (parseInt(u.year, 10) || 1995),
+        'm=' + (parseInt(u.month, 10) || 1),
+        'd=' + (parseInt(u.day, 10) || 1),
+        'g=' + (u.gender === 'male' ? 'male' : 'female'),
+        't=' + encodeURIComponent(String(u.time === undefined || u.time === null ? 'unknown' : u.time))
+    ];
+    return SITE_URL + '?' + q.join('&');
+}
+
+function syncMatchMeFromSaju() {
+    if (!state.user) return;
+    fillPersonFields('Me', state.user);
+    const badge = $('matchMeSavedBadge');
+    if (badge) badge.classList.remove('hidden');
+}
+
+function initMatch() {
+    buildPersonSelects('Me', 1995, 1, 1);
+    buildPersonSelects('You', 1995, 1, 1);
+    if (state.user) syncMatchMeFromSaju();
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('cosmicSajuPartner') || 'null'); } catch (e) { saved = null; }
+    if (saved && saved.name) fillPersonFields('You', saved);
+
+    const form = $('matchForm');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const me = readPersonFields('Me');
+            const you = readPersonFields('You');
+            if (!me.name) { showToast(t('match.needMe')); const el = $('matchMeName'); if (el) el.focus(); return; }
+            if (!you.name) you.name = t('match.youTitle');
+            try {
+                localStorage.setItem('cosmicSajuUser', JSON.stringify({
+                    name: me.name, gender: me.gender, calendarType: me.calendarType,
+                    year: me.year, month: me.month, day: me.day, time: me.time, savedAt: new Date().toISOString()
+                }));
+                localStorage.setItem('cosmicSajuPartner', JSON.stringify(you));
+            } catch (e2) {}
+            state.user = me;
+            if ($('userNameInput')) $('userNameInput').value = me.name;
+            runMatch();
+        });
+    }
+
+    const cardBtn = $('matchCardBtn');
+    if (cardBtn) cardBtn.addEventListener('click', function () { openShareCard('match'); });
+    const linkBtn = $('matchLinkBtn');
+    if (linkBtn) linkBtn.addEventListener('click', function () {
+        const url = compatShareUrl(state.compat ? state.compat.meInfo : state.user);
+        copyText(url, t('match.linkCopied'), t('share.copyFail'));
+    });
+    const retryBtn = $('matchRetryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', function () {
+        state.compat = null;
+        const box = $('matchResult');
+        if (box) box.classList.add('hidden');
+        const form2 = $('matchForm');
+        if (form2) form2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const youName = $('matchYouName');
+        if (youName) youName.focus();
+    });
+    const payBtn = $('matchPayBtn');
+    if (payBtn) payBtn.addEventListener('click', function () { goToPay(); });
+}
+
+function handleShareParams() {
+    let q = null;
+    try { q = new URLSearchParams(location.search || ''); } catch (e) { return; }
+    if (!q || q.get('ref') !== 'compat') return;
+    const y = parseInt(q.get('y'), 10);
+    const m = parseInt(q.get('m'), 10);
+    const d = parseInt(q.get('d'), 10);
+    if (!y || !m || !d) return;
+    const inviter = {
+        name: String(q.get('n') || '').slice(0, 20),
+        gender: q.get('g') === 'male' ? 'male' : 'female',
+        calendarType: 'solar',
+        year: y, month: m, day: d,
+        time: q.get('t') || 'unknown'
+    };
+    fillPersonFields('You', inviter);
+    const banner = $('matchInviteBanner');
+    if (banner) {
+        banner.classList.remove('hidden');
+        banner.textContent = inviter.name
+            ? t('match.inviteBanner', { name: inviter.name })
+            : t('match.inviteBannerNoName');
+    }
+    switchTab('match');
+    if (state.user) {
+        state.compat = computeCompat(state.user, inviter);
+        state.compat.meName = state.user.name || t('match.meTitle');
+        state.compat.youName = inviter.name || t('match.youTitle');
+        renderMatchResult();
+    } else {
+        setTimeout(function () {
+            const el = $('matchMeName');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 350);
+    }
+    try { history.replaceState({}, '', location.pathname); } catch (e) {}
+}
+
+/* ---- 2026 신년운세 ---- */
+function renderNewYear() {
+    if (!state.user || !state.minElem) return;
+    const key = state.minElem.key;
+    const ny = (C().newYear && C().newYear.elements[key]) ? C().newYear.elements[key] : null;
+    if (!ny) return;
+    state.newYear = { key: key, data: ny };
+    if ($('nyKeyword')) $('nyKeyword').textContent = ny.kw;
+    if ($('nyBody')) $('nyBody').textContent = ny.body;
+    if ($('nyColorSwatch')) $('nyColorSwatch').style.backgroundColor = ny.hex;
+    if ($('nyColorName')) $('nyColorName').textContent = ny.color;
+    if ($('nyNumber')) $('nyNumber').textContent = ny.num;
+    if ($('nyElement')) $('nyElement').textContent = elDef(key).glyph + ' ' + elName(key);
+    if ($('nyWork')) $('nyWork').textContent = ny.work;
+    if ($('nyLove')) $('nyLove').textContent = ny.love;
+    if ($('nyHealth')) $('nyHealth').textContent = ny.health;
+}
+
+/* ---- 공유 카드 캔버스 ---- */
+function scPill(ctx, x, y, w, h, fill, stroke) {
+    roundRectPath(ctx, x, y, w, h, h / 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function drawShareCard(kind) {
+    const canvas = $('shareCardCanvas');
+    if (!canvas) return;
+    const W = canvas.width, H = canvas.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, W, H);
+    const rnd = mulberry32(strHash(kind + '|' + todayKey() + '|' + (state.shareLink || '')));
+
+    /* 배경 */
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#120d33');
+    bg.addColorStop(0.42, '#0b091e');
+    bg.addColorStop(1, '#05040d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(540, 300, 40, 540, 300, 620);
+    glow.addColorStop(0, 'rgba(157,78,221,0.55)');
+    glow.addColorStop(0.45, 'rgba(120,60,190,0.24)');
+    glow.addColorStop(1, 'rgba(5,4,13,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow2 = ctx.createRadialGradient(860, 1180, 20, 860, 1180, 460);
+    glow2.addColorStop(0, 'rgba(245,208,97,0.22)');
+    glow2.addColorStop(1, 'rgba(5,4,13,0)');
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 190; i++) {
+        const x = rnd() * W;
+        const y = rnd() * H;
+        const r = rnd() * 1.9 + 0.4;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = rnd() > 0.55 ? 'rgba(245,208,97,0.9)' : 'rgba(255,255,255,0.8)';
+        ctx.globalAlpha = 0.18 + rnd() * 0.62;
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* 프레임 */
+    const fg = ctx.createLinearGradient(60, 60, W - 60, H - 60);
+    fg.addColorStop(0, 'rgba(245,208,97,0.95)');
+    fg.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+    fg.addColorStop(1, 'rgba(196,132,252,0.85)');
+    roundRectPath(ctx, 48, 48, W - 96, H - 96, 44);
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    roundRectPath(ctx, 66, 66, W - 132, H - 132, 32);
+    ctx.strokeStyle = 'rgba(245,208,97,0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    /* 모서리 장식 */
+    [[96, 96], [W - 96, 96], [96, H - 96], [W - 96, H - 96]].forEach(function (p) {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245,208,97,0.85)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 15, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(245,208,97,0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    });
+
+    /* 상단 브랜드 */
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(245,208,97,0.92)';
+    ctx.font = '600 26px "Noto Sans KR", sans-serif';
+    ctx.fillText('우주 기운 충전소', 540, 132);
+
+    const badge = kind === 'match' ? t('card.compat') : (kind === 'tarot' ? t('card.tarot') : t('card.year'));
+    scPill(ctx, 540 - 150, 168, 300, 54, 'rgba(245,208,97,0.14)', 'rgba(245,208,97,0.55)');
+    ctx.fillStyle = 'rgba(255,240,200,0.96)';
+    ctx.font = '700 24px "Noto Sans KR", sans-serif';
+    ctx.fillText(badge, 540, 196);
+
+    let title = '';
+    let sub = '';
+    let medallion = '';
+    let medallionLabel = '';
+    let rows = [];
+    let advice = '';
+    let advice2 = '';
+    let frac = 0;
+
+    if (kind === 'match') {
+        const r = state.compat;
+        if (!r) return;
+        title = (r.meName || '') + ' × ' + (r.youName || '');
+        const bands = (C().match && C().match.bands) ? C().match.bands : [];
+        sub = (bands[r.band] || {}).name || '';
+        medallion = String(r.score);
+        medallionLabel = t('match.scoreLabel');
+        frac = r.score / 100;
+        const fillTxt = (r.feedMe && r.feedYou)
+            ? elDef(r.you.branch).glyph + ' ↔ ' + elDef(r.me.branch).glyph
+            : (r.feedMe ? elDef(r.you.branch).glyph + ' → ' + elDef(r.me.lacking).glyph
+                : (r.feedYou ? elDef(r.me.branch).glyph + ' → ' + elDef(r.you.lacking).glyph : t('card.fillNone')));
+        rows = [
+            [t('card.matchEl'), elDef(r.me.branch).glyph + ' × ' + elDef(r.you.branch).glyph],
+            [t('card.matchFill'), fillTxt],
+            [t('card.year'), (C().newYear && C().newYear.elements[r.me.branch] ? C().newYear.elements[r.me.branch].kw : '')]
+        ];
+        advice = (bands[r.band] || {}).advice || '';
+    } else if (kind === 'tarot') {
+        if (tarotState.pos < 0 || !tarotState.deck.length) return;
+        const idx = tarotState.deck[tarotState.pos];
+        const txt = tarotText(idx);
+        title = txt.name;
+        sub = txt.kw;
+        medallion = (TAROT_CARDS[idx] || {}).num || '';
+        medallionLabel = t('card.tarot');
+        frac = 1;
+        rows = [
+            [t('card.theme'), t('tarot.theme.' + tarotState.theme)],
+            [t('tarot.keyword'), txt.kw]
+        ];
+        advice = txt.up;
+        advice2 = t('tarot.action') + ' · ' + txt.act;
+    } else {
+        const u = state.user;
+        if (!u) return;
+        const ny = state.newYear && state.newYear.data ? state.newYear.data : null;
+        title = (u.name || '') + ' · 2026';
+        sub = ny ? ny.kw : '';
+        medallion = String(state.fortuneScore || 0);
+        medallionLabel = t('card.todayLuck');
+        frac = (parseInt(medallion, 10) || 0) / 100;
+        rows = [
+            [t('card.luckColor'), ny ? ny.color : ''],
+            [t('card.luckNum'), ny ? ny.num : ''],
+            [t('card.myEl'), elDef(state.minElem ? state.minElem.key : 'wood').glyph + ' ' + elName(state.minElem ? state.minElem.key : 'wood')]
+        ];
+        advice = ny ? ny.body : '';
+    }
+
+    /* 제목 */
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    const titleFont = title.length > 16 ? '700 54px' : '700 68px';
+    ctx.font = titleFont + ' "Noto Serif KR", serif';
+    ctx.fillText(title, 540, 300, 880);
+
+    ctx.fillStyle = 'rgba(253,224,150,0.96)';
+    ctx.font = '600 32px "Noto Sans KR", sans-serif';
+    const subLines = wrapLines(ctx, sub, 820).slice(0, 2);
+    subLines.forEach(function (line, i) { ctx.fillText(line, 540, 366 + i * 42); });
+
+    /* 메달리온 */
+    const cx = 540, cy = 528, rr = 112;
+    const ringGrad = ctx.createLinearGradient(cx - rr, cy - rr, cx + rr, cy + rr);
+    ringGrad.addColorStop(0, 'rgba(245,208,97,1)');
+    ringGrad.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+    ringGrad.addColorStop(1, 'rgba(196,132,252,0.95)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.08, Math.min(1, frac)));
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr - 26, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(11,9,30,0.72)';
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 ' + (String(medallion).length > 3 ? 58 : 92) + 'px "Noto Serif KR", serif';
+    ctx.fillText(medallion, cx, cy - 6);
+    ctx.fillStyle = 'rgba(196,181,253,0.9)';
+    ctx.font = '600 19px "Noto Sans KR", sans-serif';
+    ctx.fillText(medallionLabel, cx, cy + 54);
+
+    /* 정보 행 */
+    let ry = 718;
+    rows.forEach(function (row) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(196,181,253,0.85)';
+        ctx.font = '500 26px "Noto Sans KR", sans-serif';
+        ctx.fillText(row[0], 170, ry);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 29px "Noto Sans KR", sans-serif';
+        let val = String(row[1] || '');
+        if (ctx.measureText(val).width > 470) { ctx.font = '600 23px "Noto Sans KR", sans-serif'; }
+        while (ctx.measureText(val).width > 470 && val.length > 4) val = val.slice(0, val.length - 1);
+        if (val.length < String(row[1] || '').length) val = val.slice(0, Math.max(1, val.length - 1)) + '…';
+        ctx.fillText(val, 910, ry);
+        ctx.beginPath();
+        ctx.moveTo(170, ry + 30);
+        ctx.lineTo(910, ry + 30);
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ry += 80;
+    });
+
+    /* 조언 */
+    const panelY = ry + 4;
+    const panelH = advice2 ? 212 : 170;
+    roundRectPath(ctx, 130, panelY, 820, panelH, 26);
+    ctx.fillStyle = 'rgba(245,208,97,0.10)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,208,97,0.34)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(253,224,150,0.95)';
+    ctx.font = '700 22px "Noto Sans KR", sans-serif';
+    ctx.fillText(t('card.advice'), 540, panelY + 38);
+
+    ctx.fillStyle = 'rgba(240,240,255,0.95)';
+    ctx.font = '500 25px "Noto Sans KR", sans-serif';
+    const aLines = wrapLines(ctx, advice, 720).slice(0, advice2 ? 2 : 3);
+    aLines.forEach(function (line, i) { ctx.fillText(line, 540, panelY + 80 + i * 34); });
+    if (advice2) {
+        ctx.fillStyle = 'rgba(196,181,253,0.92)';
+        ctx.font = '500 22px "Noto Sans KR", sans-serif';
+        const bLines = wrapLines(ctx, advice2, 730).slice(0, 2);
+        bLines.forEach(function (line, i) { ctx.fillText(line, 540, panelY + 158 + i * 30); });
+    }
+
+    /* 하단 출처 */
+    ctx.fillStyle = 'rgba(245,208,97,0.85)';
+    ctx.font = '600 24px "Noto Sans KR", sans-serif';
+    ctx.fillText(t('share.source'), 540, 1218);
+    ctx.fillStyle = 'rgba(196,181,253,0.75)';
+    ctx.font = '500 22px "Noto Sans KR", sans-serif';
+    ctx.fillText(t('share.hashtag'), 540, 1256);
+}
+
+function openShareCard(kind) {
+    state.shareKind = kind;
+    state.shareLink = SITE_URL;
+    state.shareText = '';
+    if (kind === 'match') {
+        const r = state.compat;
+        if (!r) return;
+        const url = compatShareUrl(r.meInfo);
+        const bands = (C().match && C().match.bands) ? C().match.bands : [];
+        state.shareLink = url;
+        state.shareText = t('match.shareText', {
+            me: r.meName || '', you: r.youName || '', score: r.score,
+            verdict: (bands[r.band] || {}).name || '', url: url
+        });
+    } else if (kind === 'tarot') {
+        if (tarotState.pos < 0 || !tarotState.deck.length) return;
+        const txt = tarotText(tarotState.deck[tarotState.pos]);
+        state.shareText = t('tarot.shareText', { card: txt.name, kw: txt.kw, url: SITE_URL });
+    } else if (kind === 'saju') {
+        if (!state.user) return;
+        state.shareText = t('share.sajuText', { name: state.user.name || '', score: state.fortuneScore || 0, url: SITE_URL });
+    }
+    drawShareCard(kind);
+    const m = $('shareCardModal');
+    if (m) m.classList.remove('hidden');
+}
+
+function shareFileName(kind) {
+    const d = new Date();
+    const k = kind || state.shareKind || 'card';
+    return 'cosmic-saju-' + k + '-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.png';
+}
+
+function shareCardBlob(cb) {
+    const canvas = $('shareCardCanvas');
+    if (!canvas || !canvas.toBlob) { cb(null); return; }
+    try { canvas.toBlob(function (b) { cb(b); }, 'image/png'); } catch (e) { cb(null); }
+}
+
+function downloadShareCard() {
+    shareCardBlob(function (blob) {
+        if (!blob) { showToast(t('share.saveFail')); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = shareFileName();
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+            try { document.body.removeChild(a); } catch (e) {}
+            URL.revokeObjectURL(url);
+        }, 1500);
+        showToast(t('share.saved'));
+    });
+}
+
+function nativeShareCard() {
+    shareCardBlob(function (blob) {
+        const text = state.shareText || '';
+        try {
+            if (blob && navigator.canShare) {
+                const file = new File([blob], shareFileName(), { type: 'image/png' });
+                if (navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file], text: text }).catch(function () {});
+                    return;
+                }
+            }
+            if (navigator.share) {
+                navigator.share({ text: text, url: state.shareLink || SITE_URL }).catch(function () {});
+                return;
+            }
+        } catch (e) {}
+        copyText((text ? text + '\n' : '') + (state.shareLink || SITE_URL), t('share.copyOk'), t('share.copyFail'));
+    });
+}
+
+function fallbackCopy(text) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text == null ? '' : text);
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) { return false; }
+}
+
+function copyText(text, okMsg, failMsg) {
+    const after = function (ok) { showToast(ok ? (okMsg || t('share.copyOk')) : (failMsg || t('share.copyFail'))); };
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(String(text == null ? '' : text))
+                .then(function () { after(true); })
+                .catch(function () { after(fallbackCopy(text)); });
+            return;
+        }
+    } catch (e) {}
+    after(fallbackCopy(text));
+}
+
+function initShareCard() {
+    const close = function () { const m = $('shareCardModal'); if (m) m.classList.add('hidden'); };
+    if ($('shareCloseBtn')) $('shareCloseBtn').addEventListener('click', close);
+    if ($('shareCardBackdrop')) $('shareCardBackdrop').addEventListener('click', close);
+    if ($('shareDownloadBtn')) $('shareDownloadBtn').addEventListener('click', downloadShareCard);
+    if ($('shareNativeBtn')) $('shareNativeBtn').addEventListener('click', nativeShareCard);
+    if ($('shareLinkBtn')) $('shareLinkBtn').addEventListener('click', function () {
+        copyText(state.shareLink || SITE_URL, t('share.copyOk'), t('share.copyFail'));
+    });
+    if ($('nyShareBtn')) $('nyShareBtn').addEventListener('click', function () { openShareCard('saju'); });
+}
+
+function goToPay() {
+    switchTab('saju');
+    setTimeout(function () {
+        const cta = $('payCtaWrap');
+        const target = (cta && !cta.classList.contains('hidden')) ? cta : $('deepWrap');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 320);
+}
+
+/* ---- 오늘의 타로 ---- */
+const TAROT_KEY = 'cosmicTarotToday';
+let tarotState = { theme: 'general', draw: 0, deck: [], pos: -1 };
+
+function tarotText(idx) {
+    const arr = TAROT_TEXT[LANG] || TAROT_TEXT.ko;
+    return arr[idx] || TAROT_TEXT.ko[idx] || { name: '', kw: '', up: '', act: '' };
+}
+
+function shuffleTarot(theme) {
+    const rnd = mulberry32(strHash(theme + '|' + todayKey() + '|' + tarotState.draw + '|tarot'));
+    const idx = TAROT_CARDS.map(function (_, i) { return i; });
+    for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        const tmp = idx[i];
+        idx[i] = idx[j];
+        idx[j] = tmp;
+    }
+    tarotState.deck = idx.slice(0, 5);
+}
+
+function tarotBackHtml() {
+    return '<div class="tarot-face tarot-back" style="background:radial-gradient(circle at 50% 36%, rgba(157,78,221,0.62), #0b091e 74%)">' +
+        '<div class="absolute inset-[5px] rounded-[9px] border border-amber-300/45"></div>' +
+        '<div class="absolute inset-[9px] rounded-[6px] border border-amber-300/18"></div>' +
+        '<div class="absolute inset-0 flex items-center justify-center">' +
+        '<div class="w-8 h-8 rounded-full border border-amber-300/60 flex items-center justify-center">' +
+        '<i class="fa-solid fa-star text-[10px] text-amber-200/90"></i></div></div>' +
+        '<div class="absolute top-[7px] left-0 right-0 text-center text-[6px] tracking-[0.22em] text-amber-200/55">COSMIC</div>' +
+        '</div>';
+}
+
+function tarotFaceHtml(idx, big) {
+    const card = TAROT_CARDS[idx] || TAROT_CARDS[0];
+    const txt = tarotText(idx);
+    const hue = card.hue;
+    return '<div class="tarot-face tarot-front" style="background:linear-gradient(160deg, hsl(' + hue + ' 62% 27%), #0b091e 74%)">' +
+        '<div class="absolute inset-0" style="background:radial-gradient(circle at 50% 32%, hsla(' + hue + ',92%,72%,.45), transparent 64%)"></div>' +
+        '<div class="absolute inset-[5px] rounded-[9px] border border-amber-300/55"></div>' +
+        '<div class="absolute top-[7px] left-0 right-0 text-center font-serif text-[9px] tracking-wider text-amber-200/90">' + card.num + '</div>' +
+        '<div class="absolute inset-0 flex items-center justify-center">' +
+        '<i class="fa-solid ' + card.icon + ' ' + (big ? 'text-4xl' : 'text-xl') + ' text-amber-100" style="text-shadow:0 0 14px rgba(245,208,97,.9)"></i></div>' +
+        '<div class="absolute bottom-[7px] left-0 right-0 px-1 text-center text-[7.5px] font-bold leading-tight text-white/90 break-keep">' + escapeHtml(txt.name) + '</div>' +
+        '</div>';
+}
+
+function renderTarotDeck() {
+    const wrap = $('tarotDeck');
+    if (!wrap) return;
+    wrap.innerHTML = tarotState.deck.map(function (idx, pos) {
+        return '<div class="tarot-card" data-pos="' + pos + '">' +
+            '<button type="button" class="tarot-inner" aria-label="tarot card ' + (pos + 1) + '">' +
+            tarotBackHtml() + tarotFaceHtml(idx, false) +
+            '</button></div>';
+    }).join('');
+    wrap.querySelectorAll('.tarot-card').forEach(function (el) {
+        el.addEventListener('click', function () { pickTarot(parseInt(el.dataset.pos, 10)); });
+    });
+    const hint = $('tarotPickHint');
+    if (hint) hint.classList.toggle('hidden', tarotState.pos >= 0);
+    renderTarotThemes();
+}
+
+function renderTarotThemes() {
+    document.querySelectorAll('.tarot-theme').forEach(function (b) {
+        const on = b.dataset.theme === tarotState.theme;
+        b.classList.toggle('bg-amber-400/20', on);
+        b.classList.toggle('border-amber-300/60', on);
+        b.classList.toggle('text-amber-200', on);
+        b.classList.toggle('bg-white/5', !on);
+        b.classList.toggle('border-white/15', !on);
+        b.classList.toggle('text-indigo-200', !on);
+    });
+}
+
+function pickTarot(pos) {
+    if (tarotState.pos >= 0 || !tarotState.deck.length) return;
+    tarotState.pos = pos;
+    const wrap = $('tarotDeck');
+    if (wrap) {
+        wrap.querySelectorAll('.tarot-card').forEach(function (el, i) {
+            if (i === pos) el.classList.add('is-flipped', 'picked');
+            else el.classList.add('is-dim');
+        });
+    }
+    const hint = $('tarotPickHint');
+    if (hint) hint.classList.add('hidden');
+    cosmicAudio.playSparkle();
+    saveTarot();
+    setTimeout(showTarotResult, 820);
+}
+
+function showTarotResult() {
+    const idx = tarotState.deck[tarotState.pos];
+    if (idx === undefined) return;
+    const txt = tarotText(idx);
+    const box = $('tarotResult');
+    if ($('tarotResultCard')) $('tarotResultCard').innerHTML = '<div class="tarot-card is-flipped" style="position:relative;aspect-ratio:2/3">' +
+        '<div class="tarot-inner" style="transform:rotateY(180deg)">' + tarotFaceHtml(idx, true) + '</div></div>';
+    if ($('tarotCardName')) $('tarotCardName').textContent = txt.name;
+    if ($('tarotCardKw')) $('tarotCardKw').textContent = txt.kw;
+    if ($('tarotThemeNote')) $('tarotThemeNote').textContent = t('tarot.note.' + tarotState.theme);
+    if ($('tarotMeaning')) $('tarotMeaning').textContent = txt.up;
+    if ($('tarotAction')) $('tarotAction').textContent = txt.act;
+    if (box) {
+        box.classList.remove('hidden');
+        setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }
+}
+
+function saveTarot() {
+    try {
+        localStorage.setItem(TAROT_KEY, JSON.stringify({
+            date: todayKey(), theme: tarotState.theme, draw: tarotState.draw,
+            deck: tarotState.deck, pos: tarotState.pos
+        }));
+    } catch (e) {}
+}
+
+function setTarotTheme(theme) {
+    tarotState.theme = theme;
+    tarotState.pos = -1;
+    tarotState.draw = 0;
+    shuffleTarot(theme);
+    renderTarotDeck();
+    const box = $('tarotResult');
+    if (box) box.classList.add('hidden');
+    saveTarot();
+}
+
+function refreshTarotUI() {
+    if (!$('tarotDeck')) return;
+    renderTarotDeck();
+    if (tarotState.pos >= 0) {
+        const wrap = $('tarotDeck');
+        if (wrap) {
+            wrap.querySelectorAll('.tarot-card').forEach(function (el, i) {
+                if (i === tarotState.pos) el.classList.add('is-flipped', 'picked');
+                else el.classList.add('is-dim');
+            });
+        }
+        showTarotResult();
+    }
+}
+
+function initTarot() {
+    if (!$('tarotDeck')) return;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(TAROT_KEY) || 'null'); } catch (e) { saved = null; }
+    if (saved && saved.date === todayKey() && Array.isArray(saved.deck) && saved.deck.length === 5) {
+        tarotState.theme = saved.theme || 'general';
+        tarotState.draw = parseInt(saved.draw, 10) || 0;
+        tarotState.deck = saved.deck;
+        tarotState.pos = (typeof saved.pos === 'number') ? saved.pos : -1;
+    } else {
+        shuffleTarot(tarotState.theme);
+    }
+    renderTarotDeck();
+    if (tarotState.pos >= 0) {
+        const wrap = $('tarotDeck');
+        if (wrap) {
+            wrap.querySelectorAll('.tarot-card').forEach(function (el, i) {
+                if (i === tarotState.pos) el.classList.add('is-flipped', 'picked');
+                else el.classList.add('is-dim');
+            });
+        }
+        showTarotResult();
+    }
+
+    document.querySelectorAll('.tarot-theme').forEach(function (b) {
+        b.addEventListener('click', function () { setTarotTheme(b.dataset.theme); });
+    });
+    const again = $('tarotAgainBtn');
+    if (again) again.addEventListener('click', function () {
+        tarotState.draw += 1;
+        tarotState.pos = -1;
+        shuffleTarot(tarotState.theme);
+        const box = $('tarotResult');
+        if (box) box.classList.add('hidden');
+        renderTarotDeck();
+        saveTarot();
+        const deck = $('tarotDeck');
+        if (deck) deck.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    const shareBtn = $('tarotShareBtn');
+    if (shareBtn) shareBtn.addEventListener('click', function () { openShareCard('tarot'); });
+    const payBtn = $('tarotPayBtn');
+    if (payBtn) payBtn.addEventListener('click', function () { goToPay(); });
+}
+
+/* ----------------------------------------------------------------------------
    12. 탭 전환 · 토스트
    ---------------------------------------------------------------------------- */
 function switchTab(tabName) {
@@ -4929,6 +6980,10 @@ document.addEventListener('DOMContentLoaded', function () {
     loadSavedUser();
     initDailyRefresh();
     handlePortoneRedirect();
+    initMatch();
+    initTarot();
+    initShareCard();
+    handleShareParams();
 
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
