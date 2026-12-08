@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B팀 · 공구 카피·홍보문 생성기 | 셀러 아레나</title>
+<meta name="description" content="상품명·공구가·장점·마감 시각만 넣으면 카톡 공구방용, 스레드·인스타용, 상품 상단 요약용 홍보문 3종이 바로 나오는 셀러 실무 도구.">
+<meta name="theme-color" content="#eef4ff">
+<meta property="og:title" content="B팀 · 공구 카피·홍보문 생성기">
+<meta property="og:description" content="카톡·스레드·상품 상단 요약까지 3종 홍보문을 1초에. 톤 전환과 1클릭 복사 지원.">
+<style>
+:root{
+  --b:#2563eb; --b2:#38bdf8; --b-soft:#eef4ff;
+  --ink:#12161f; --ink2:#545b6b; --ink3:#8a90a0;
+  --line:#e6e9f1; --bg:#f5f7fb; --card:#fff;
+  --ok:#0f9d58; --radius:18px;
+  --shadow:0 1px 2px rgba(18,22,31,.04), 0 8px 24px rgba(18,22,31,.06);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px; line-height:1.5; letter-spacing:-.01em;
+  padding-bottom:calc(36px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:640px; margin:0 auto; padding:0 16px}
+.topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  background:rgba(245,247,251,.88); backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .back{
+  display:inline-flex; align-items:center; gap:5px; text-decoration:none;
+  font-size:13.5px; font-weight:600; color:var(--ink2);
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 12px;
+}
+.topbar .spacer{flex:1}
+.team-pill{
+  display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800;
+  color:#fff; background:linear-gradient(135deg,var(--b),var(--b2));
+  border-radius:999px; padding:6px 11px;
+}
+.hero{padding:22px 0 4px}
+.hero h1{margin:0; font-size:23px; line-height:1.28; letter-spacing:-.03em; font-weight:800}
+.hero p{margin:8px 0 0; font-size:13.5px; color:var(--ink2); line-height:1.55}
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px; margin-top:14px;
+}
+.card h2{margin:0 0 12px; font-size:14px; font-weight:800; display:flex; align-items:center; gap:7px}
+.card h2 .num{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--b)}
+.field{margin-top:12px}
+.field:first-child{margin-top:0}
+.field label{display:block; font-size:12.5px; font-weight:700; color:var(--ink2); margin-bottom:6px}
+.field .unit{font-weight:600; color:var(--ink3)}
+.input{
+  width:100%; border:1px solid var(--line); background:#fafbfe; border-radius:12px;
+  padding:12px 13px; font:inherit; font-size:16px; font-weight:700; color:var(--ink);
+  outline:none; transition:border-color .15s, background .15s, box-shadow .15s;
+}
+.input::placeholder{font-weight:500; color:#b6bcc9}
+.input:focus{border-color:var(--b2); background:#fff; box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical; min-height:96px}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.row2 .field{margin-top:12px}
+.hint{font-size:12px; color:var(--ink3); line-height:1.45; margin:8px 0 0}
+
+/* tone bar */
+.tonebar{position:sticky; top:calc(48px + env(safe-area-inset-top)); z-index:15; margin-top:14px}
+.seg{display:flex; gap:6px; background:#e9edf6; padding:4px; border-radius:14px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.02)}
+.seg button{
+  flex:1; border:0; background:transparent; border-radius:11px; padding:10px 6px;
+  font:inherit; font-size:13px; font-weight:800; color:#7b8496; cursor:pointer;
+  transition:.15s;
+}
+.seg button.on{background:#fff; color:var(--b); box-shadow:0 1px 4px rgba(18,22,31,.12)}
+
+/* outputs */
+.out{margin-top:12px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#fff}
+.out-h{display:flex; align-items:center; gap:7px; padding:11px 13px; background:#fafbff; border-bottom:1px solid var(--line)}
+.out-h b{font-size:12.5px; font-weight:800}
+.out-h .len{margin-left:auto; font-size:11px; font-weight:700; color:var(--ink3); font-variant-numeric:tabular-nums}
+.out pre{
+  margin:0; padding:14px 13px; font-family:inherit; font-size:13.5px; line-height:1.62;
+  white-space:pre-wrap; word-break:break-word; color:#22262f;
+}
+.out-f{padding:0 13px 13px}
+.copy{
+  width:100%; border:0; border-radius:11px; padding:11px; cursor:pointer;
+  font:inherit; font-size:13px; font-weight:800; background:var(--b-soft); color:var(--b);
+  transition:.15s;
+}
+.copy:active{transform:scale(.99)}
+.copy.done{background:var(--ok); color:#fff}
+.kind{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:#e6eeff}
+.copyall{
+  width:100%; margin-top:14px; border:0; border-radius:14px; padding:14px; cursor:pointer;
+  font:inherit; font-size:14px; font-weight:800; background:var(--ink); color:#fff;
+}
+.copyall.done{background:var(--ok)}
+.foot{margin-top:22px; font-size:11.5px; color:var(--ink3); text-align:center; line-height:1.6}
+.foot a{color:var(--ink2); font-weight:700; text-decoration:none}
+.toast{
+  position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+  background:#12161f; color:#fff; font-size:13px; font-weight:700; padding:11px 18px; border-radius:999px;
+  opacity:0; pointer-events:none; transition:.22s; z-index:60; box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+.small-actions{display:flex; gap:8px; margin-top:10px}
+.small-btn{
+  flex:1; border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px;
+  font:inherit; font-size:12.5px; font-weight:700; color:var(--ink2); cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../">← 아레나</a>
+  <div class="spacer"></div>
+  <span class="team-pill">⚡ B팀</span>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>공구 카피·홍보문 생성기</h1>
+    <p>상품 정보만 채우면 <b>카톡 공구방 · 스레드·인스타 · 상품 상단 요약</b> 3종 홍보문이 바로 나와요. 톤만 바꾸면 같은 내용이 다른 말투로 바뀝니다.</p>
+  </div>
+
+  <section class="card">
+    <h2><span class="num">1</span>공구 정보 넣기</h2>
+
+    <div class="field">
+      <label for="pname">상품명</label>
+      <input class="input" id="pname" type="text" placeholder="예) 제주 감귤 5kg" autocomplete="off">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="salePrice">공구가 <span class="unit">(원)</span></label>
+        <input class="input" id="salePrice" type="text" inputmode="numeric" placeholder="15,900">
+      </div>
+      <div class="field">
+        <label for="listPrice">정가 <span class="unit">(원)</span></label>
+        <input class="input" id="listPrice" type="text" inputmode="numeric" placeholder="24,900">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="benefits">핵심 장점 <span class="unit">· 한 줄에 하나 (최대 4개)</span></label>
+      <textarea class="input" id="benefits" rows="4" placeholder="당도 12브릭스 이상&#10;산지 직송 새벽 출고&#10;개별 포장으로 안전하게"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="deadline">출고 마감 시각</label>
+      <input class="input" id="deadline" type="text" placeholder="12/11(목) 오후 2시" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="link">주문 링크</label>
+      <input class="input" id="link" type="url" inputmode="url" placeholder="https://blogpay.example.com/order" autocomplete="off">
+    </div>
+
+    <div class="small-actions">
+      <button class="small-btn" id="demoBtn">예시 값 채우기</button>
+      <button class="small-btn" id="clearBtn">입력 지우기</button>
+    </div>
+    <p class="hint">입력한 내용은 이 브라우저에만 저장되고 서버로 보내지 않아요.</p>
+  </section>
+
+  <div class="tonebar">
+    <div class="seg" id="toneSeg">
+      <button type="button" data-tone="clean" class="on">🧊 깔끔한 톤</button>
+      <button type="button" data-tone="hype" class="">🔥 텐션업 톤</button>
+    </div>
+  </div>
+
+  <section class="card" style="margin-top:10px">
+    <h2><span class="num">2</span>3종 홍보문</h2>
+    <div id="outputs"></div>
+    <button class="copyall" id="copyAll">📋 세 버전 한 번에 복사</button>
+  </section>
+
+  <p class="foot">
+    ⚡ B팀 · 공구 카피·홍보문 생성기 v1<br>
+    <a href="../">⚔️ 아레나로 돌아가기</a> · <a href="../margin/">🔥 A팀 도구도 써보기</a>
+  </p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var LS = 'sa_copy_form_v1';
+  var tone = 'clean';
+
+  function won(n){
+    if (!isFinite(n) || n <= 0) return '';
+    return Math.round(n).toLocaleString('ko-KR');
+  }
+  function num(el){
+    var v = (el.value || '').replace(/[^0-9]/g, '');
+    return v ? parseInt(v, 10) : 0;
+  }
+  function fmtInput(el){
+    var d = (el.value || '').replace(/[^0-9]/g, '');
+    el.value = d ? Number(d).toLocaleString('ko-KR') : '';
+  }
+
+  function read(){
+    var name = ($('pname').value || '').trim();
+    var sale = num($('salePrice'));
+    var list = num($('listPrice'));
+    var benefits = ($('benefits').value || '').split('\n').map(function(s){ return s.replace(/^[\s·•\-*✅]+/, '').trim(); }).filter(Boolean).slice(0, 4);
+    var deadline = ($('deadline').value || '').trim();
+    var link = ($('link').value || '').trim();
+    var disc = (list > 0 && sale > 0 && list > sale) ? Math.round((list - sale) / list * 100) : 0;
+    return { name:name, sale:sale, list:list, benefits:benefits, deadline:deadline, link:link, disc:disc };
+  }
+
+  function bullet(text){ return '· ' + text; }
+  function check(text){ return '✅ ' + text; }
+
+  function priceLine(d, style){
+    // style: 'arrow' | 'paren' | 'plain'
+    if (!d.sale) return '';
+    if (!d.list || d.list <= d.sale) return won(d.sale) + '원';
+    if (style === 'arrow') return '정가 ' + won(d.list) + '원 → 공구가 ' + won(d.sale) + '원 (' + d.disc + '% 할인)';
+    if (style === 'paren') return won(d.list) + '원 → ' + won(d.sale) + '원 (' + d.disc + '% off)';
+    return won(d.sale) + '원 (정가 ' + won(d.list) + '원, ' + d.disc + '% 할인)';
+  }
+
+  function kakao(d){
+    var L = [];
+    if (tone === 'clean') {
+      L.push('안녕하세요! ' + (d.name || '이번 공구 상품') + ' 공구 안내드립니다 🙌');
+      L.push('');
+      L.push('· ' + (priceLine(d, 'arrow') || '공구가 문의'));
+      d.benefits.forEach(function(b){ L.push(bullet(b)); });
+      L.push('');
+      if (d.deadline) L.push('📦 ' + d.deadline + '까지 주문 받고, 마감 후 순차 출고돼요.');
+      if (d.link) L.push('🔗 주문: ' + d.link);
+      L.push('');
+      L.push('궁금한 점은 댓글·DM 주세요 :)');
+    } else {
+      L.push('🔥 ' + (d.name || '이번 공구 상품') + ' 공구 시작! 🔥');
+      L.push('');
+      if (d.list > d.sale && d.sale > 0) {
+        L.push('정가 ' + won(d.list) + '원 → 지금 ' + won(d.sale) + '원');
+        L.push(d.disc + '% 싹 내렸습니다 ‼️');
+      } else if (d.sale) {
+        L.push('지금 ' + won(d.sale) + '원 ‼️');
+      }
+      L.push('');
+      d.benefits.forEach(function(b){ L.push(check(b)); });
+      L.push('');
+      if (d.deadline) {
+        L.push('⏰ ' + d.deadline + ' 딱 여기까지!');
+        L.push('이 시간 지나면 정가로 돌아갑니다 😭');
+      }
+      if (d.link) L.push('👉 주문: ' + d.link);
+    }
+    return L.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function thread(d){
+    var L = [];
+    if (tone === 'clean') {
+      L.push(d.name || '이번 공구 상품');
+      if (d.sale) L.push(priceLine(d, 'paren') || (won(d.sale) + '원'));
+      L.push('');
+      d.benefits.forEach(function(b){ L.push(bullet(b)); });
+      if (d.deadline) { L.push(''); L.push(d.deadline + ' 마감 · 주문은 프로필 링크에서'); }
+      L.push('');
+      L.push('#공구 #공동구매 #추천템');
+    } else {
+      L.push((d.name || '이번 공구 상품') + ' 이 가격이면 고민할 시간이 아까움 👀');
+      L.push('');
+      if (d.sale) L.push(won(d.sale) + '원' + (d.disc ? ' (' + d.disc + '% off)' : ''));
+      d.benefits.forEach(function(b){ L.push(check(b)); });
+      if (d.deadline) { L.push(''); L.push('⏰ ' + d.deadline + ' 마감'); }
+      L.push('');
+      L.push('#공구스타그램 #공동구매 #가성비템');
+    }
+    return L.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function summary(d){
+    var L = [];
+    if (tone === 'clean') {
+      L.push('■ 상품: ' + (d.name || '상품명'));
+      L.push('■ 공구가: ' + (priceLine(d, 'plain') || '가격'));
+      if (d.benefits.length) L.push('■ 포인트: ' + d.benefits.slice(0, 2).join(' / '));
+      if (d.deadline) L.push('■ 마감: ' + d.deadline);
+      if (d.link) L.push('■ 주문: ' + d.link);
+    } else {
+      L.push('🔥 ' + (d.name || '상품명') + (d.sale ? ' · ' + won(d.sale) + '원' + (d.disc ? ' (' + d.disc + '% ↓)' : '') : ''));
+      d.benefits.slice(0, 2).forEach(function(b){ L.push(check(b)); });
+      var tail = [];
+      if (d.deadline) tail.push('⏰ ' + d.deadline + ' 마감');
+      if (d.link) tail.push('👉 ' + d.link);
+      if (tail.length) L.push(tail.join(' | '));
+    }
+    return L.join('\n').trim();
+  }
+
+  var defs = [
+    { key:'kakao', icon:'💬', title:'① 카톡 공구방용', fn:kakao },
+    { key:'thread', icon:'🧵', title:'② 스레드·인스타용', fn:thread },
+    { key:'summary', icon:'🏷️', title:'③ 상품 상단 요약용', fn:summary }
+  ];
+
+  function render(){
+    var d = read();
+    var html = '';
+    defs.forEach(function(def){
+      var text = def.fn(d);
+      html += '<div class="out" data-key="' + def.key + '">'
+        + '<div class="out-h"><span class="kind">' + def.icon + '</span><b>' + def.title + '</b><span class="len">' + text.length + '자</span></div>'
+        + '<pre>' + escapeHtml(text) + '</pre>'
+        + '<div class="out-f"><button class="copy" data-copy="' + def.key + '">복사하기</button></div>'
+        + '</div>';
+    });
+    $('outputs').innerHTML = html;
+    Array.prototype.forEach.call($('outputs').querySelectorAll('[data-copy]'), function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-copy');
+        var def = defs.filter(function(x){ return x.key === key; })[0];
+        var text = def.fn(read());
+        copyText(text).then(function(){
+          btn.classList.add('done'); btn.textContent = '✓ 복사됐어요';
+          toast(def.title + ' 복사 완료');
+          setTimeout(function(){ btn.classList.remove('done'); btn.textContent = '복사하기'; }, 2000);
+        }).catch(function(){ toast('복사가 안 됐어요. 길게 눌러 직접 복사해 주세요'); });
+      });
+    });
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); resolve(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+  }
+
+  function saveForm(){
+    var f = { pname:$('pname').value, salePrice:$('salePrice').value, listPrice:$('listPrice').value,
+              benefits:$('benefits').value, deadline:$('deadline').value, link:$('link').value, tone:tone };
+    try { localStorage.setItem(LS, JSON.stringify(f)); } catch (e) {}
+  }
+  function loadForm(){
+    var f = null;
+    try { f = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+    if (!f) return false;
+    ['pname','salePrice','listPrice','benefits','deadline','link'].forEach(function(k){
+      if (typeof f[k] === 'string') $(k).value = f[k];
+    });
+    if (f.tone === 'hype') setTone('hype'); else setTone('clean');
+    return true;
+  }
+
+  function setTone(t){
+    tone = t;
+    Array.prototype.forEach.call($('toneSeg').children, function(b){
+      b.classList.toggle('on', b.getAttribute('data-tone') === t);
+    });
+  }
+
+  var demo = {
+    pname: '제주 감귤 5kg',
+    salePrice: '15,900',
+    listPrice: '24,900',
+    benefits: '당도 12브릭스 이상\n산지 직송 새벽 출고\n개별 포장으로 안전하게',
+    deadline: '12/11(목) 오후 2시',
+    link: 'https://blogpay.example.com/order'
+  };
+
+  ['pname','salePrice','listPrice','benefits','deadline','link'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      if (id === 'salePrice' || id === 'listPrice') fmtInput($(id));
+      render(); saveForm();
+    });
+  });
+
+  Array.prototype.forEach.call($('toneSeg').children, function(b){
+    b.addEventListener('click', function(){
+      setTone(b.getAttribute('data-tone'));
+      render(); saveForm();
+    });
+  });
+
+  $('demoBtn').addEventListener('click', function(){
+    Object.keys(demo).forEach(function(k){ $(k).value = demo[k]; });
+    render(); saveForm(); toast('예시 값을 채웠어요');
+  });
+  $('clearBtn').addEventListener('click', function(){
+    ['pname','salePrice','listPrice','benefits','deadline','link'].forEach(function(k){ $(k).value = ''; });
+    render(); saveForm(); toast('입력을 지웠어요');
+  });
+
+  $('copyAll').addEventListener('click', function(){
+    var btn = this;
+    var d = read();
+    var all = defs.map(function(def){ return '[' + def.title + ']\n' + def.fn(d); }).join('\n\n──────────\n\n');
+    copyText(all).then(function(){
+      btn.classList.add('done'); btn.textContent = '✓ 세 버전 모두 복사됐어요';
+      toast('3종 홍보문을 모두 복사했어요');
+      setTimeout(function(){ btn.classList.remove('done'); btn.textContent = '📋 세 버전 한 번에 복사'; }, 2200);
+    }).catch(function(){ toast('복사가 안 됐어요'); });
+  });
+
+  // init
+  if (!loadForm()) {
+    Object.keys(demo).forEach(function(k){ $(k).value = demo[k]; });
+  }
+  render();
+  saveForm();
+})();
+</script>
+</body>
+</html>

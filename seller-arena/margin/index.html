@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A팀 · 공구 마진·최저가 판독기 | 셀러 아레나</title>
+<meta name="description" content="공급가·배송비·결제수수료만 넣으면 개당 순수익, 마진율, 목표 달성 판매량, 최저가 대비 할인액, 추천 공구가 3안이 바로 나오는 셀러 실무 계산기.">
+<meta name="theme-color" content="#fff1ee">
+<meta property="og:title" content="A팀 · 공구 마진·최저가 판독기">
+<meta property="og:description" content="공구 가격 잡기 전에 30초만 계산해 보세요. 순수익·마진율·추천가 3안 즉시 계산.">
+<style>
+:root{
+  --a:#e5383b; --a2:#ff6b4a; --a-soft:#fff1ee;
+  --ink:#1b1b21; --ink2:#5b5f6b; --ink3:#8b8f9a;
+  --line:#e8e9ee; --bg:#f6f7fa; --card:#ffffff;
+  --ok:#0f9d58; --warn:#e8830c; --bad:#d93025;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(20,22,34,.04), 0 8px 24px rgba(20,22,34,.06);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px; line-height:1.5; letter-spacing:-.01em;
+  padding-bottom:calc(36px + env(safe-area-inset-bottom));
+}
+a{color:inherit}
+.wrap{max-width:640px; margin:0 auto; padding:0 16px}
+
+/* top */
+.topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; gap:10px;
+  padding:10px 16px calc(10px + env(safe-area-inset-top,0)*0) 16px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  background:rgba(246,247,250,.86); backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .back{
+  display:inline-flex; align-items:center; gap:5px;
+  text-decoration:none; font-size:13.5px; font-weight:600; color:var(--ink2);
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 12px;
+}
+.topbar .spacer{flex:1}
+.team-pill{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12px; font-weight:800; letter-spacing:.02em;
+  color:#fff; background:linear-gradient(135deg,var(--a),var(--a2));
+  border-radius:999px; padding:6px 11px;
+}
+
+/* hero */
+.hero{padding:22px 0 6px}
+.hero h1{margin:0; font-size:23px; line-height:1.28; letter-spacing:-.03em; font-weight:800}
+.hero p{margin:8px 0 0; font-size:13.5px; color:var(--ink2); line-height:1.55}
+
+/* cards */
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px; margin-top:14px;
+}
+.card h2{
+  margin:0 0 12px; font-size:14px; font-weight:800; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:7px;
+}
+.card h2 .num{
+  width:20px; height:20px; border-radius:7px; display:grid; place-items:center;
+  font-size:11px; font-weight:800; color:#fff; background:var(--a);
+}
+.hint{font-size:12px; color:var(--ink3); line-height:1.45; margin:8px 0 0}
+
+/* fields */
+.field{margin-top:12px}
+.field:first-child{margin-top:0}
+.field label{display:block; font-size:12.5px; font-weight:700; color:var(--ink2); margin-bottom:6px}
+.field .unit{font-weight:600; color:var(--ink3)}
+.input{
+  width:100%; border:1px solid var(--line); background:#fbfbfd; border-radius:12px;
+  padding:12px 13px; font:inherit; font-size:16px; font-weight:700; color:var(--ink);
+  letter-spacing:-.01em; outline:none; transition:border-color .15s, background .15s;
+}
+.input::placeholder{font-weight:500; color:#b4b8c2}
+.input:focus{border-color:var(--a2); background:#fff; box-shadow:0 0 0 3px rgba(229,56,59,.10)}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.row2 .field{margin-top:12px}
+.seg{display:flex; gap:6px; background:#f2f3f7; padding:4px; border-radius:12px}
+.seg button{
+  flex:1; border:0; background:transparent; border-radius:9px; padding:9px 6px;
+  font:inherit; font-size:13px; font-weight:700; color:var(--ink3); cursor:pointer;
+}
+.seg button.on{background:#fff; color:var(--a); box-shadow:0 1px 3px rgba(20,22,34,.10)}
+select.input{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238b8f9a' stroke-width='1.8' stroke-linecap='round'/></svg>"); background-repeat:no-repeat; background-position:right 14px center; padding-right:34px}
+.preset-note{font-size:11.5px; color:var(--ink3); margin-top:6px; line-height:1.4}
+
+/* result */
+.result{background:linear-gradient(160deg,#1b1b21,#2b2230 60%,#3a1f22); color:#fff; border:0; padding:18px}
+.result .rlabel{font-size:12px; font-weight:700; color:#ffb4a8; letter-spacing:.02em}
+.result .big{display:flex; align-items:flex-end; gap:8px; margin-top:4px; flex-wrap:wrap}
+.result .big b{font-size:34px; line-height:1.1; letter-spacing:-.04em; font-weight:800}
+.result .big span{font-size:14px; font-weight:700; padding-bottom:4px; color:#e9e6ee}
+.pill{margin-left:auto; font-size:12px; font-weight:800; border-radius:999px; padding:5px 10px; background:rgba(255,255,255,.14); color:#fff; padding-bottom:5px}
+.pill.ok{background:rgba(46,204,113,.22); color:#9ff3c0}
+.pill.warn{background:rgba(255,178,64,.20); color:#ffd08a}
+.pill.bad{background:rgba(255,86,86,.22); color:#ffb3b3}
+.result .sub{display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:12.5px; color:#cfc9d6}
+.result .sub b{color:#fff; font-weight:800}
+.result .warnline{margin-top:10px; font-size:12.5px; color:#ffc7a8; line-height:1.45}
+
+/* breakdown */
+table.bt{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:14px}
+table.bt td{padding:7px 0; border-bottom:1px dashed rgba(255,255,255,.12); color:#d7d2dd}
+table.bt td:last-child{text-align:right; font-weight:700; color:#fff; font-variant-numeric:tabular-nums}
+table.bt tr.total td{border-bottom:0; padding-top:10px; color:#fff; font-weight:800}
+table.bt tr.total td:last-child{color:#ffd2c8}
+
+/* kpi grid */
+.kpis{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.kpi{background:var(--a-soft); border-radius:14px; padding:12px}
+.kpi .k{font-size:11.5px; font-weight:700; color:var(--ink3)}
+.kpi .v{font-size:18px; font-weight:800; letter-spacing:-.03em; color:var(--a); margin-top:2px; font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px; font-weight:700; color:var(--ink2)}
+.kpi.dark{background:#f4f5f9}
+.kpi.dark .v{color:var(--ink)}
+
+/* recommendations */
+.recs{display:grid; gap:10px; margin-top:2px}
+.rec{border:1.5px solid var(--line); border-radius:16px; padding:14px; background:#fcfcfe; position:relative}
+.rec.best{border-color:#ffc3b8; background:#fff8f6}
+.rec .rh{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:var(--ink2)}
+.rec .rh em{font-style:normal; font-weight:700; color:var(--ink3); margin-left:auto; font-size:11px}
+.rec .price{font-size:24px; font-weight:800; letter-spacing:-.04em; margin-top:4px}
+.rec .price small{font-size:12.5px; font-weight:700; color:var(--ink3); margin-left:4px; letter-spacing:0}
+.rec .m{font-size:12.5px; color:var(--ink2); margin-top:5px; line-height:1.5}
+.rec .m b{color:var(--ink); font-weight:800}
+.rec .m .neg{color:var(--bad); font-weight:800}
+.rec .apply{
+  margin-top:10px; width:100%; border:0; border-radius:11px; padding:10px;
+  font:inherit; font-size:13px; font-weight:800; cursor:pointer;
+  background:var(--a); color:#fff;
+}
+.rec .apply.ghost{background:#fff; color:var(--a); border:1.5px solid #ffd0c7}
+
+/* actions + history */
+.actions{display:grid; grid-template-columns:1.2fr 1fr; gap:10px; margin-top:14px}
+.btn{
+  border:0; border-radius:14px; padding:14px; font:inherit; font-size:14px; font-weight:800;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+}
+.btn.primary{background:var(--ink); color:#fff}
+.btn.soft{background:#fff; color:var(--ink); border:1.5px solid var(--line)}
+.btn.primary.done{background:var(--ok)}
+.hist{margin-top:14px; display:grid; gap:8px}
+.hitem{
+  display:flex; align-items:center; gap:10px; text-align:left; width:100%;
+  background:#fff; border:1px solid var(--line); border-radius:13px; padding:11px 12px;
+  font:inherit; cursor:pointer;
+}
+.hitem .hn{font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1}
+.hitem .hp{font-size:12.5px; color:var(--ink3); font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+.empty{font-size:12.5px; color:var(--ink3); padding:6px 0}
+.clear{background:none; border:0; color:var(--ink3); font:inherit; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; padding:4px}
+
+.foot{margin-top:22px; font-size:11.5px; color:var(--ink3); text-align:center; line-height:1.6}
+.foot a{color:var(--ink2); font-weight:700; text-decoration:none}
+.toast{
+  position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+  background:#1b1b21; color:#fff; font-size:13px; font-weight:700; padding:11px 18px; border-radius:999px;
+  opacity:0; pointer-events:none; transition:.22s; z-index:60; box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+@media (min-width:560px){
+  .recs{grid-template-columns:1fr 1fr 1fr}
+  .rec .apply{font-size:12px; padding:9px 6px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="../">← 아레나</a>
+  <div class="spacer"></div>
+  <span class="team-pill">🔥 A팀</span>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>공구 마진·최저가 판독기</h1>
+    <p>공급가·배송비·수수료만 넣으면 <b>개당 순수익</b>과 <b>추천 공구가 3안</b>이 바로 나와요. 값은 이 기기 안에서만 계산되고 어디에도 저장되지 않습니다.</p>
+  </div>
+
+  <!-- 1. 입력 -->
+  <section class="card">
+    <h2><span class="num">1</span>상품·비용 넣기</h2>
+
+    <div class="field">
+      <label for="pname">상품명 <span class="unit">· 계산 내역에 표시돼요</span></label>
+      <input class="input" id="pname" type="text" placeholder="예) 제주 감귤 5kg" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="supply">공급가 <span class="unit">(원 / 개)</span></label>
+      <input class="input" id="supply" type="text" inputmode="numeric" placeholder="8,000">
+    </div>
+
+    <div class="field">
+      <label>배송비 방식</label>
+      <div class="seg" id="shipSeg">
+        <button type="button" data-mode="unit" class="on">개별배송</button>
+        <button type="button" data-mode="carton">카톤(박스)배송</button>
+      </div>
+    </div>
+
+    <div id="shipUnitWrap">
+      <div class="field">
+        <label for="shipUnit">택배비 <span class="unit">(1건당 · 개당으로 계산)</span></label>
+        <input class="input" id="shipUnit" type="text" inputmode="numeric" placeholder="2,500">
+      </div>
+    </div>
+
+    <div id="shipCartonWrap" style="display:none">
+      <div class="row2">
+        <div class="field">
+          <label for="shipCarton">박스 배송비 <span class="unit">(원)</span></label>
+          <input class="input" id="shipCarton" type="text" inputmode="numeric" placeholder="3,000">
+        </div>
+        <div class="field">
+          <label for="cartonQty">박스당 수량 <span class="unit">(개)</span></label>
+          <input class="input" id="cartonQty" type="text" inputmode="numeric" placeholder="10">
+        </div>
+      </div>
+      <p class="hint">개당 배송비 = 박스 배송비 ÷ 박스당 수량</p>
+    </div>
+
+    <div class="field">
+      <label for="pack">포장·사은품비 <span class="unit">(원 / 개)</span></label>
+      <input class="input" id="pack" type="text" inputmode="numeric" placeholder="500">
+    </div>
+
+    <div class="field">
+      <label for="feePreset">결제수수료</label>
+      <select class="input" id="feePreset">
+        <option value="3.5">블로그페이 3.5%</option>
+        <option value="5.6">스마트스토어 5.6%</option>
+        <option value="10.8">쿠팡 10.8%</option>
+        <option value="custom">직접 입력</option>
+        <option value="0">수수료 없음 (현금·계좌이체)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="feeRate">적용 요율 <span class="unit">(%)</span></label>
+      <input class="input" id="feeRate" type="number" inputmode="decimal" step="0.1" min="0" max="60" value="3.5">
+      <p class="preset-note">프리셋은 참고 기본값이에요. 실제 계약 요율·카테고리별 요율로 꼭 바꿔 주세요.</p>
+    </div>
+
+    <div class="field">
+      <label for="price">판매가 <span class="unit">(공구가 · 원)</span></label>
+      <input class="input" id="price" type="text" inputmode="numeric" placeholder="15,900">
+    </div>
+
+    <div class="field">
+      <label for="marketLow">시중 최저가 <span class="unit">(원 · 모르면 비워두세요)</span></label>
+      <input class="input" id="marketLow" type="text" inputmode="numeric" placeholder="19,900">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="targetMargin">목표 마진율 <span class="unit">(%)</span></label>
+        <input class="input" id="targetMargin" type="number" inputmode="decimal" step="1" min="0" max="80" value="25">
+      </div>
+      <div class="field">
+        <label for="targetProfit">목표 순수익 <span class="unit">(원 총액)</span></label>
+        <input class="input" id="targetProfit" type="text" inputmode="numeric" value="300,000">
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 결과 -->
+  <section class="card result" id="resultCard">
+    <div class="rlabel">개당 순수익</div>
+    <div class="big">
+      <b id="netBig">—</b><span>원</span>
+      <span class="pill" id="gradePill">입력 대기</span>
+    </div>
+    <div class="sub">
+      <span>마진율 <b id="marginBig">—%</b></span>
+      <span>개당 원가 <b id="costBig">—원</b></span>
+    </div>
+    <div class="warnline" id="warnLine" style="display:none"></div>
+
+    <table class="bt" id="bTable">
+      <tbody>
+        <tr><td>공급가</td><td id="bSupply">—</td></tr>
+        <tr><td>배송비 (개당)</td><td id="bShip">—</td></tr>
+        <tr><td>포장·사은품비</td><td id="bPack">—</td></tr>
+        <tr><td>결제수수료</td><td id="bFee">—</td></tr>
+        <tr class="total"><td>총 원가</td><td id="bCost">—</td></tr>
+        <tr class="total"><td>판매가 − 총 원가</td><td id="bNet">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. 목표·최저가 -->
+  <section class="card">
+    <h2><span class="num">2</span>목표 달성 &amp; 최저가 대비</h2>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k">목표 순수익 달성 판매량</div>
+        <div class="v" id="qtyBig">—<small>개</small></div>
+      </div>
+      <div class="kpi dark">
+        <div class="k">그때 총 순수익</div>
+        <div class="v" id="totalBig">—<small>원</small></div>
+      </div>
+      <div class="kpi dark">
+        <div class="k">최저가 대비 할인액</div>
+        <div class="v" id="discBig">—<small>원</small></div>
+      </div>
+      <div class="kpi">
+        <div class="k">할인율</div>
+        <div class="v" id="discRateBig">—<small>%</small></div>
+      </div>
+    </div>
+    <p class="hint" id="qtyHint">목표 순수익과 판매가를 넣으면 몇 개를 팔아야 하는지 계산해 드려요.</p>
+  </section>
+
+  <!-- 4. 추천 3안 -->
+  <section class="card">
+    <h2><span class="num">3</span>추천 공구가 3안</h2>
+    <div class="recs" id="recs"></div>
+    <p class="hint">미끼 특가 = 마진 10%만 남기는 물량 확보용 · 표준 = 목표 마진율 반영 · 세트 = 2개 묶음에 배송 1회, 표준가 합계에서 7% 할인.</p>
+  </section>
+
+  <!-- 5. 복사·저장 -->
+  <section class="card">
+    <h2><span class="num">4</span>복사해서 바로 쓰기</h2>
+    <div class="actions">
+      <button class="btn primary" id="copyBtn">📋 계산 결과 복사</button>
+      <button class="btn soft" id="saveBtn">💾 내역에 저장</button>
+    </div>
+    <div class="hist" id="histWrap"></div>
+    <p class="hint" id="histHint">최근 계산은 이 브라우저에 5건까지 저장돼요.</p>
+  </section>
+
+  <p class="foot">
+    🔥 A팀 · 공구 마진·최저가 판독기 v1<br>
+    <a href="../">⚔️ 아레나로 돌아가기</a> · <a href="../copy/">⚡ B팀 도구도 써보기</a>
+  </p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var LS_FORM = 'sa_margin_form_v1';
+  var LS_HIST = 'sa_margin_history_v1';
+  var state = { shipMode: 'unit' };
+
+  function won(n){
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    var neg = n < 0;
+    var v = Math.round(Math.abs(n)).toLocaleString('ko-KR');
+    return (neg ? '−' : '') + v;
+  }
+  function readNum(el){
+    var v = (el.value || '').replace(/[^0-9.]/g, '');
+    var n = parseFloat(v);
+    return isFinite(n) ? n : 0;
+  }
+  function fmtInput(el){
+    var digits = (el.value || '').replace(/[^0-9]/g, '');
+    if (!digits) { el.value = ''; return; }
+    el.value = Number(digits).toLocaleString('ko-KR');
+  }
+  function nicePrice(v){
+    if (!isFinite(v) || v <= 0) return 0;
+    if (v < 10000) return Math.ceil(v / 100) * 100;
+    return Math.ceil((v + 100) / 1000) * 1000 - 100;
+  }
+  function shipPerUnit(){
+    if (state.shipMode === 'unit') return readNum($('shipUnit'));
+    var q = readNum($('cartonQty'));
+    if (q <= 0) return 0;
+    return readNum($('shipCarton')) / q;
+  }
+
+  function model(){
+    var supply = readNum($('supply'));
+    var pack = readNum($('pack'));
+    var rate = readNum($('feeRate'));
+    var price = readNum($('price'));
+    var low = readNum($('marketLow'));
+    var tMargin = readNum($('targetMargin'));
+    var tProfit = readNum($('targetProfit'));
+    var ship = shipPerUnit();
+    var unitCost = supply + ship + pack;
+    var fee = price * rate / 100;
+    var net = price - unitCost - fee;
+    var margin = price > 0 ? (net / price) * 100 : 0;
+    var qty = (net > 0 && tProfit > 0) ? Math.ceil(tProfit / net) : null;
+    var disc = (low > 0 && price > 0) ? low - price : null;
+    var discRate = (disc !== null && low > 0) ? (disc / low) * 100 : null;
+    return {
+      supply: supply, ship: ship, pack: pack, rate: rate, price: price, low: low,
+      tMargin: tMargin, tProfit: tProfit, unitCost: unitCost, fee: fee, net: net,
+      margin: margin, qty: qty, disc: disc, discRate: discRate
+    };
+  }
+
+  function recFor(targetMarginPct, m){
+    var denom = 1 - m.rate / 100 - targetMarginPct / 100;
+    if (denom <= 0.02) return null;
+    return nicePrice(m.unitCost / denom);
+  }
+  function netAt(price, cost, rate){
+    var fee = price * rate / 100;
+    return { net: price - cost - fee, margin: price > 0 ? ((price - cost - fee) / price) * 100 : 0 };
+  }
+
+  function renderRecs(m){
+    var box = $('recs');
+    var list = [];
+
+    var baitMargin = 10;
+    var baitPrice = recFor(baitMargin, m);
+    if (baitPrice) {
+      var b = netAt(baitPrice, m.unitCost, m.rate);
+      list.push({ key:'bait', name:'🎣 미끼 특가', note:'마진 10%', price:baitPrice, net:b.net, margin:b.margin, set:false });
+    }
+
+    var stdPrice = recFor(Math.max(0, m.tMargin), m);
+    if (!stdPrice) stdPrice = recFor(15, m);
+    if (stdPrice) {
+      var s = netAt(stdPrice, m.unitCost, m.rate);
+      list.push({ key:'std', name:'🥇 표준', note:'목표 마진 ' + (isFinite(m.tMargin) ? m.tMargin : 0) + '%', price:stdPrice, net:s.net, margin:s.margin, set:false });
+    }
+
+    if (stdPrice) {
+      var setPrice = nicePrice(stdPrice * 2 * 0.93);
+      var setCost = m.supply * 2 + m.ship + m.pack * 2;
+      var st = netAt(setPrice, setCost, m.rate);
+      list.push({ key:'set', name:'📦 세트 (2개)', note:'배송 1회 · 7% 할인', price:setPrice, net:st.net, margin:st.margin, set:true });
+    }
+
+    if (!list.length) {
+      box.innerHTML = '<p class="empty">공급가와 배송비를 먼저 넣어 주세요. 수수료율이 너무 높으면 추천가를 계산할 수 없어요.</p>';
+      return;
+    }
+
+    var html = '';
+    list.forEach(function(r){
+      var isApplied = Math.round(m.price) === Math.round(r.price);
+      var discLine = '';
+      if (m.low > 0) {
+        var d = m.low - r.price;
+        var dr = (d / m.low) * 100;
+        discLine = '<div class="m">최저가 ' + won(m.low) + '원 대비 <b>' + won(d) + '원(' + dr.toFixed(1) + '%)</b> 저렴</div>';
+      }
+      html += '<div class="rec' + (r.key === 'std' ? ' best' : '') + '">'
+        + '<div class="rh">' + r.name + '<em>' + r.note + '</em></div>'
+        + '<div class="price">' + won(r.price) + '<small>원' + (r.set ? ' / 2개' : '') + '</small></div>'
+        + '<div class="m">' + (r.set ? '세트' : '개당') + ' 순수익 <b>' + won(r.net) + '원</b> · 마진 <b>' + r.margin.toFixed(1) + '%</b></div>'
+        + discLine
+        + '<button class="apply' + (isApplied ? '' : ' ghost') + '" data-apply="' + r.price + '">'
+        + (isApplied ? '✓ 적용됨' : '이 가격 적용') + '</button>'
+        + '</div>';
+    });
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-apply]'), function(btn){
+      btn.addEventListener('click', function(){
+        var p = Number(btn.getAttribute('data-apply'));
+        var el = $('price');
+        el.value = p.toLocaleString('ko-KR');
+        calc();
+        toast('판매가를 ' + won(p) + '원으로 바꿨어요');
+        $('resultCard').scrollIntoView({ behavior:'smooth', block:'center' });
+      });
+    });
+  }
+
+  function calc(){
+    var m = model();
+    var hasInput = m.supply > 0 || m.price > 0;
+
+    $('netBig').textContent = hasInput && m.price > 0 ? won(m.net) : '—';
+    $('marginBig').textContent = hasInput && m.price > 0 ? m.margin.toFixed(1) + '%' : '—';
+    $('costBig').textContent = hasInput ? won(m.unitCost) + '원' : '—';
+    $('bSupply').textContent = won(m.supply) + '원';
+    $('bShip').textContent = won(m.ship) + '원';
+    $('bPack').textContent = won(m.pack) + '원';
+    $('bFee').textContent = won(m.fee) + '원 (' + m.rate + '%)';
+    $('bCost').textContent = won(m.unitCost) + '원';
+    $('bNet').textContent = won(m.net) + '원';
+
+    var pill = $('gradePill');
+    pill.className = 'pill';
+    if (!hasInput || m.price <= 0) { pill.textContent = '입력 대기'; }
+    else if (m.net <= 0) { pill.textContent = '손해 구간'; pill.className = 'pill bad'; }
+    else if (m.margin < 10) { pill.textContent = '마진 낮음'; pill.className = 'pill warn'; }
+    else if (m.margin < 20) { pill.textContent = '무난'; pill.className = 'pill'; }
+    else { pill.textContent = '좋아요'; pill.className = 'pill ok'; }
+
+    var warn = $('warnLine');
+    if (m.price > 0 && m.net <= 0) {
+      warn.style.display = 'block';
+      warn.textContent = '이 가격이면 개당 ' + won(Math.abs(m.net)) + '원 손해예요. 배송비·수수료를 다시 확인해 보세요.';
+    } else if (m.price > 0 && m.margin < 5) {
+      warn.style.display = 'block';
+      warn.textContent = '마진이 5% 아래예요. 반품·교환 한 건만 나도 손해가 날 수 있는 구간이에요.';
+    } else {
+      warn.style.display = 'none';
+    }
+
+    $('qtyBig').innerHTML = (m.qty ? won(m.qty) : '—') + '<small>개</small>';
+    $('totalBig').innerHTML = (m.qty ? won(m.qty * m.net) : '—') + '<small>원</small>';
+    $('discBig').innerHTML = (m.disc !== null ? won(m.disc) : '—') + '<small>원</small>';
+    $('discRateBig').innerHTML = (m.discRate !== null ? m.discRate.toFixed(1) : '—') + '<small>%</small>';
+
+    var qh = $('qtyHint');
+    if (m.qty) {
+      qh.textContent = '개당 ' + won(m.net) + '원 × ' + m.qty + '개 = ' + won(m.qty * m.net) + '원. 목표 ' + won(m.tProfit) + '원을 넘기는 최소 수량이에요.';
+    } else if (m.price > 0) {
+      qh.textContent = '순수익이 0원 이하라 목표 달성 판매량을 계산할 수 없어요.';
+    } else {
+      qh.textContent = '목표 순수익과 판매가를 넣으면 몇 개를 팔아야 하는지 계산해 드려요.';
+    }
+
+    renderRecs(m);
+    saveForm();
+  }
+
+  function resultText(){
+    var m = model();
+    var name = ($('pname').value || '').trim() || '공구 상품';
+    var lines = [];
+    lines.push('🧮 ' + name + ' 마진 판독');
+    lines.push('공급 ' + won(m.supply) + ' + 배송 ' + won(m.ship) + ' + 포장 ' + won(m.pack) + ' = 원가 ' + won(m.unitCost) + '원');
+    lines.push('판매가 ' + won(m.price) + '원 · 수수료 ' + m.rate + '%(' + won(m.fee) + '원)');
+    lines.push('→ 개당 순수익 ' + won(m.net) + '원 (마진 ' + m.margin.toFixed(1) + '%)');
+    if (m.qty) lines.push('→ 목표 ' + won(m.tProfit) + '원 달성: ' + m.qty + '개');
+    if (m.disc !== null) lines.push('→ 최저가 ' + won(m.low) + '원 대비 ' + won(m.disc) + '원(' + m.discRate.toFixed(1) + '%) 저렴');
+    var recommend = [];
+    var bait = recFor(10, m); var std = recFor(Math.max(0, m.tMargin), m);
+    if (bait) recommend.push('미끼 ' + won(bait));
+    if (std) recommend.push('표준 ' + won(std));
+    if (std) recommend.push('세트(2개) ' + won(nicePrice(std * 2 * 0.93)));
+    if (recommend.length) lines.push('추천: ' + recommend.join(' / '));
+    lines.push('— 셀러 아레나 A팀 판독기');
+    return lines.join('\n');
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); resolve(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  // ---- history ----
+  function getHist(){
+    try { return JSON.parse(localStorage.getItem(LS_HIST) || '[]'); } catch (e) { return []; }
+  }
+  function setHist(arr){
+    try { localStorage.setItem(LS_HIST, JSON.stringify(arr.slice(0, 5))); } catch (e) {}
+    renderHist();
+  }
+  function renderHist(){
+    var arr = getHist();
+    var box = $('histWrap');
+    if (!arr.length) {
+      box.innerHTML = '<p class="empty">아직 저장한 계산이 없어요. 위에서 “내역에 저장”을 눌러 보세요.</p>';
+      return;
+    }
+    var html = '';
+    arr.forEach(function(h, i){
+      html += '<button class="hitem" data-i="' + i + '">'
+        + '<span class="hn">' + (h.name || '이름 없는 계산') + '</span>'
+        + '<span class="hp">' + won(h.price) + '원</span>'
+        + '</button>';
+    });
+    html += '<div style="text-align:right"><button class="clear" id="clearHist">전체 지우기</button></div>';
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-i]'), function(b){
+      b.addEventListener('click', function(){
+        var h = getHist()[Number(b.getAttribute('data-i'))];
+        if (h) restore(h);
+      });
+    });
+    var c = $('clearHist');
+    if (c) c.addEventListener('click', function(){ setHist([]); toast('내역을 지웠어요'); });
+  }
+  function saveForm(){
+    var f = {};
+    ['pname','supply','shipUnit','shipCarton','cartonQty','pack','feeRate','price','marketLow','targetMargin','targetProfit'].forEach(function(id){
+      f[id] = $(id).value;
+    });
+    f.shipMode = state.shipMode;
+    f.feePreset = $('feePreset').value;
+    try { localStorage.setItem(LS_FORM, JSON.stringify(f)); } catch (e) {}
+  }
+  function loadForm(){
+    var f = null;
+    try { f = JSON.parse(localStorage.getItem(LS_FORM) || 'null'); } catch (e) {}
+    if (!f) return false;
+    Object.keys(f).forEach(function(k){
+      if (k === 'shipMode') return;
+      if (k === 'feePreset') { return; }
+      var el = $(k); if (el && typeof f[k] === 'string') el.value = f[k];
+    });
+    if (f.feePreset) $('feePreset').value = f.feePreset;
+    if (f.shipMode === 'carton') setShipMode('carton');
+    return true;
+  }
+  function restore(h){
+    if (h.supply !== undefined) $('supply').value = Number(h.supply).toLocaleString('ko-KR');
+    if (h.ship !== undefined) { $('shipUnit').value = Math.round(h.ship).toLocaleString('ko-KR'); setShipMode('unit'); }
+    if (h.pack !== undefined) $('pack').value = Math.round(h.pack).toLocaleString('ko-KR');
+    if (h.rate !== undefined) setFee(h.rate);
+    if (h.price !== undefined) $('price').value = Math.round(h.price).toLocaleString('ko-KR');
+    if (h.low !== undefined) $('marketLow').value = Math.round(h.low).toLocaleString('ko-KR');
+    if (h.tMargin !== undefined) $('targetMargin').value = h.tMargin;
+    if (h.tProfit !== undefined) $('targetProfit').value = Math.round(h.tProfit).toLocaleString('ko-KR');
+    if (h.name) $('pname').value = h.name;
+    calc();
+    toast('저장한 계산을 불러왔어요');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---- ship mode / fee ----
+  function setShipMode(mode){
+    state.shipMode = mode;
+    Array.prototype.forEach.call($('shipSeg').children, function(b){
+      b.classList.toggle('on', b.getAttribute('data-mode') === mode);
+    });
+    $('shipUnitWrap').style.display = mode === 'unit' ? '' : 'none';
+    $('shipCartonWrap').style.display = mode === 'carton' ? '' : 'none';
+  }
+  function setFee(rate){
+    var v = String(rate);
+    var matched = false;
+    Array.prototype.forEach.call($('feePreset').options, function(o){
+      if (o.value !== 'custom' && Number(o.value) === Number(rate)) { $('feePreset').value = o.value; matched = true; }
+    });
+    if (!matched) $('feePreset').value = 'custom';
+    $('feeRate').value = rate;
+  }
+
+  // ---- wire ----
+  ['supply','shipUnit','shipCarton','cartonQty','pack','price','marketLow','targetProfit','pname'].forEach(function(id){
+    var el = $(id);
+    if (id === 'pname') {
+      el.addEventListener('input', function(){ saveForm(); });
+      return;
+    }
+    el.addEventListener('input', function(){
+      if (id !== 'cartonQty') fmtInput(el);
+      calc();
+    });
+  });
+  ['feeRate','targetMargin'].forEach(function(id){
+    $(id).addEventListener('input', calc);
+  });
+
+  Array.prototype.forEach.call($('shipSeg').children, function(b){
+    b.addEventListener('click', function(){ setShipMode(b.getAttribute('data-mode')); calc(); });
+  });
+  $('feePreset').addEventListener('change', function(){
+    var v = $('feePreset').value;
+    if (v === 'custom') { $('feeRate').focus(); return; }
+    $('feeRate').value = v;
+    calc();
+  });
+
+  $('copyBtn').addEventListener('click', function(){
+    var btn = this;
+    if (!readNum($('price'))) { toast('판매가를 먼저 넣어 주세요'); return; }
+    copyText(resultText()).then(function(){
+      btn.classList.add('done'); btn.textContent = '✓ 복사됐어요';
+      toast('계산 결과를 복사했어요');
+      setTimeout(function(){ btn.classList.remove('done'); btn.textContent = '📋 계산 결과 복사'; }, 2200);
+    }).catch(function(){ toast('복사가 안 됐어요. 길게 눌러 직접 복사해 주세요'); });
+  });
+
+  $('saveBtn').addEventListener('click', function(){
+    var m = model();
+    if (!m.price) { toast('판매가를 먼저 넣어 주세요'); return; }
+    var arr = getHist();
+    arr.unshift({
+      name: ($('pname').value || '').trim() || ('공구가 ' + won(m.price) + '원'),
+      supply: m.supply, ship: m.ship, pack: m.pack, rate: m.rate, price: m.price,
+      low: m.low, tMargin: m.tMargin, tProfit: m.tProfit, net: m.net, at: Date.now()
+    });
+    // dedupe identical price+name
+    var seen = {}; arr = arr.filter(function(h){
+      var k = h.name + '|' + Math.round(h.price);
+      if (seen[k]) return false; seen[k] = true; return true;
+    });
+    setHist(arr);
+    toast('최근 계산에 저장했어요');
+  });
+
+  // init
+  loadForm();
+  renderHist();
+  calc();
+
+  // demo fill if completely empty (first visit)
+  if (!readNum($('supply')) && !readNum($('price'))) {
+    $('pname').value = '제주 감귤 5kg';
+    $('supply').value = '8,000';
+    $('shipUnit').value = '2,500';
+    $('pack').value = '500';
+    $('price').value = '15,900';
+    $('marketLow').value = '19,900';
+    calc();
+  }
+})();
+</script>
+</body>
+</html>

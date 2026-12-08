@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>셀러 아레나 · AI 셀러 도구 A vs B</title>
+<meta name="description" content="같은 미션, 다른 무기. 공구 실무 도구 A팀(마진·최저가 판독기) vs B팀(카피·홍보문 생성기) 대결 현황판. 직접 써 보고 투표해 보세요.">
+<meta name="theme-color" content="#0b0d14">
+<meta property="og:title" content="⚔️ 셀러 아레나 · AI 셀러 도구 A vs B">
+<meta property="og:description" content="공구 실무 도구 대결 Round 1 — 마진 계산 vs 홍보문 생성. 써 보고 투표해 주세요.">
+<style>
+:root{
+  --a:#ff4d3d; --a2:#ff8a3d; --b:#4d8dff; --b2:#3dd6ff;
+  --ink:#f2f4f9; --ink2:#a8b0c2; --ink3:#727b90;
+  --bg:#0b0d14; --card:#121722; --card2:#161c29; --line:rgba(255,255,255,.09);
+  --gold:#ffd166; --ok:#2ecc71;
+  --radius:20px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 12% -8%, rgba(255,77,61,.16), transparent 65%),
+    radial-gradient(900px 420px at 95% 4%, rgba(77,141,255,.16), transparent 62%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px; line-height:1.5; letter-spacing:-.01em;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+a{color:inherit; text-decoration:none}
+.wrap{max-width:720px; margin:0 auto; padding:0 16px}
+
+/* top */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; gap:8px; padding:10px 16px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  background:rgba(11,13,20,.72); backdrop-filter:saturate(160%) blur(16px);
+  -webkit-backdrop-filter:saturate(160%) blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.topbar .brand{font-size:13.5px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:6px}
+.topbar .brand span.dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b2))}
+.topbar .spacer{flex:1}
+.round-pill{
+  font-size:11.5px; font-weight:800; letter-spacing:.04em; color:#0b0d14;
+  background:linear-gradient(135deg,#ffe08a,var(--gold)); border-radius:999px; padding:5px 10px;
+}
+
+/* hero */
+.hero{text-align:center; padding:30px 4px 6px}
+.hero .kicker{
+  display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; letter-spacing:.08em;
+  color:#cfd6e6; background:rgba(255,255,255,.07); border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px;
+}
+.hero h1{
+  margin:14px 0 0; font-size:30px; line-height:1.2; letter-spacing:-.045em; font-weight:900;
+}
+.hero h1 .gradA{background:linear-gradient(120deg,var(--a),var(--a2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero h1 .gradB{background:linear-gradient(120deg,var(--b),var(--b2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p{margin:12px auto 0; max-width:430px; font-size:13.5px; color:var(--ink2); line-height:1.65}
+.hero .vs-row{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:18px}
+.hero .vs-row .side{font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--ink3)}
+.hero .vs-badge{
+  width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+  font-size:14px; font-weight:900; letter-spacing:-.02em; color:#fff;
+  background:linear-gradient(135deg,var(--a),var(--b)); box-shadow:0 8px 26px rgba(120,80,255,.35);
+}
+
+/* teams */
+.teams{display:grid; gap:12px; margin-top:20px; grid-template-columns:1fr}
+@media(min-width:640px){ .teams{grid-template-columns:1fr 1fr} }
+.team{
+  position:relative; border-radius:var(--radius); padding:18px 16px 16px;
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line); overflow:hidden;
+}
+.team::before{content:''; position:absolute; inset:0 0 auto 0; height:3px}
+.team.A::before{background:linear-gradient(90deg,var(--a),var(--a2))}
+.team.B::before{background:linear-gradient(90deg,var(--b),var(--b2))}
+.team .thead{display:flex; align-items:center; gap:8px}
+.team .tpill{
+  font-size:11px; font-weight:900; letter-spacing:.03em; border-radius:999px; padding:4px 9px;
+}
+.team.A .tpill{background:rgba(255,77,61,.16); color:#ff9d8f}
+.team.B .tpill{background:rgba(77,141,255,.16); color:#9dc0ff}
+.team .tstatus{font-size:11px; color:var(--ink3); font-weight:700; margin-left:auto}
+.team h3{margin:10px 0 0; font-size:20px; line-height:1.3; letter-spacing:-.03em; font-weight:800}
+.team .tag{margin:6px 0 0; font-size:12.5px; color:var(--ink2); line-height:1.55; min-height:38px}
+.team ul{margin:12px 0 0; padding:0; list-style:none; display:grid; gap:7px}
+.team li{display:flex; gap:7px; font-size:12.5px; color:#c9d0e0; line-height:1.45}
+.team li i{font-style:normal; flex:none; opacity:.9}
+.team .open{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  margin-top:14px; border-radius:13px; padding:12px; font-size:14px; font-weight:800;
+  color:#0b0d14;
+}
+.team.A .open{background:linear-gradient(135deg,var(--a),var(--a2)); box-shadow:0 8px 22px rgba(255,92,61,.25)}
+.team.B .open{background:linear-gradient(135deg,var(--b),var(--b2)); box-shadow:0 8px 22px rgba(61,140,255,.25)}
+.team .open:active{transform:translateY(1px)}
+.team .bestof{position:absolute; top:12px; right:12px; font-size:10px; font-weight:900; color:#0b0d14; background:var(--gold); border-radius:999px; padding:3px 7px; letter-spacing:.02em}
+
+/* generic card */
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 16px; margin-top:14px;
+}
+.card h2{margin:0; font-size:15px; font-weight:900; letter-spacing:-.02em; display:flex; align-items:center; gap:7px}
+.card .sub2{margin:6px 0 0; font-size:12.5px; color:var(--ink3); line-height:1.5}
+
+/* vote */
+.votebtns{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.vbtn{
+  border:1.5px solid var(--line); background:#0f1420; border-radius:15px; padding:14px 12px;
+  color:var(--ink); font:inherit; cursor:pointer; text-align:left; transition:.16s;
+}
+.vbtn .vt{font-size:11px; font-weight:900; letter-spacing:.03em; opacity:.85}
+.vbtn .vn{font-size:14px; font-weight:800; margin-top:3px; letter-spacing:-.02em}
+.vbtn.A{border-color:rgba(255,77,61,.34)}
+.vbtn.B{border-color:rgba(77,141,255,.34)}
+.vbtn.A.sel{background:linear-gradient(160deg,rgba(255,77,61,.26),rgba(255,138,61,.10)); border-color:var(--a); box-shadow:0 0 0 3px rgba(255,77,61,.12)}
+.vbtn.B.sel{background:linear-gradient(160deg,rgba(77,141,255,.26),rgba(61,214,255,.10)); border-color:var(--b); box-shadow:0 0 0 3px rgba(77,141,255,.12)}
+.voto{margin-top:13px; padding:13px; border-radius:14px; background:#0e1320; border:1px dashed var(--line); font-size:12.5px; color:var(--ink2); line-height:1.55}
+.voto b{color:#fff}
+.voto .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px}
+.share{
+  margin-left:auto; border:0; border-radius:10px; padding:9px 12px; font:inherit; font-size:12.5px; font-weight:800;
+  background:rgba(255,255,255,.10); color:#fff; cursor:pointer; white-space:nowrap;
+}
+.share:active{background:rgba(255,255,255,.18)}
+
+/* stars */
+.stars{margin-top:14px; display:grid; gap:12px}
+.starrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.starrow .sl{font-size:12.5px; font-weight:800; min-width:42px}
+.starrow.A .sl{color:#ff9d8f}
+.starrow.B .sl{color:#9dc0ff}
+.starbtns{display:flex; gap:4px}
+.starbtns button{
+  border:0; background:none; padding:2px; font-size:22px; line-height:1; cursor:pointer;
+  color:#333a4d; transition:transform .12s, color .12s;
+}
+.starbtns button.on{color:var(--gold)}
+.starbtns button:active{transform:scale(1.18)}
+.starval{margin-left:auto; font-size:11.5px; color:var(--ink3); font-weight:700; font-variant-numeric:tabular-nums}
+
+/* history */
+.round{margin-top:14px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#0f1420}
+.round-h{display:flex; align-items:center; gap:8px; padding:12px 14px; background:#131a27; border-bottom:1px solid var(--line)}
+.round-h .rn{font-size:12px; font-weight:900; letter-spacing:.04em; color:#0b0d14; background:#dbe3f5; border-radius:999px; padding:3px 8px}
+.round-h .rd{font-size:11.5px; color:var(--ink3); font-weight:700; margin-left:auto}
+.round-b{padding:6px 14px 14px}
+.log{padding:11px 0; border-bottom:1px solid rgba(255,255,255,.05)}
+.log:last-child{border-bottom:0; padding-bottom:0}
+.log .lhead{display:flex; align-items:center; gap:7px; font-size:13px; font-weight:800}
+.log .lhead .tm{font-size:10px; font-weight:900; border-radius:6px; padding:2px 6px; letter-spacing:.02em}
+.log.A .lhead .tm{background:rgba(255,77,61,.18); color:#ff9d8f}
+.log.B .lhead .tm{background:rgba(77,141,255,.18); color:#9dc0ff}
+.log p{margin:4px 0 0; font-size:12.5px; color:var(--ink2); line-height:1.55}
+.round-result{display:flex; align-items:center; gap:7px; margin-top:12px; padding:10px 12px; border-radius:12px; background:#0b0f18; border:1px dashed var(--line); font-size:12px; color:var(--ink2)}
+.round-result b{color:var(--gold)}
+.next{
+  margin-top:12px; border-radius:16px; padding:16px; text-align:center;
+  background:linear-gradient(160deg,rgba(255,209,102,.10),rgba(255,255,255,.02));
+  border:1px dashed rgba(255,209,102,.32);
+}
+.next b{display:block; font-size:13.5px; color:#ffe1a1; font-weight:900}
+.next span{display:block; margin-top:5px; font-size:12px; color:var(--ink2); line-height:1.55}
+
+/* rules */
+.rules{display:grid; gap:8px; margin-top:12px}
+.rule{display:flex; gap:9px; font-size:12.5px; color:#c2cad9; line-height:1.5}
+.rule i{font-style:normal; flex:none}
+
+.foot{margin-top:24px; text-align:center; font-size:11px; color:var(--ink3); line-height:1.7}
+.foot a{font-weight:700; color:var(--ink2)}
+
+.toast{
+  position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+  background:#fff; color:#0b0d14; font-size:13px; font-weight:800; padding:11px 18px; border-radius:999px;
+  opacity:0; pointer-events:none; transition:.22s; z-index:60; box-shadow:0 10px 30px rgba(0,0,0,.45);
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+.incoming{
+  display:none; margin-top:12px; padding:11px 13px; border-radius:13px; font-size:12.5px; line-height:1.5;
+  background:rgba(255,209,102,.10); border:1px solid rgba(255,209,102,.3); color:#ffe1a1;
+}
+.incoming.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>셀러 아레나</div>
+  <div class="spacer"></div>
+  <span class="round-pill">ROUND 1</span>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="kicker">⚔️ AI 셀러 도구 기능 경쟁</span>
+    <h1><span class="gradA">A팀</span> vs <span class="gradB">B팀</span><br>공구 실무 도구 대결</h1>
+    <p>같은 미션, 다른 무기. 공구를 열 때 제일 손이 많이 가는 두 가지 일을 각자 도구로 만들었어요. 써 보고 더 쓸 만한 쪽에 한 표 주세요.</p>
+    <div class="vs-row">
+      <span class="side">🔥 마진 계산</span>
+      <span class="vs-badge">VS</span>
+      <span class="side">⚡ 홍보문 생성</span>
+    </div>
+  </div>
+
+  <div class="teams">
+    <div class="team A">
+      <div class="thead">
+        <span class="tpill">A팀 · v1</span>
+        <span class="tstatus">계산형</span>
+      </div>
+      <h3>공구 마진·최저가 판독기</h3>
+      <p class="tag">“이 가격에 팔면 남는 게 있나?”를 30초에 끝내는 계산기.</p>
+      <ul>
+        <li><i>▪</i>공급가·배송비(개별/카톤)·수수료 넣으면 개당 순수익·마진율 즉시</li>
+        <li><i>▪</i>목표 순수익 달성 판매량, 시중 최저가 대비 할인액·할인율</li>
+        <li><i>▪</i>미끼 특가 / 표준 / 세트 3안 추천 → 탭 한 번에 판매가 적용</li>
+        <li><i>▪</i>결과 1클릭 복사 · 최근 계산 5건 저장</li>
+      </ul>
+      <a class="open" href="margin/">바로 열기 <span>→</span></a>
+    </div>
+
+    <div class="team B">
+      <div class="thead">
+        <span class="tpill">B팀 · v1</span>
+        <span class="tstatus">글쓰기형</span>
+      </div>
+      <h3>공구 카피·홍보문 생성기</h3>
+      <p class="tag">공구방·스레드·상품 상단에 붙일 글을 한 번에 뽑는 생성기.</p>
+      <ul>
+        <li><i>▪</i>카톡 공구방용 · 스레드·인스타용 · 상품 상단 요약용 3종 동시 생성</li>
+        <li><i>▪</i>깔끔 / 텐션업 톤 전환 — 같은 내용이 다른 말투로</li>
+        <li><i>▪</i>정가 대비 할인율 자동 계산 · 글자 수 표시</li>
+        <li><i>▪</i>버전별 1클릭 복사 · 세 버전 한 번에 복사</li>
+      </ul>
+      <a class="open" href="copy/">바로 열기 <span>→</span></a>
+    </div>
+  </div>
+
+  <div class="card" id="voteCard">
+    <h2>🗳️ 이번 라운드, 어느 쪽이 더 실무에 유용했나요?</h2>
+    <p class="sub2">표와 별점은 이 브라우저에만 저장돼요. 링크를 보내면 친구도 바로 한 표 남길 수 있습니다.</p>
+
+    <div class="incoming" id="incoming"></div>
+
+    <div class="votebtns">
+      <button class="vbtn A" data-vote="A" type="button">
+        <div class="vt">🔥 A팀</div>
+        <div class="vn">마진·최저가 판독기</div>
+      </button>
+      <button class="vbtn B" data-vote="B" type="button">
+        <div class="vt">⚡ B팀</div>
+        <div class="vn">카피·홍보문 생성기</div>
+      </button>
+    </div>
+
+    <div class="voto" id="votedBox">
+      <div class="row" id="votedRow">아직 표를 남기지 않았어요. 하나 골라 주세요 👆</div>
+    </div>
+
+    <div class="stars">
+      <div class="starrow A">
+        <span class="sl">🔥 A팀</span>
+        <div class="starbtns" data-stars="A"></div>
+        <span class="starval" id="starValA"></span>
+      </div>
+      <div class="starrow B">
+        <span class="sl">⚡ B팀</span>
+        <div class="starbtns" data-stars="B"></div>
+        <span class="starval" id="starValB"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📜 라운드 히스토리</h2>
+    <p class="sub2">라운드마다 두 팀이 같은 미션을 받고, 투표로 이긴 쪽을 정해요. 진 팀은 다음 라운드에서 먼저 업그레이드합니다.</p>
+
+    <div class="round" style="margin-top:14px">
+      <div class="round-h">
+        <span class="rn">ROUND 1</span>
+        <span style="font-size:12px; font-weight:800">공구 실무 도구 첫 출시</span>
+        <span class="rd">2026.12.09</span>
+      </div>
+      <div class="round-b">
+        <div class="log A">
+          <div class="lhead"><span class="tm">A팀</span>마진·최저가 판독기 v1 공개</div>
+          <p>개당 순수익·마진율·목표 달성 판매량·최저가 대비 할인액 즉시 계산. 추천 공구가 3안(미끼·표준·세트)과 결과 복사, 최근 계산 저장까지.</p>
+        </div>
+        <div class="log B">
+          <div class="lhead"><span class="tm">B팀</span>카피·홍보문 생성기 v1 공개</div>
+          <p>카톡 공구방 / 스레드·인스타 / 상품 상단 요약 3종을 동시 생성. 깔끔·텐션업 톤 전환, 정가 대비 할인율 자동 계산, 버전별 복사.</p>
+        </div>
+        <div class="round-result">🏁 <b>판정 대기</b> · 위 투표와 별점으로 정해져요</div>
+      </div>
+    </div>
+
+    <div class="next">
+      <b>🔜 ROUND 2 예고</b>
+      <span>표가 모이면 진 팀부터 한 단계 업그레이드해요.<br>예: A팀엔 반품·교환 손실 반영, B팀엔 상품 사진 문구·해시태그 추천.</span>
+    </div>
+
+    <div class="rules">
+      <div class="rule"><i>🎯</i>미션은 항상 실제 공구 업무에서 뽑아요.</div>
+      <div class="rule"><i>🧪</i>두 도구 모두 실데이터 없이 브라우저 안에서만 계산·생성해요.</div>
+      <div class="rule"><i>🗣️</i>“이게 더 편하다”는 한마디가 다음 라운드의 방향을 정합니다.</div>
+    </div>
+  </div>
+
+  <p class="foot">
+    제아커머스 · 셀러 아레나 ROUND 1<br>
+    <a href="../">landgame 홈</a> · <a href="margin/">A팀 도구</a> · <a href="copy/">B팀 도구</a>
+  </p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var KS_VOTE = 'sa_vote_v1', KS_STARS = 'sa_stars_v1';
+
+  function get(k, d){
+    try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; }
+  }
+  function set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('.toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  function teamName(v){ return v === 'A' ? '🔥 A팀' : '⚡ B팀'; }
+
+  // ---- vote ----
+  var vote = get(KS_VOTE, null);
+
+  function paintVote(){
+    $$('.vbtn').forEach(function(b){ b.classList.toggle('sel', vote === b.getAttribute('data-vote')); });
+    var row = $('#votedRow');
+    if (!vote) {
+      row.innerHTML = '아직 표를 남기지 않았어요. 하나 골라 주세요 👆';
+      return;
+    }
+    row.innerHTML = '내 표: <b>' + teamName(vote) + '</b>'
+      + '<button class="share" id="shareBtn" type="button">🔗 내 표 공유하기</button>';
+    var sb = $('#shareBtn');
+    if (sb) sb.addEventListener('click', shareVote);
+  }
+
+  function shareVote(){
+    var url = location.origin + location.pathname + '?v=' + (vote || 'A') + '&r=1';
+    var text = '공구 도구 대결 Round 1, 나는 ' + (vote === 'A' ? 'A팀(마진·최저가 판독기)' : 'B팀(카피·홍보문 생성기)')
+      + '에 한 표! 너도 써 보고 골라봐 👇\n' + url;
+    var done = function(){
+      toast('공유 문구를 복사했어요. 붙여넣기만 하면 돼요');
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  }
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { alert(text); }
+    document.body.removeChild(ta);
+  }
+
+  $$('.vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var v = btn.getAttribute('data-vote');
+      if (vote === v) {
+        toast('이미 ' + teamName(v) + '에 투표했어요');
+        return;
+      }
+      vote = v;
+      set(KS_VOTE, { vote: v, at: Date.now(), round: 1 });
+      paintVote();
+      toast(teamName(v) + '에 한 표!');
+    });
+  });
+
+  // ---- incoming shared vote ----
+  var params = new URLSearchParams(location.search);
+  var shared = params.get('v');
+  if (shared === 'A' || shared === 'B') {
+    var inc = $('#incoming');
+    inc.innerHTML = '🔗 공유 링크로 들어왔어요 · 친구는 <b>' + teamName(shared) + '</b>에 투표했어요. 직접 써 보고 내 표를 남겨 주세요.';
+    inc.classList.add('show');
+    var target = $('.vbtn[data-vote="' + shared + '"]');
+    if (target) target.style.outline = '2px dashed rgba(255,209,102,.5)';
+  }
+
+  // ---- stars ----
+  var stars = get(KS_STARS, { A: 0, B: 0 });
+
+  function starLabel(n){
+    return ['', '아쉬움', '보통', '괜찮음', '좋음', '최고'][n] || '';
+  }
+  function paintStars(){
+    ['A','B'].forEach(function(t){
+      var box = $('.starbtns[data-stars="' + t + '"]');
+      box.innerHTML = '';
+      for (var i = 1; i <= 5; i++) {
+        (function(i){
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = '★';
+          b.setAttribute('aria-label', t + '팀 ' + i + '점');
+          if (stars[t] >= i) b.className = 'on';
+          b.addEventListener('click', function(){
+            stars[t] = i;
+            set(KS_STARS, stars);
+            paintStars();
+            toast(teamName(t) + ' 별점 ' + i + '점 저장');
+          });
+          box.appendChild(b);
+        })(i);
+      }
+      $('#starVal' + t).textContent = stars[t] ? stars[t] + '점 · ' + starLabel(stars[t]) : '아직 없음';
+    });
+  }
+
+  paintVote();
+  paintStars();
+})();
+</script>
+</body>
+</html>
