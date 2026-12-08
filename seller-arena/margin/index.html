@@ -315,11 +315,11 @@ table.bt tr.total td:last-child{color:#ffd2c8}
         <div class="v" id="totalBig">—<small>원</small></div>
       </div>
       <div class="kpi dark">
-        <div class="k">최저가 대비 할인액</div>
+        <div class="k" id="discLabel">최저가 대비 할인액</div>
         <div class="v" id="discBig">—<small>원</small></div>
       </div>
       <div class="kpi">
-        <div class="k">할인율</div>
+        <div class="k" id="discRateLabel">할인율</div>
         <div class="v" id="discRateBig">—<small>%</small></div>
       </div>
     </div>
@@ -330,7 +330,7 @@ table.bt tr.total td:last-child{color:#ffd2c8}
   <section class="card">
     <h2><span class="num">3</span>추천 공구가 3안</h2>
     <div class="recs" id="recs"></div>
-    <p class="hint">미끼 특가 = 마진 10%만 남기는 물량 확보용 · 표준 = 목표 마진율 반영 · 세트 = 2개 묶음에 배송 1회, 표준가 합계에서 7% 할인.</p>
+    <p class="hint">미끼 특가 = 목표 마진의 40%(최대 10%)만 남기는 물량 확보용 · 표준 = 목표 마진율 반영 · 세트 = 2개 묶음에 배송 1회, 표준가 합계에서 7% 할인.</p>
   </section>
 
   <!-- 5. 복사·저장 -->
@@ -425,11 +425,11 @@ table.bt tr.total td:last-child{color:#ffd2c8}
     var box = $('recs');
     var list = [];
 
-    var baitMargin = 10;
+    var baitMargin = m.tMargin > 0 ? Math.min(10, Math.max(3, m.tMargin * 0.4)) : 10;
     var baitPrice = recFor(baitMargin, m);
     if (baitPrice) {
       var b = netAt(baitPrice, m.unitCost, m.rate);
-      list.push({ key:'bait', name:'🎣 미끼 특가', note:'마진 10%', price:baitPrice, net:b.net, margin:b.margin, set:false });
+      list.push({ key:'bait', name:'🎣 미끼 특가', note:'마진 ' + baitMargin.toFixed(0) + '%', price:baitPrice, net:b.net, margin:b.margin, set:false });
     }
 
     var stdPrice = recFor(Math.max(0, m.tMargin), m);
@@ -456,9 +456,13 @@ table.bt tr.total td:last-child{color:#ffd2c8}
       var isApplied = Math.round(m.price) === Math.round(r.price);
       var discLine = '';
       if (m.low > 0) {
-        var d = m.low - r.price;
+        var cmpPrice = r.set ? r.price / 2 : r.price;
+        var d = m.low - cmpPrice;
         var dr = (d / m.low) * 100;
-        discLine = '<div class="m">최저가 ' + won(m.low) + '원 대비 <b>' + won(d) + '원(' + dr.toFixed(1) + '%)</b> 저렴</div>';
+        var verdict = d >= 0
+          ? '<b>' + won(d) + '원(' + dr.toFixed(1) + '%) 저렴</b>'
+          : '<b>' + won(-d) + '원(' + Math.abs(dr).toFixed(1) + '%) 더 비쌈</b>';
+        discLine = '<div class="m">' + (r.set ? '개당 ' + won(cmpPrice) + '원 · ' : '') + '최저가 ' + won(m.low) + '원 대비 ' + verdict + '</div>';
       }
       html += '<div class="rec' + (r.key === 'std' ? ' best' : '') + '">'
         + '<div class="rh">' + r.name + '<em>' + r.note + '</em></div>'
@@ -517,8 +521,11 @@ table.bt tr.total td:last-child{color:#ffd2c8}
 
     $('qtyBig').innerHTML = (m.qty ? won(m.qty) : '—') + '<small>개</small>';
     $('totalBig').innerHTML = (m.qty ? won(m.qty * m.net) : '—') + '<small>원</small>';
-    $('discBig').innerHTML = (m.disc !== null ? won(m.disc) : '—') + '<small>원</small>';
-    $('discRateBig').innerHTML = (m.discRate !== null ? m.discRate.toFixed(1) : '—') + '<small>%</small>';
+    var cheaper = m.disc !== null ? m.disc >= 0 : true;
+    $('discLabel').textContent = m.disc === null ? '최저가 대비 할인액' : (cheaper ? '최저가 대비 할인액' : '최저가보다 비쌈');
+    $('discRateLabel').textContent = m.disc === null ? '할인율' : (cheaper ? '할인율' : '차이율');
+    $('discBig').innerHTML = (m.disc !== null ? won(Math.abs(m.disc)) : '—') + '<small>원</small>';
+    $('discRateBig').innerHTML = (m.discRate !== null ? Math.abs(m.discRate).toFixed(1) : '—') + '<small>%</small>';
 
     var qh = $('qtyHint');
     if (m.qty) {
@@ -542,9 +549,14 @@ table.bt tr.total td:last-child{color:#ffd2c8}
     lines.push('판매가 ' + won(m.price) + '원 · 수수료 ' + m.rate + '%(' + won(m.fee) + '원)');
     lines.push('→ 개당 순수익 ' + won(m.net) + '원 (마진 ' + m.margin.toFixed(1) + '%)');
     if (m.qty) lines.push('→ 목표 ' + won(m.tProfit) + '원 달성: ' + m.qty + '개');
-    if (m.disc !== null) lines.push('→ 최저가 ' + won(m.low) + '원 대비 ' + won(m.disc) + '원(' + m.discRate.toFixed(1) + '%) 저렴');
+    if (m.disc !== null) {
+      lines.push(m.disc >= 0
+        ? '→ 최저가 ' + won(m.low) + '원 대비 ' + won(m.disc) + '원(' + m.discRate.toFixed(1) + '%) 저렴'
+        : '→ 최저가 ' + won(m.low) + '원보다 ' + won(-m.disc) + '원(' + Math.abs(m.discRate).toFixed(1) + '%) 비쌈');
+    }
     var recommend = [];
-    var bait = recFor(10, m); var std = recFor(Math.max(0, m.tMargin), m);
+    var bait = recFor(m.tMargin > 0 ? Math.min(10, Math.max(3, m.tMargin * 0.4)) : 10, m);
+    var std = recFor(Math.max(0, m.tMargin), m);
     if (bait) recommend.push('미끼 ' + won(bait));
     if (std) recommend.push('표준 ' + won(std));
     if (std) recommend.push('세트(2개) ' + won(nicePrice(std * 2 * 0.93)));

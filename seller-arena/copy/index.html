@@ -71,7 +71,7 @@ textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical
 .hint{font-size:12px; color:var(--ink3); line-height:1.45; margin:8px 0 0}
 
 /* tone bar */
-.tonebar{position:sticky; top:calc(48px + env(safe-area-inset-top)); z-index:15; margin-top:14px}
+.tonebar{position:sticky; top:calc(57px + env(safe-area-inset-top)); z-index:15; margin-top:14px}
 .seg{display:flex; gap:6px; background:#e9edf6; padding:4px; border-radius:14px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.02)}
 .seg button{
   flex:1; border:0; background:transparent; border-radius:11px; padding:10px 6px;
@@ -240,7 +240,7 @@ textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical
   function kakao(d){
     var L = [];
     if (tone === 'clean') {
-      L.push('안녕하세요! ' + (d.name || '이번 공구 상품') + ' 공구 안내드립니다 🙌');
+      L.push('안녕하세요! ' + (d.name ? d.name + ' ' : '') + '공구 안내드립니다 🙌');
       L.push('');
       L.push('· ' + (priceLine(d, 'arrow') || '공구가 문의'));
       d.benefits.forEach(function(b){ L.push(bullet(b)); });
@@ -250,7 +250,7 @@ textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical
       L.push('');
       L.push('궁금한 점은 댓글·DM 주세요 :)');
     } else {
-      L.push('🔥 ' + (d.name || '이번 공구 상품') + ' 공구 시작! 🔥');
+      L.push('🔥 ' + (d.name ? d.name + ' ' : '') + '공구 시작! 🔥');
       L.push('');
       if (d.list > d.sale && d.sale > 0) {
         L.push('정가 ' + won(d.list) + '원 → 지금 ' + won(d.sale) + '원');
@@ -273,7 +273,7 @@ textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical
   function thread(d){
     var L = [];
     if (tone === 'clean') {
-      L.push(d.name || '이번 공구 상품');
+      L.push(d.name || '이번 공구');
       if (d.sale) L.push(priceLine(d, 'paren') || (won(d.sale) + '원'));
       L.push('');
       d.benefits.forEach(function(b){ L.push(bullet(b)); });
@@ -281,7 +281,7 @@ textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical
       L.push('');
       L.push('#공구 #공동구매 #추천템');
     } else {
-      L.push((d.name || '이번 공구 상품') + ' 이 가격이면 고민할 시간이 아까움 👀');
+      L.push((d.name ? d.name + ' ' : '') + '이 가격이면 고민할 시간이 아까움 👀');
       L.push('');
       if (d.sale) L.push(won(d.sale) + '원' + (d.disc ? ' (' + d.disc + '% off)' : ''));
       d.benefits.forEach(function(b){ L.push(check(b)); });
@@ -301,7 +301,7 @@ textarea.input{font-weight:600; font-size:15px; line-height:1.6; resize:vertical
       if (d.deadline) L.push('■ 마감: ' + d.deadline);
       if (d.link) L.push('■ 주문: ' + d.link);
     } else {
-      L.push('🔥 ' + (d.name || '상품명') + (d.sale ? ' · ' + won(d.sale) + '원' + (d.disc ? ' (' + d.disc + '% ↓)' : '') : ''));
+      L.push('🔥 ' + (d.name || '공구') + (d.sale ? ' · ' + won(d.sale) + '원' + (d.disc ? ' (' + d.disc + '% ↓)' : '') : ''));
       d.benefits.slice(0, 2).forEach(function(b){ L.push(check(b)); });
       var tail = [];
       if (d.deadline) tail.push('⏰ ' + d.deadline + ' 마감');
