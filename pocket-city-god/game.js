@@ -1738,6 +1738,121 @@
     return 'chars/char_' + (i < 9 ? '0' + (i + 1) : (i + 1)) + '.png';
   }
 
+  /* =========================================================
+     2.5D 관절 리깅 — 머리·팔·다리를 실제로 움직인다
+     chars/rig/rig.json + char_XX_atlas.png (tools/rig_build.py 생성)
+     절단선은 모두 수평이고 회전 피벗이 그 선 위에 있어
+     어떤 각도로 돌려도 절단면에 틈이 생기지 않는다.
+     ========================================================= */
+  var RIG = null, rigTex = [], rigLoaded = 0, rigFailed = 0, rigJsonFailed = false;
+  var RIG_VER = '3d9';
+  var rigGeoCache = {};
+  var RIG_Z = { torso: 0.002, head: 0.0055, armL: 0.0045, armR: 0.004, legL: 0.001, legR: 0.0006 };
+
+  function rigAtlasFile(i) {
+    return 'chars/rig/char_' + (i < 9 ? '0' + (i + 1) : (i + 1)) + '_atlas.png?v=' + RIG_VER;
+  }
+
+  function rigReport() {
+    if (window.__PCG) window.__PCG.rigInfo = { ok: !!RIG, loaded: rigLoaded, failed: rigFailed, total: CHAR_N };
+  }
+
+  (function loadRig() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'chars/rig/rig.json?v=' + RIG_VER, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { RIG = JSON.parse(xhr.responseText); } catch (e) { RIG = null; }
+      }
+      if (!RIG) { rigJsonFailed = true; rigReport(); loadCharTextures(); return; }
+      loadRigAtlases();
+    };
+    xhr.send();
+  })();
+
+  function loadRigAtlases() {
+    var loader = new THREE.TextureLoader();
+    for (var i = 0; i < CHAR_N; i++) {
+      (function (idx) {
+        loader.load(rigAtlasFile(idx), function (tex) {
+          tex.encoding = THREE.sRGBEncoding;
+          tex.anisotropy = 4;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          rigTex[idx] = tex;
+          rigLoaded++;
+          for (var k = 0; k < citizens.length; k++) {
+            if (citizens[k].charIndex === idx) applyCharRig(citizens[k]);
+          }
+          rigReport();
+        }, undefined, function () { rigFailed++; rigReport(); if (!rigLoaded) loadCharTextures(); });
+      })(i);
+    }
+  }
+
+  function rigGeom(def, p) {
+    var key = def.char + ':' + p.name;
+    if (rigGeoCache[key]) return rigGeoCache[key];
+    var AW = RIG.atlas[0], AH = RIG.atlas[1];
+    var u0 = p.uv[0] / AW, u1 = (p.uv[0] + p.img[2]) / AW;
+    var v1 = 1 - p.uv[1] / AH, v0 = 1 - (p.uv[1] + p.img[3]) / AH;
+    var geo = new THREE.PlaneGeometry(1, 1);
+    var uv = geo.attributes.uv;
+    uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+    uv.needsUpdate = true;
+    rigGeoCache[key] = geo;
+    return geo;
+  }
+
+  /* 파츠 생성: 몸통 · 머리 · 양팔 · 양다리 */
+  function buildRig(c) {
+    if (c.bones) return true;
+    var def = RIG && RIG.chars ? RIG.chars[c.charIndex] : null;
+    var tex = rigTex[c.charIndex];
+    if (!def || !tex) return false;
+    var imgW = def.img[0], imgH = def.img[1];
+    var s = c.charHeight / imgH;
+    c.bones = {}; c.mats = []; c.parts = [];
+    for (var i = 0; i < def.parts.length; i++) {
+      var p = def.parts[i];
+      var ix = p.img[0], iy = p.img[1], w = p.img[2], h = p.img[3];
+      var mat = new THREE.MeshBasicMaterial({
+        map: tex, color: 0xffffff, transparent: true, alphaTest: 0.26,
+        side: THREE.DoubleSide, depthWrite: true, opacity: 1, fog: true
+      });
+      var m = new THREE.Mesh(rigGeom(def, p), mat);
+      m.scale.set(w * s, h * s, 1);
+      m.userData.citizen = c;
+      c.mats.push(mat);
+      c.parts.push(m);
+      if (p.name === 'torso') {
+        m.position.set(((ix + w / 2) - imgW / 2) * s, (imgH - (iy + h / 2)) * s, RIG_Z.torso);
+        c.rigRoot.add(m);
+        c.mesh2 = m;
+      } else {
+        var pivX = ix + p.pivot[0], pivY = iy + p.pivot[1];
+        var bone = new THREE.Group();
+        bone.position.set((pivX - imgW / 2) * s, (imgH - pivY) * s, RIG_Z[p.name] === undefined ? 0 : RIG_Z[p.name]);
+        m.position.set(((ix + w / 2) - pivX) * s, (pivY - (iy + h / 2)) * s, 0);
+        bone.add(m);
+        c.rigRoot.add(bone);
+        c.bones[p.name] = bone;
+        bone.userData.baseY = bone.position.y;
+      }
+    }
+    c.hipY = c.charHeight * 0.48;   /* 앉을 때 골반이 벤치에 닿는 높이 */
+    c.mat.visible = false;      /* 원래 단일 빌보드는 픽킹용으로만 남긴다 */
+    c.aspect = imgW / imgH;
+    return true;
+  }
+
+  function applyCharRig(c) {
+    if (!buildRig(c)) return;
+    c.mesh.visible = true;      /* 픽킹 대상(그리지 않음) */
+    c.rigReady = true;
+  }
+
   function applyCharTexture(c) {
     var tex = charTex[c.charIndex];
     if (!tex || !c.mesh) return;
@@ -1749,11 +1864,9 @@
     c.mesh.visible = true;
   }
 
-  (function loadCharTextures() {
+  function loadCharTextures() {
+    if (charLoaded + charFailed > 0) return;
     var loader = new THREE.TextureLoader();
-    function report() {
-      if (window.__PCG) window.__PCG.charLoadInfo = { loaded: charLoaded, failed: charFailed, total: CHAR_N };
-    }
     for (var i = 0; i < CHAR_N; i++) {
       (function (idx) {
         loader.load(charFile(idx), function (tex) {
@@ -1765,13 +1878,17 @@
           charAspect[idx] = (tex.image && tex.image.width) ? tex.image.width / tex.image.height : 0.33;
           charLoaded++;
           for (var k = 0; k < citizens.length; k++) {
-            if (citizens[k].charIndex === idx) applyCharTexture(citizens[k]);
+            if (citizens[k].charIndex === idx && !citizens[k].rigReady) applyCharTexture(citizens[k]);
           }
-          report();
-        }, undefined, function () { charFailed++; report(); });
+          if (window.__PCG) window.__PCG.charLoadInfo = { loaded: charLoaded, failed: charFailed, total: CHAR_N };
+        }, undefined, function () {
+          charFailed++;
+          if (window.__PCG) window.__PCG.charLoadInfo = { loaded: charLoaded, failed: charFailed, total: CHAR_N };
+        });
       })(i);
     }
-  })();
+  }
+
 
   function makeCitizen(opt) {
     opt = opt || {};
@@ -1785,6 +1902,10 @@
     /* 카메라를 정면으로 바라보는 평면(빌보드) */
     var bill = new THREE.Group();
     body.add(bill);
+
+    /* 관절 리깅 파츠가 들어가는 뿌리 (좌우 반전·앉기 이동 담당) */
+    var rigRoot = new THREE.Group();
+    bill.add(rigRoot);
 
     var mat = new THREE.MeshBasicMaterial({
       color: 0xffffff, transparent: true, alphaTest: 0.26,
@@ -1821,7 +1942,8 @@
     var c = {
       id: ++citizenId,
       charIndex: idx, charName: CHAR_NAME[idx],
-      group: root, body: body, bill: bill, headG: headG, mesh: mesh, mat: mat, shadow: shadow,
+      group: root, body: body, bill: bill, rigRoot: rigRoot, headG: headG, mesh: mesh, mat: mat, shadow: shadow,
+      bones: null, mats: null, parts: null, rigReady: false, rigSit: 0, rigSitY: 0, hipY: 0,
       legL: legL, legR: legR, armL: armL, armR: armR,
       f: { icon: moodIcon },
       charHeight: H, headTopY: H * 0.985, aspect: 0.33,
@@ -1840,6 +1962,7 @@
     pickables.push(mesh);
     citizens.push(c);
     if (charTex[idx]) applyCharTexture(c);
+    applyCharRig(c);
     return c;
   }
 
@@ -1899,18 +2022,21 @@
     bill.position.y = lerp(bill.position.y, lift + bounce, 1 - Math.exp(-13 * dt));
     bill.scale.y = damp(bill.scale.y, squash, 8, dt);
 
-    /* 앉을 때는 허리 아래를 잘라내 벤치에 앉은 모습으로 */
-    var cropTo = c.state === 'sit' ? 0.56 : 1;
-    if (Math.abs(c.crop - cropTo) > 0.002) {
-      c.crop = damp(c.crop, cropTo, 13, dt);
-      var uv = c.mesh.geometry.attributes.uv;
-      var yBot = 1 - c.crop;
-      uv.setY(0, 1); uv.setY(1, 1); uv.setY(2, yBot); uv.setY(3, yBot);
-      uv.needsUpdate = true;
+    /* 앉을 때는 골반 높이까지 내려 벤치에 걸터앉은 자세로 */
+    c.rigSit = damp(c.rigSit, c.state === 'sit' ? 1 : 0, 7, dt);
+    c.rigSitY = damp(c.rigSitY || 0, c.state === 'sit' ? c.hipY : 0, 9, dt);
+    if (c.rigRoot) {
+      c.rigRoot.position.y = -c.rigSitY;
+      c.rigRoot.scale.x = c.flip;
     }
-    c.mesh.scale.set(c.charHeight * c.aspect * c.flip, c.charHeight * c.crop, 1);
-    c.mesh.position.y = c.charHeight * c.crop * 0.5;
-    c.headG.position.y = c.charHeight * c.crop - 0.26;
+    if (c.mat.map && !c.rigReady) {
+      c.mesh.scale.set(c.charHeight * c.aspect * c.flip, c.charHeight, 1);
+      c.mesh.position.y = c.charHeight * 0.5;
+    }
+    c.headG.position.y = c.charHeight - c.rigSitY - 0.26;
+
+    /* 관절(머리·팔·다리) 애니메이션 */
+    updateRig(c, dt, t);
 
     /* 감정·상태 색조 × 밤 밝기 */
     var to = c.alienT > 0 ? TINT_ALIEN : c.tintTo;
@@ -1919,6 +2045,9 @@
     c.tint[2] = damp(c.tint[2], to[2], 7, dt);
     var br = lerp(1.09, 0.6, night);
     c.mat.color.setRGB(c.tint[0] * br, c.tint[1] * br, c.tint[2] * br);
+    if (c.mats) {
+      for (var mi = 0; mi < c.mats.length; mi++) c.mats[mi].color.setRGB(c.tint[0] * br, c.tint[1] * br, c.tint[2] * br);
+    }
 
     /* 바닥 그림자 (떠 있으면 작고 흐리게) */
     var sh = c.shadow;
@@ -1931,6 +2060,79 @@
       if (c.state === 'hole' || c.state === 'trash') op *= 0.2;
       sh.material.opacity = op * (0.75 + 0.25 * (1 - night));
     }
+  }
+
+  /* =========================================================
+     관절 애니메이션 — 기존 상태 스크립트(legL/armL/headG 회전)를
+     2.5D 관절 각도로 변환해 실제로 팔다리·고개를 움직인다
+     ========================================================= */
+  var RIG_TUNE = {
+    legSwing: 0.11,     /* 들린 다리를 살짝 안쪽으로 모는 각도(rad) */
+    legLift: 0.02,      /* 다리 전체를 살짝 들어올리는 양(신장 대비) */
+    legForeshorten: 0.17, /* 들린 다리 원근 단축(무릎 들어올리기) */
+    armSwing: 0.34,     /* 팔 앞뒤 스윙 → 좌우 각도 */
+    headSway: 0.024,    /* 걸을 때 고개 좌우 */
+    headNod: 0.038      /* 걸음마다 고개 끄덕임 */
+  };
+
+  function updateRig(c, dt, t) {
+    var b = c.bones;
+    if (!b) return;
+    var H = c.charHeight;
+    var sit = c.rigSit;
+    var walking = c.state === 'walk';
+
+    /* ---- 다리: 앞으로 나가는 다리만 들리고(무릎 들어올리기) 살짝 안쪽으로 */
+    var al = c.legL.rotation.x, ar = c.legR.rotation.x;
+    var upL = clamp(al / 0.55, 0, 1), upR = clamp(ar / 0.55, 0, 1);
+    var zL = upL * RIG_TUNE.legSwing;
+    var zR = -upR * RIG_TUNE.legSwing;
+    var liftL = upL * RIG_TUNE.legLift * H;
+    var liftR = upR * RIG_TUNE.legLift * H;
+    var lenL = 1 - upL * RIG_TUNE.legForeshorten;
+    var lenR = 1 - upR * RIG_TUNE.legForeshorten;
+    if (sit > 0.002) {
+      /* 걸터앉으면 다리를 살짝 벌리고 조금 접어 발이 땅에 닿게 */
+      zL = lerp(zL, -0.09, sit); zR = lerp(zR, 0.09, sit);
+      lenL = lerp(lenL, 0.86, sit); lenR = lerp(lenR, 0.86, sit);
+      liftL = lerp(liftL, 0, sit); liftR = lerp(liftR, 0, sit);
+    }
+    b.legL.rotation.z = zL;
+    b.legR.rotation.z = zR;
+    b.legL.scale.y = lenL;
+    b.legR.scale.y = lenR;
+    b.legL.position.y = b.legL.userData.baseY + liftL;
+    b.legR.position.y = b.legR.userData.baseY + liftR;
+
+    /* ---- 팔: 어깨 들기(rotation.z) + 앞뒤 스윙을 좌우 각도로 */
+    var zAL = c.armL.rotation.z + c.armL.rotation.x * RIG_TUNE.armSwing;
+    var zAR = c.armR.rotation.z - c.armR.rotation.x * RIG_TUNE.armSwing;
+    if (c.state === 'idle') {
+      var brA = Math.sin(t * 0.85 + c.id * 1.3) * 0.022;
+      zAL -= brA; zAR += brA;
+    }
+    b.armL.rotation.z = damp(b.armL.rotation.z, zAL, 16, dt);
+    b.armR.rotation.z = damp(b.armR.rotation.z, zAR, 16, dt);
+
+    /* ---- 고개: 갸웃(좌우) + 끄덕(앞뒤) */
+    var hz = c.headG.rotation.z, hx = 0;
+    if (walking) {
+      hz += Math.sin(c.phase) * RIG_TUNE.headSway;
+      hx = Math.sin(c.phase * 2) * RIG_TUNE.headNod;
+    } else if (c.state === 'idle') {
+      hz += Math.sin(t * 0.9 + c.id) * 0.02;
+      hx = Math.sin(t * 0.75 + c.id * 1.7) * 0.022;
+    }
+    if (c.shockT > 0 || c.spicyT > 0) {
+      hz = Math.sin(t * 19) * 0.11;
+      hx = Math.sin(t * 15 + 1) * 0.05;
+    } else if (c.face === 'sleep') {
+      /* 꾸벅꾸벅 조는 모션 */
+      hx = 0.17 + Math.sin(t * 1.15) * 0.075;
+      hz = Math.sin(t * 0.55) * 0.045;
+    }
+    b.head.rotation.z = damp(b.head.rotation.z, hz, 12, dt);
+    b.head.rotation.x = damp(b.head.rotation.x, hx, 10, dt);
   }
 
   /* 표정 — 실제 인물 사진 위에 감정 아이콘과 색조로 표현 */
@@ -3437,8 +3639,8 @@
       c.legR.rotation.x = damp(c.legR.rotation.x, -1.38, 8, dt);
       c.armL.rotation.x = damp(c.armL.rotation.x, 0.15, 6, dt);
       c.armR.rotation.x = damp(c.armR.rotation.x, 0.15, 6, dt);
-      c.armL.rotation.z = damp(c.armL.rotation.z, -0.1, 6, dt);
-      c.armR.rotation.z = damp(c.armR.rotation.z, 0.1, 6, dt);
+      c.armL.rotation.z = damp(c.armL.rotation.z, -0.03, 6, dt);
+      c.armR.rotation.z = damp(c.armR.rotation.z, 0.03, 6, dt);
       c.body.rotation.z = Math.sin(t * 1.4) * 0.03;
       c.headG.rotation.z = Math.sin(t * 1.2) * 0.12;
       c.f.icon.material.rotation = 0;
@@ -3459,8 +3661,8 @@
     c.group.rotation.z = damp(c.group.rotation.z, 0, 10, dt);
     c.body.rotation.z = damp(c.body.rotation.z, 0, 8, dt);
     c.headG.rotation.z = damp(c.headG.rotation.z, 0, 6, dt);
-    c.armL.rotation.z = damp(c.armL.rotation.z, -0.12, 8, dt);
-    c.armR.rotation.z = damp(c.armR.rotation.z, 0.12, 8, dt);
+    c.armL.rotation.z = damp(c.armL.rotation.z, -0.04, 8, dt);
+    c.armR.rotation.z = damp(c.armR.rotation.z, 0.04, 8, dt);
     p.y = SY + c.y;
 
     if (c.state === 'idle') {
