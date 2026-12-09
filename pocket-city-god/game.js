@@ -1593,7 +1593,7 @@
       pg.human = best;
       pg.mode = 'human';
       pg.state = 'fly'; pg.t = 0;
-      pg.target.set(best.group.position.x, best.group.position.y + 2.14 * (best.scaleNow || 1), best.group.position.z);
+      pg.target.set(best.group.position.x, best.group.position.y + best.headTopY * (best.scaleNow || 1), best.group.position.z);
       Sfx.flap();
       return;
     }
@@ -1632,7 +1632,7 @@
         if (pg.mode === 'human') {
           var hc = pg.human;
           if (!hc || (hc.state !== 'walk' && hc.state !== 'idle' && hc.state !== 'sit')) { pigeonScare(pg, true); continue; }
-          pg.target.set(hc.group.position.x, hc.group.position.y + 2.14 * (hc.scaleNow || 1), hc.group.position.z);
+          pg.target.set(hc.group.position.x, hc.group.position.y + hc.headTopY * (hc.scaleNow || 1), hc.group.position.z);
         }
         var dv = pg.target.clone().sub(g.position);
         var dist = dv.length();
@@ -1665,7 +1665,7 @@
         var c = pg.perchC;
         if (!c || (c.state !== 'walk' && c.state !== 'idle' && c.state !== 'sit')) { pigeonScare(pg, true); continue; }
         var s = c.scaleNow || 1;
-        g.position.set(c.group.position.x, c.group.position.y + 2.26 * s + Math.sin(t * 3 + pg.phase) * 0.012, c.group.position.z);
+        g.position.set(c.group.position.x, c.group.position.y + (c.headTopY * 0.995 + 0.04) * s + Math.sin(t * 3 + pg.phase) * 0.012, c.group.position.z);
         g.rotation.y = c.group.rotation.y + Math.PI;
         pg.perchT -= dt;
         quiet = true;
@@ -1710,539 +1710,281 @@
   }
 
   /* =========================================================
-     시민 (3D 인물)
+     시민 — 고퀄 실사풍 2.5D 빌보드 캐릭터
      ========================================================= */
-  var SKINS = ['#ffdcc2', '#f8c9a4', '#eab189', '#dda079', '#ffd3b3', '#c98f66'];
-  var SHIRTS = ['#ff8c8c', '#ffb457', '#ffd93d', '#8de08a', '#63c8f2', '#9b8cff', '#ff9ecd', '#7de0d3', '#fafafa', '#5b74e8', '#ff7043', '#b0e57c'];
-  var PANTS = ['#3f4a63', '#5a4a7a', '#2f6f8f', '#7a5230', '#43484f', '#c96a8a', '#2d3a5a', '#8a6a4a'];
-  var HAIRC = ['#2b2430', '#4a3428', '#6b4a2c', '#1f1f2b', '#8a5a3a', '#c9a063', '#3c2f4a', '#a85a3a'];
-  var SHOEC = ['#2d2b33', '#f4f4f4', '#e05a5a', '#3a7bbf', '#f0c24b'];
+  var CHAR_N = 12;
+  /* 실제 성인 1.7~1.8m 비율: 청소년·노인은 조금 작게 */
+  var CHAR_HEIGHT = [1.71, 1.79, 1.56, 1.68, 1.75, 1.73, 1.74, 1.63, 1.60, 1.63, 1.54, 1.62];
+  var CHAR_NAME = ['회사원', '직장인', '여고생', '남고생', '경찰관', '배달원', '의사', '간호사', '상점 주인', '할아버지', '할머니', '주부'];
+  var charTex = [], charAspect = [];
+  var charLoaded = 0, charFailed = 0;
+
+  /* 바닥 원형 그림자 텍스처 */
+  var shadowTex = canvasTex(128, 128, function (x, w, h) {
+    x.clearRect(0, 0, w, h);
+    var g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+    g.addColorStop(0, 'rgba(26, 20, 46, 0.62)');
+    g.addColorStop(0.5, 'rgba(26, 20, 46, 0.34)');
+    g.addColorStop(0.82, 'rgba(26, 20, 46, 0.10)');
+    g.addColorStop(1, 'rgba(26, 20, 46, 0)');
+    x.fillStyle = g;
+    x.beginPath(); x.arc(64, 64, 62, 0, Math.PI * 2); x.fill();
+  });
 
   var citizens = [];
   var citizenId = 0;
 
+  function charFile(i) {
+    return 'chars/char_' + (i < 9 ? '0' + (i + 1) : (i + 1)) + '.png';
+  }
+
+  function applyCharTexture(c) {
+    var tex = charTex[c.charIndex];
+    if (!tex || !c.mesh) return;
+    c.mat.map = tex;
+    c.mat.needsUpdate = true;
+    c.aspect = charAspect[c.charIndex] || 0.33;
+    c.mesh.scale.set(c.charHeight * c.aspect, c.charHeight, 1);
+    c.mesh.position.y = c.charHeight * 0.5;
+    c.mesh.visible = true;
+  }
+
+  (function loadCharTextures() {
+    var loader = new THREE.TextureLoader();
+    function report() {
+      if (window.__PCG) window.__PCG.charLoadInfo = { loaded: charLoaded, failed: charFailed, total: CHAR_N };
+    }
+    for (var i = 0; i < CHAR_N; i++) {
+      (function (idx) {
+        loader.load(charFile(idx), function (tex) {
+          tex.encoding = THREE.sRGBEncoding;
+          tex.anisotropy = 4;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          charTex[idx] = tex;
+          charAspect[idx] = (tex.image && tex.image.width) ? tex.image.width / tex.image.height : 0.33;
+          charLoaded++;
+          for (var k = 0; k < citizens.length; k++) {
+            if (citizens[k].charIndex === idx) applyCharTexture(citizens[k]);
+          }
+          report();
+        }, undefined, function () { charFailed++; report(); });
+      })(i);
+    }
+  })();
+
   function makeCitizen(opt) {
     opt = opt || {};
+    var idx = opt.char !== undefined ? (((opt.char % CHAR_N) + CHAR_N) % CHAR_N) : ri(0, CHAR_N - 1);
+    var H = CHAR_HEIGHT[idx];
+
     var root = new THREE.Group();
     var body = new THREE.Group();
     root.add(body);
 
-    var skin = opt.skin || pick(SKINS);
-    var shirt = opt.shirt || pick(SHIRTS);
-    var pants = opt.pants || pick(PANTS);
-    var hair = opt.hair || pick(HAIRC);
-    var shoe = pick(SHOEC);
-    var style = opt.style || pick(['bob', 'short', 'pony', 'bun', 'cap', 'beanie', 'afro', 'long']);
-    var outfit = opt.outfit || pick(['hoodie', 'jacket', 'dress', 'tee']);
-    var scale = opt.scale || 1;
+    /* 카메라를 정면으로 바라보는 평면(빌보드) */
+    var bill = new THREE.Group();
+    body.add(bill);
 
-    var skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
-    var headMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.68 });
-    var hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.72 });
-    var shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.88 });
-    var pantsMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.9 });
+    var mat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, alphaTest: 0.26,
+      side: THREE.DoubleSide, depthWrite: true, opacity: 1, fog: true
+    });
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    mesh.scale.set(H * 0.33, H, 1);
+    mesh.position.y = H * 0.5;
+    mesh.visible = false;
+    bill.add(mesh);
 
-    /* --- 다리 --- */
-    function makeLeg(sx) {
-      var pivot = new THREE.Group();
-      pivot.position.set(sx, 0.73, 0);
-      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.078, 0.6, 10), pantsMat);
-      leg.position.y = -0.31;
-      leg.castShadow = true;
-      pivot.add(leg);
-      var shoeM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.26), new THREE.MeshStandardMaterial({ color: shoe, roughness: 0.75 }));
-      shoeM.position.set(0, -0.68, 0.05);
-      shoeM.castShadow = true;
-      pivot.add(shoeM);
-      body.add(pivot);
-      return pivot;
-    }
-    var legL = makeLeg(-0.12), legR = makeLeg(0.12);
-
-    /* --- 몸통 --- */
-    var torso = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), shirtMat);
-    torso.scale.set(0.29, 0.35, 0.21);
-    torso.position.y = 1.14;
-    torso.castShadow = true;
-    body.add(torso);
-    /* 허리 */
-    var hips = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), pantsMat);
-    hips.scale.set(0.24, 0.16, 0.19);
-    hips.position.y = 0.82;
-    hips.castShadow = true;
-    body.add(hips);
-
-    /* 옷 디테일 */
-    if (outfit === 'hoodie') {
-      var hood = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.055, 8, 14, Math.PI * 1.25), shirtMat);
-      hood.position.set(0, 1.35, -0.1);
-      hood.rotation.x = Math.PI / 2;
-      hood.rotation.z = Math.PI * 0.38;
-      hood.castShadow = true;
-      body.add(hood);
-      var pocket = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.04), M(shade(shirt, -12), { rough: 0.9 }));
-      pocket.position.set(0, 1.0, 0.19);
-      body.add(pocket);
-      [-1, 1].forEach(function (s) {
-        var str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 5), M('#f7f1e6'));
-        str.position.set(s * 0.06, 1.24, 0.2);
-        body.add(str);
-      });
-    } else if (outfit === 'jacket') {
-      var collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 6, 12), M(shade(shirt, 14), { rough: 0.8 }));
-      collar.position.set(0, 1.38, 0.02);
-      collar.rotation.x = Math.PI / 2;
-      body.add(collar);
-      var zip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.42, 0.03), M('#e8e2d4', { rough: 0.5, metal: 0.3 }));
-      zip.position.set(0, 1.10, 0.205);
-      body.add(zip);
-      var hem = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.34), M(shade(shirt, -16), { rough: 0.9 }));
-      hem.position.set(0, 0.88, 0);
-      hem.scale.x = 0.95;
-      body.add(hem);
-    } else if (outfit === 'dress') {
-      var skirt = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.42, 14), shirtMat);
-      skirt.position.set(0, 0.86, 0);
-      skirt.castShadow = true;
-      body.add(skirt);
-      var col = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 6, 12), M('#fdf7ee', { rough: 0.8 }));
-      col.position.set(0, 1.4, 0.01);
-      col.rotation.x = Math.PI / 2;
-      body.add(col);
-    } else {
-      var cuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.09, 0.09, 8), M(shade(shirt, -12)));
-      cuffL.position.set(-0.28, 1.22, 0); cuffL.rotation.z = 0.4; body.add(cuffL);
-      var cuffR = cuffL.clone(); cuffR.position.x = 0.28; cuffR.rotation.z = -0.4; body.add(cuffR);
-    }
-
-    /* --- 팔 --- */
-    function makeArm(sx) {
-      var pivot = new THREE.Group();
-      pivot.position.set(sx * 0.285, 1.33, 0);
-      var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.5, 9), shirtMat);
-      arm.position.y = -0.25;
-      arm.castShadow = true;
-      pivot.add(arm);
-      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), headMat);
-      hand.position.y = -0.52;
-      hand.castShadow = true;
-      pivot.add(hand);
-      pivot.rotation.z = sx * 0.12;
-      body.add(pivot);
-      return pivot;
-    }
-    var armL = makeArm(-1), armR = makeArm(1);
-
-    /* --- 머리 --- */
+    /* 머리 위 감정 아이콘 자리 */
     var headG = new THREE.Group();
-    headG.position.y = 1.76;
-    body.add(headG);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 22, 18), headMat);
-    head.scale.set(1, 1.02, 0.97);
-    head.castShadow = true;
-    headG.add(head);
-
-    /* 목 */
-    var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.12, 10), skinMat);
-    neck.position.y = -0.45;
-    headG.add(neck);
-
-    /* --- 헤어 스타일 --- */
-    var hairParts = [];
-    function hairCap(r, theta) {
-      var m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14, 0, Math.PI * 2, 0, theta), hairMat);
-      m.castShadow = true;
-      headG.add(m);
-      hairParts.push(m);
-      return m;
-    }
-    function addHair(m) { headG.add(m); hairParts.push(m); return m; }
-    var cap = hairCap(0.452, Math.PI * 0.52);
-
-    function backHair(theta) {
-      var m = new THREE.Mesh(new THREE.SphereGeometry(0.465, 18, 14, Math.PI, Math.PI, 0, theta || Math.PI * 0.82), hairMat);
-      m.castShadow = true;
-      headG.add(m);
-      hairParts.push(m);
-      return m;
-    }
-    if (style === 'bob') {
-      backHair(Math.PI * 0.86);
-      [-1, 1].forEach(function (s) {
-        var side = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), hairMat);
-        side.scale.set(0.75, 1.7, 0.95);
-        side.position.set(s * 0.38, -0.2, 0.05);
-        addHair(side);
-      });
-      cap.scale.set(1.04, 1.02, 1.02);
-      var fr = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), hairMat);
-      fr.scale.set(1.18, 0.3, 0.45);
-      fr.position.set(0, 0.26, 0.3);
-      addHair(fr);
-    } else if (style === 'pony') {
-      var pTail = new THREE.Mesh(THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.1, 0.4, 6, 10) : new THREE.CylinderGeometry(0.1, 0.06, 0.5, 8), hairMat);
-      pTail.position.set(0, -0.1, -0.42);
-      pTail.rotation.x = -0.5;
-      addHair(pTail);
-      var band = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 6, 12), M('#ff6f96'));
-      band.position.set(0, 0.12, -0.36);
-      band.rotation.x = 1.1;
-      addHair(band);
-      backHair(Math.PI * 0.7);
-      var fringe2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), hairMat);
-      fringe2.scale.set(1.15, 0.34, 0.42);
-      fringe2.position.set(0, 0.25, 0.29);
-      addHair(fringe2);
-    } else if (style === 'short') {
-      var sp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 8), hairMat);
-      sp.position.set(0.05, 0.44, -0.05);
-      sp.rotation.z = -0.3;
-      addHair(sp);
-      var fringe3 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 10), hairMat);
-      fringe3.scale.set(1.3, 0.4, 0.5);
-      fringe3.position.set(-0.05, 0.24, 0.25);
-      addHair(fringe3);
-    } else if (style === 'bun') {
-      var bun = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), hairMat);
-      bun.position.set(0, 0.36, -0.26);
-      addHair(bun);
-      var fringe4 = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10), hairMat);
-      fringe4.scale.set(1.3, 0.42, 0.55);
-      fringe4.position.set(0, 0.22, 0.26);
-      addHair(fringe4);
-    } else if (style === 'cap') {
-      cap.visible = false;
-      var capTop = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), M(opt.capColor || '#4a7fd0', { rough: 0.8 }));
-      capTop.castShadow = true;
-      headG.add(capTop);
-      var brim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 16, 1, false, -Math.PI * 0.5, Math.PI), M(opt.capColor || '#4a7fd0', { rough: 0.8 }));
-      brim.position.set(0, 0.2, 0.3);
-      brim.rotation.x = 0.06;
-      headG.add(brim);
-      var fringe5 = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), hairMat);
-      fringe5.scale.set(1.02, 0.5, 0.6);
-      fringe5.position.set(0, -0.12, -0.08);
-      addHair(fringe5);
-    } else if (style === 'beanie') {
-      cap.visible = false;
-      var bn = new THREE.Mesh(new THREE.CylinderGeometry(0.435, 0.465, 0.32, 18), M(opt.capColor || '#e05a7a', { rough: 0.9 }));
-      bn.position.y = 0.36;
-      bn.castShadow = true;
-      headG.add(bn);
-      var bnTop = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 10), M(opt.capColor || '#e05a7a', { rough: 0.9 }));
-      bnTop.scale.set(1, 0.42, 1);
-      bnTop.position.y = 0.52;
-      headG.add(bnTop);
-      var pom = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), M('#fdf7ee', { rough: 0.95 }));
-      pom.position.y = 0.72;
-      headG.add(pom);
-      var bnRim = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.05, 8, 20), M(shade(opt.capColor || '#e05a7a', -10), { rough: 0.95 }));
-      bnRim.position.y = 0.2;
-      bnRim.rotation.x = Math.PI / 2;
-      headG.add(bnRim);
-    } else if (style === 'afro') {
-      var afo = new THREE.Group();
-      for (var ao = 0; ao < 7; ao++) {
-        var ang = (ao / 7) * Math.PI * 2;
-        var puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), hairMat);
-        puff.position.set(Math.cos(ang) * 0.28, 0.22 + (ao % 2) * 0.1, Math.sin(ang) * 0.24 - 0.06);
-        puff.castShadow = true;
-        afo.add(puff);
-      }
-      var top = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12), hairMat);
-      top.position.set(0, 0.36, -0.02);
-      afo.add(top);
-      headG.add(afo);
-      hairParts.push(afo);
-    } else if (style === 'long') {
-      var longBack = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.34, 0.9, 14, 1, true), hairMat);
-      longBack.position.set(0, -0.3, -0.16);
-      addHair(longBack);
-      var fringe6 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), hairMat);
-      fringe6.scale.set(1.32, 0.46, 0.55);
-      fringe6.position.set(0, 0.23, 0.26);
-      addHair(fringe6);
-    }
-
-    /* --- 얼굴 --- */
-    var face = new THREE.Group();
-    face.position.set(0, -0.02, 0);
-    headG.add(face);
-
-    var eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
-    var pupilMat = new THREE.MeshStandardMaterial({ color: 0x2b2233, roughness: 0.4 });
-    var mouthMat = new THREE.MeshStandardMaterial({ color: 0x9c3a42, roughness: 0.6 });
-
-    function eye(sx) {
-      var e = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), eyeMat);
-      e.scale.set(0.085, 0.105, 0.055);
-      e.position.set(sx * 0.145, 0.02, 0.395);
-      face.add(e);
-      return e;
-    }
-    var eyeL = eye(-1), eyeR = eye(1);
-    function pupil(sx) {
-      var p = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), pupilMat);
-      p.scale.set(0.048, 0.052, 0.03);
-      p.position.set(sx * 0.145, 0.015, 0.432);
-      face.add(p);
-      return p;
-    }
-    var pupilL = pupil(-1), pupilR = pupil(1);
-    var glintL = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    glintL.position.set(-0.128, 0.045, 0.452); face.add(glintL);
-    var glintR = glintL.clone(); glintR.position.x = 0.162; face.add(glintR);
-
-    function brow(sx) {
-      var b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.026, 0.025), hairMat);
-      b.position.set(sx * 0.15, 0.135, 0.4);
-      b.rotation.z = -sx * 0.12;
-      face.add(b);
-      return b;
-    }
-    var browL = brow(-1), browR = brow(1);
-
-    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), headMat);
-    nose.position.set(0, -0.035, 0.435);
-    face.add(nose);
-
-    var mouthSmile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.017, 6, 12, Math.PI), mouthMat);
-    mouthSmile.position.set(0, -0.135, 0.412);
-    mouthSmile.rotation.z = Math.PI;
-    face.add(mouthSmile);
-    var mouthO = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mouthMat);
-    mouthO.scale.set(0.055, 0.07, 0.035);
-    mouthO.position.set(0, -0.155, 0.412);
-    mouthO.visible = false;
-    face.add(mouthO);
-    var mouthFlat = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.02), mouthMat);
-    mouthFlat.position.set(0, -0.145, 0.415);
-    mouthFlat.visible = false;
-    face.add(mouthFlat);
-    var mouthSad = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 6, 12, Math.PI), mouthMat);
-    mouthSad.position.set(0, -0.19, 0.412);
-    mouthSad.visible = false;
-    face.add(mouthSad);
-    var mouthBig = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), mouthMat);
-    mouthBig.scale.set(0.085, 0.06, 0.03);
-    mouthBig.position.set(0, -0.15, 0.412);
-    mouthBig.visible = false;
-    face.add(mouthBig);
-
-    var blushMat = new THREE.MeshBasicMaterial({ color: 0xff8fa0, transparent: true, opacity: 0.55 });
-    var blushL = new THREE.Mesh(new THREE.CircleGeometry(0.07, 12), blushMat);
-    blushL.position.set(-0.235, -0.075, 0.35);
-    blushL.rotation.y = -0.3;
-    blushL.visible = false;
-    face.add(blushL);
-    var blushR = blushL.clone(); blushR.position.x = 0.235; blushR.rotation.y = 0.3; face.add(blushR);
-
-    /* X 눈 */
-    function xEye(sx) {
-      var g2 = new THREE.Group();
-      g2.position.set(sx * 0.145, 0.02, 0.425);
-      [-1, 1].forEach(function (d) {
-        var bar = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.02, 0.02), mouthMat);
-        bar.rotation.z = d * 0.8;
-        g2.add(bar);
-      });
-      g2.visible = false;
-      face.add(g2);
-      return g2;
-    }
-    var xL = xEye(-1), xR = xEye(1);
-
-    /* ₩ 눈 */
-    function wonEye(sx) {
-      var s = icon('won', 0.17);
-      s.position.set(sx * 0.15, 0.03, 0.44);
-      s.visible = false;
-      face.add(s);
-      return s;
-    }
-    var wonL = wonEye(-1), wonR = wonEye(1);
-
-    /* 안경 · 선글라스 */
-    if (opt.glasses) {
-      [-1, 1].forEach(function (s) {
-        var frame = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.014, 6, 14), M('#2b2b33', { rough: 0.5, metal: 0.4 }));
-        frame.position.set(s * 0.15, 0.02, 0.435);
-        face.add(frame);
-      });
-      var bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.014, 0.014), M('#2b2b33'));
-      bridge.position.set(0, 0.03, 0.44);
-      face.add(bridge);
-    }
-    if (opt.shades) {
-      [-1, 1].forEach(function (s) {
-        var lens = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.035), M('#20212a', { rough: 0.2, metal: 0.5 }));
-        lens.position.set(s * 0.15, 0.025, 0.43);
-        face.add(lens);
-      });
-      var br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.02, 0.03), M('#20212a'));
-      br.position.set(0, 0.04, 0.43);
-      face.add(br);
-    }
-
-    /* 머리 위 아이콘 */
-    var moodIcon = icon('star', 0.4);
-    moodIcon.position.set(0, 0.72, 0);
+    headG.position.y = H - 0.26;
+    bill.add(headG);
+    var moodIcon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex('star'), transparent: true, depthWrite: false }));
+    moodIcon.scale.set(0.34, 0.34, 1);
+    moodIcon.position.set(0, 0.36, 0.02);
     moodIcon.visible = false;
     headG.add(moodIcon);
 
-    /* 가방 · 헤드폰 · 목도리 */
-    if (opt.bag) {
-      var bagM = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.16), M(opt.bag, { rough: 0.8 }));
-      bagM.position.set(0, 1.08, -0.24);
-      bagM.castShadow = true;
-      body.add(bagM);
-      var strap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.52, 0.025), M(opt.bag, { rough: 0.8 }));
-      strap.position.set(-0.16, 1.2, 0.1);
-      strap.rotation.z = 0.32;
-      body.add(strap);
-    }
-    if (opt.phones) {
-      var band = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 6, 16, Math.PI), M('#3a3f4a', { rough: 0.5 }));
-      band.position.set(0, 0.06, -0.02);
-      band.rotation.z = 0;
-      headG.add(band);
-      [-1, 1].forEach(function (s) {
-        var cupM = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 12), M('#4a505c', { rough: 0.6 }));
-        cupM.rotation.z = Math.PI / 2;
-        cupM.position.set(s * 0.45, -0.02, 0);
-        headG.add(cupM);
-      });
-    }
-    if (opt.scarf) {
-      var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.06, 8, 16), M(opt.scarf, { rough: 0.95 }));
-      scarf.position.set(0, -0.42, 0);
-      scarf.rotation.x = Math.PI / 2;
-      headG.add(scarf);
-      var tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.06), M(opt.scarf, { rough: 0.95 }));
-      tail.position.set(0.1, -0.58, 0.12);
-      headG.add(tail);
-    }
+    /* 바닥 원형 그림자 */
+    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.5 }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.renderOrder = 1;
+    world.add(shadow);
 
-    /* 크기는 group.scale 로만 제어 (baseScale) */
+    /* 기존 시민 애니메이션 코드 호환용 빈 관절 */
+    function stub(x, y) { var g = new THREE.Group(); g.position.set(x, y, 0); body.add(g); return g; }
+    var legL = stub(-0.11, 0.72), legR = stub(0.11, 0.72);
+    var armL = stub(-0.26, 1.2), armR = stub(0.26, 1.2);
 
     var c = {
       id: ++citizenId,
-      group: root, body: body, headG: headG, torso: torso,
-      headMat: headMat, hairMat: hairMat, shirtMat: shirtMat, pantsMat: pantsMat,
-      skin: skin, shirt: shirt, hairColor: hair,
+      charIndex: idx, charName: CHAR_NAME[idx],
+      group: root, body: body, bill: bill, headG: headG, mesh: mesh, mat: mat, shadow: shadow,
       legL: legL, legR: legR, armL: armL, armR: armR,
-      f: {
-        eyeL: eyeL, eyeR: eyeR, pupilL: pupilL, pupilR: pupilR, glintL: glintL, glintR: glintR,
-        browL: browL, browR: browR, mouthSmile: mouthSmile, mouthO: mouthO, mouthFlat: mouthFlat,
-        mouthSad: mouthSad, mouthBig: mouthBig, blushL: blushL, blushR: blushR, xL: xL, xR: xR,
-        wonL: wonL, wonR: wonR, icon: moodIcon
-      },
-      style: style, outfit: outfit, baseScale: scale, scaleNow: scale, sizeMode: 0,
+      f: { icon: moodIcon },
+      charHeight: H, headTopY: H * 0.985, aspect: 0.33,
+      baseScale: 1, scaleNow: 1, sizeMode: 0,
       state: 'walk', t: rnd(0, 3), phase: rnd(0, 6), face: 'idle', faceT: 0,
       vy: 0, y: 0, vel: new THREE.Vector3(), walkSpeed: rnd(0.9, 1.7),
       target: new THREE.Vector3(rnd(-5, 5), 0, rnd(2, 5)),
       grabT: 0, spin: 0, coffeeT: 0, spicyT: 0, shockT: 0, dizzyT: 0, wetT: 0, sitT: 0,
-      tumble: 0, cool: 0, abY: 0, abDelay: 0, abFall: false, panicT: 0, alienT: 0, alienG: null
+      tumble: 0, cool: 0, abY: 0, abDelay: 0, abFall: false, panicT: 0, alienT: 0, alienG: null,
+      tint: [1, 1, 1], tintTo: [1, 1, 1], flip: 1, crop: 1
     };
     root.position.set(opt.x === undefined ? rnd(-4, 4) : opt.x, SY, opt.z === undefined ? rnd(2, 5) : opt.z);
     root.rotation.y = rnd(-Math.PI, Math.PI);
     world.add(root);
-    root.traverse(function (o) {
-      if (o.isMesh) {
-        o.userData.citizen = c;
-        pickables.push(o);
-        if (o.geometry && o.geometry.type === 'SphereGeometry') o.castShadow = true;
-      }
-    });
-    face.traverse(function (o) { if (o.isMesh && o.castShadow) o.castShadow = false; });
+    mesh.userData.citizen = c;
+    pickables.push(mesh);
     citizens.push(c);
+    if (charTex[idx]) applyCharTexture(c);
     return c;
   }
 
-  /* 표정 */
+  /* 빌보드 갱신: 카메라 정면 고정 · 걷기 바운스 · 상태별 몸짓 · 색조 · 그림자 */
+  var TINT_ALIEN = [0.62, 1.05, 0.6];
+  var TINT_WHITE = [1, 1, 1];
+
+  function updateBillboard(c, dt, t) {
+    var p = c.group.position;
+    var bill = c.bill;
+
+    /* Y축 기준으로 항상 카메라 정면 */
+    var yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
+    bill.rotation.y = yaw - c.group.rotation.y;
+
+    /* 이동 방향에 따른 좌우 반전 */
+    if (c.state === 'walk') {
+      var mvx = c.target.x - p.x, mvz = c.target.z - p.z;
+      if (mvx * mvx + mvz * mvz > 0.04) {
+        var along = mvx * Math.cos(cam.yaw) - mvz * Math.sin(cam.yaw);
+        if (along > 0.07) c.flip = 1;
+        else if (along < -0.07) c.flip = -1;
+      }
+    }
+
+    var roll = 0, pitch = 0, lift = 0, squash = 1, bounce = 0;
+    if (c.state === 'walk') {
+      bounce = Math.abs(Math.sin(c.phase)) * (c.coffeeT > 0 ? 0.075 : 0.05);
+      roll = Math.sin(c.phase * 0.5) * 0.045;
+      pitch = 0.02 + Math.min(0.03, c.walkSpeed * 0.012);
+    } else if (c.state === 'idle') {
+      bounce = Math.sin(t * 2 + c.id) * 0.008;
+      roll = Math.sin(t * 1.3 + c.id) * 0.012;
+    } else if (c.state === 'grabbed') {
+      roll = Math.sin(t * 3.4 + c.id) * 0.12;
+      pitch = Math.sin(t * 2.1 + c.id) * 0.07;
+      bounce = Math.sin(t * 5 + c.id) * 0.03;
+    } else if (c.state === 'abduct') {
+      roll = Math.cos(t * 2.7 + c.id) * 0.16;
+      pitch = Math.sin(t * 3.2 + c.id) * 0.1;
+      bounce = Math.sin(t * 6 + c.id) * 0.05;
+    } else if (c.state === 'air' || c.state === 'jump') {
+      roll = Math.sin(c.tumble) * 0.2;
+      pitch = Math.cos(c.tumble * 0.8) * 0.12;
+    } else if (c.state === 'sit') {
+      lift = 0; squash = 1; pitch = -0.1;
+      bounce = Math.sin(t * 1.4) * 0.008;
+    } else if (c.state === 'tornado') {
+      roll = Math.sin(t * 9 + c.id) * 0.22;
+      pitch = Math.cos(t * 8 + c.id) * 0.12;
+    } else if (c.state === 'hole' || c.state === 'trash') {
+      roll = Math.sin(t * 14) * 0.1;
+    }
+
+    bill.rotation.x = damp(bill.rotation.x, pitch, 9, dt);
+    bill.rotation.z = damp(bill.rotation.z, roll, 11, dt);
+    bill.position.y = lerp(bill.position.y, lift + bounce, 1 - Math.exp(-13 * dt));
+    bill.scale.y = damp(bill.scale.y, squash, 8, dt);
+
+    /* 앉을 때는 허리 아래를 잘라내 벤치에 앉은 모습으로 */
+    var cropTo = c.state === 'sit' ? 0.56 : 1;
+    if (Math.abs(c.crop - cropTo) > 0.002) {
+      c.crop = damp(c.crop, cropTo, 13, dt);
+      var uv = c.mesh.geometry.attributes.uv;
+      var yBot = 1 - c.crop;
+      uv.setY(0, 1); uv.setY(1, 1); uv.setY(2, yBot); uv.setY(3, yBot);
+      uv.needsUpdate = true;
+    }
+    c.mesh.scale.set(c.charHeight * c.aspect * c.flip, c.charHeight * c.crop, 1);
+    c.mesh.position.y = c.charHeight * c.crop * 0.5;
+    c.headG.position.y = c.charHeight * c.crop - 0.26;
+
+    /* 감정·상태 색조 × 밤 밝기 */
+    var to = c.alienT > 0 ? TINT_ALIEN : c.tintTo;
+    c.tint[0] = damp(c.tint[0], to[0], 7, dt);
+    c.tint[1] = damp(c.tint[1], to[1], 7, dt);
+    c.tint[2] = damp(c.tint[2], to[2], 7, dt);
+    var br = lerp(1.09, 0.6, night);
+    c.mat.color.setRGB(c.tint[0] * br, c.tint[1] * br, c.tint[2] * br);
+
+    /* 바닥 그림자 (떠 있으면 작고 흐리게) */
+    var sh = c.shadow;
+    if (sh) {
+      var lifted = Math.max(0, p.y - SY);
+      var sw = c.charHeight * 0.66 * c.scaleNow;
+      sh.position.set(p.x, SY + 0.014, p.z);
+      sh.scale.set(sw, sw * 0.62, 1);
+      var op = 0.5 / (1 + lifted * 1.1);
+      if (c.state === 'hole' || c.state === 'trash') op *= 0.2;
+      sh.material.opacity = op * (0.75 + 0.25 * (1 - night));
+    }
+  }
+
+  /* 표정 — 실제 인물 사진 위에 감정 아이콘과 색조로 표현 */
+  function setTint(c, rgb) {
+    c.tintTo = rgb || TINT_WHITE;
+  }
+
+  function setMood(c, kind, size, y) {
+    var ic = c.f.icon;
+    ic.material.map = iconTex(kind);
+    ic.material.needsUpdate = true;
+    ic.material.rotation = 0;
+    var s = size === undefined ? 0.34 : size;
+    ic.scale.set(s, s, 1);
+    ic.position.set(0, y === undefined ? 0.36 : y, 0.02);
+    ic.visible = true;
+  }
+
+  function hideMood(c) {
+    c.f.icon.visible = false;
+  }
+
   function setFace(c, name, dur) {
     c.face = name;
     c.faceT = dur === undefined ? 0 : dur;
-    var f = c.f;
-    f.mouthSmile.visible = false; f.mouthO.visible = false; f.mouthFlat.visible = false;
-    f.mouthSad.visible = false; f.mouthBig.visible = false;
-    f.blushL.visible = false; f.blushR.visible = false;
-    f.xL.visible = false; f.xR.visible = false;
-    f.wonL.visible = false; f.wonR.visible = false;
-    f.eyeL.visible = true; f.eyeR.visible = true;
-    f.pupilL.visible = true; f.pupilR.visible = true;
-    f.glintL.visible = true; f.glintR.visible = true;
-    f.icon.visible = false;
-    f.eyeL.scale.set(0.085, 0.105, 0.055); f.eyeR.scale.set(0.085, 0.105, 0.055);
-    f.eyeL.position.y = 0.02; f.eyeR.position.y = 0.02;
-    f.browL.position.y = 0.135; f.browR.position.y = 0.135;
-    f.browL.rotation.z = 0.12; f.browR.rotation.z = -0.12;
-    c.headMat.color.set(c.skin);
-    c.hairMat.color.set(c.hairColor);
+    hideMood(c);
+    setTint(c, null);
 
     if (name === 'idle') {
-      f.mouthSmile.visible = true;
-      f.mouthSmile.scale.set(1, 1, 1);
-      f.mouthSmile.position.y = -0.135;
+      setTint(c, null);
     } else if (name === 'happy') {
-      f.mouthSmile.visible = true;
-      f.mouthSmile.scale.set(1.4, 1.5, 1);
-      f.mouthSmile.position.y = -0.125;
-      f.eyeL.scale.set(0.085, 0.045, 0.05); f.eyeR.scale.set(0.085, 0.045, 0.05);
-      f.pupilL.visible = false; f.pupilR.visible = false;
-      f.glintL.visible = false; f.glintR.visible = false;
-      f.blushL.visible = true; f.blushR.visible = true;
+      setMood(c, 'heart', 0.3, 0.34);
     } else if (name === 'grin') {
-      f.mouthBig.visible = true;
-      f.eyeL.scale.set(0.09, 0.06, 0.05); f.eyeR.scale.set(0.09, 0.06, 0.05);
-      f.blushL.visible = true; f.blushR.visible = true;
+      setMood(c, 'heart', 0.42, 0.38);
     } else if (name === 'surprise') {
-      f.eyeL.scale.set(0.11, 0.135, 0.06); f.eyeR.scale.set(0.11, 0.135, 0.06);
-      f.pupilL.scale.set(0.038, 0.04, 0.03); f.pupilR.scale.set(0.038, 0.04, 0.03);
-      f.mouthO.visible = true;
-      f.browL.position.y = 0.175; f.browR.position.y = 0.175;
+      setMood(c, 'excl', 0.32, 0.38);
     } else if (name === 'sad') {
-      f.mouthSad.visible = true;
-      f.browL.position.y = 0.145; f.browR.position.y = 0.145;
-      f.browL.rotation.z = -0.3; f.browR.rotation.z = 0.3;
+      setMood(c, 'sweat', 0.26, 0.32);
     } else if (name === 'won') {
-      f.wonL.visible = true; f.wonR.visible = true;
-      f.eyeL.visible = false; f.eyeR.visible = false;
-      f.pupilL.visible = false; f.pupilR.visible = false;
-      f.glintL.visible = false; f.glintR.visible = false;
-      f.mouthO.visible = true;
+      setMood(c, 'won', 0.34, 0.4);
+      setTint(c, [1.16, 1.06, 0.72]);
     } else if (name === 'spicy') {
-      f.mouthO.visible = true;
-      f.eyeL.scale.set(0.1, 0.12, 0.06); f.eyeR.scale.set(0.1, 0.12, 0.06);
-      f.browL.rotation.z = -0.4; f.browR.rotation.z = 0.4;
-      f.blushL.visible = true; f.blushR.visible = true;
-      c.headMat.color.set('#f4796a');
+      setMood(c, 'fire', 0.28, 0.34);
+      setTint(c, [1.2, 0.66, 0.6]);
     } else if (name === 'shock') {
-      f.xL.visible = true; f.xR.visible = true;
-      f.eyeL.visible = false; f.eyeR.visible = false;
-      f.pupilL.visible = false; f.pupilR.visible = false;
-      f.glintL.visible = false; f.glintR.visible = false;
-      f.mouthO.visible = true;
-      c.headMat.color.set('#6b5a4a');
-      c.hairMat.color.set('#2b2119');
+      setMood(c, 'spark', 0.32, 0.36);
+      setTint(c, [0.46, 0.42, 0.4]);
     } else if (name === 'dizzy') {
-      f.xL.visible = true; f.xR.visible = true;
-      f.eyeL.visible = false; f.eyeR.visible = false;
-      f.pupilL.visible = false; f.pupilR.visible = false;
-      f.glintL.visible = false; f.glintR.visible = false;
-      f.mouthFlat.visible = true;
-      f.icon.material = new THREE.SpriteMaterial({ map: iconTex('star'), transparent: true, depthWrite: false });
-      f.icon.visible = true;
+      setMood(c, 'star', 0.38, 0.38);
     } else if (name === 'sleep') {
-      f.mouthFlat.visible = true;
-      f.eyeL.scale.set(0.085, 0.018, 0.05); f.eyeR.scale.set(0.085, 0.018, 0.05);
-      f.pupilL.visible = false; f.pupilR.visible = false;
-      f.glintL.visible = false; f.glintR.visible = false;
-      f.icon.material = new THREE.SpriteMaterial({ map: iconTex('zzz'), transparent: true, depthWrite: false });
-      f.icon.visible = true;
+      setMood(c, 'zzz', 0.4, 0.42);
     } else if (name === 'wet') {
-      f.eyeL.scale.set(0.09, 0.05, 0.05); f.eyeR.scale.set(0.09, 0.05, 0.05);
-      f.mouthFlat.visible = true;
+      setMood(c, 'drop', 0.22, 0.3);
+      setTint(c, [0.8, 0.9, 1.12]);
     }
   }
 
@@ -2281,8 +2023,8 @@
     c.coffeeT = 7; c.spicyT = 0;
     setFace(c, 'happy', 7);
     var p = c.group.position;
-    var cup = icon('cup', 0.6);
-    cup.position.set(0, 2.3, 0.3);
+    var cup = icon('cup', 0.34);
+    cup.position.set(0.3, 0.3, 0.22);
     c.headG.add(cup);
     setTimeout(function () { c.headG.remove(cup); }, 1400);
     Sfx.sip();
@@ -2344,7 +2086,7 @@
   function spit(c, kind, size) {
     var sz = (size || 1) * 0.3;
     for (var i = 0; i < 3; i++) {
-      spawnPart(c.group.position.x + rnd(-0.3, 0.3), SY + c.y + 2.3, c.group.position.z + rnd(-0.2, 0.2),
+      spawnPart(c.group.position.x + rnd(-0.3, 0.3), SY + c.y + c.headTopY * c.scaleNow - 0.1, c.group.position.z + rnd(-0.2, 0.2),
         rnd(-1.2, 1.2), rnd(1.5, 3), rnd(-1.2, 1.2), kind, sz, 0.9);
     }
   }
@@ -2402,26 +2144,24 @@
     return sp;
   }
 
-  /* 외계인 더듬이 · 녹색 피부 (납치됐다 돌아온 시민) */
+  /* 외계인 더듬이 (납치됐다 돌아온 시민: 초록 색조는 updateBillboard의 alienT가 처리) */
   function giveAlienLook(c, dur) {
     if (c.alienT > 0) return;
     c.alienT = dur || 10;
     var g = new THREE.Group();
     var stalk = M('#4fae5c', { rough: 0.6 });
     [-1, 1].forEach(function (s) {
-      var st = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.32, 5), stalk);
-      st.position.set(s * 0.13, 0.5, 0);
-      st.rotation.z = -s * 0.34;
+      var st = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.24, 5), stalk);
+      st.position.set(s * 0.09, 0.26, 0.05);
+      st.rotation.z = -s * 0.32;
       g.add(st);
-      var ball = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6),
+      var ball = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6),
         new THREE.MeshStandardMaterial({ color: 0xa8ff8a, emissive: new THREE.Color(0x6cff3d), emissiveIntensity: 1.3, roughness: 0.5 }));
-      ball.position.set(s * 0.18, 0.66, 0);
+      ball.position.set(s * 0.13, 0.4, 0.05);
       g.add(ball);
     });
     c.headG.add(g);
     c.alienG = g;
-    c.headMat.color.set('#9fe08a');
-    c.hairMat.color.set('#5fbf6a');
   }
 
   /* ---------- 파티클 ---------- */
@@ -3548,6 +3288,7 @@
     var p = c.group.position;
     c.scaleNow = damp(c.scaleNow, c.baseScale, 7, dt);
     if (c.state !== 'trash' && c.state !== 'hole') c.group.scale.setScalar(c.scaleNow);
+    updateBillboard(c, dt, t);
 
     if (c.cool > 0) c.cool -= dt;
     if (c.panicT > 0) c.panicT -= dt;
@@ -4189,17 +3930,19 @@
      초기 시민 · 시작
      ========================================================= */
   var PRESETS = [
-    { style: 'bob', outfit: 'dress', x: -2.6, z: 3.2, shirt: '#ff9ecd', pants: '#5a4a7a', hair: '#2b2430' },
-    { style: 'short', outfit: 'hoodie', x: -0.3, z: 4.4, shirt: '#63c8f2', pants: '#3f4a63', hair: '#1f1f2b', bag: '#e8563f' },
-    { style: 'pony', outfit: 'tee', x: 2.4, z: 2.6, shirt: '#ffd93d', pants: '#2f6f8f', hair: '#6b4a2c', shades: true },
-    { style: 'bun', outfit: 'jacket', x: -4.1, z: 4.6, shirt: '#8de08a', pants: '#43484f', hair: '#4a3428', glasses: true },
-    { style: 'cap', outfit: 'hoodie', x: 4.2, z: 4.6, shirt: '#ff8c8c', pants: '#7a5230', hair: '#2b2430', capColor: '#4a7fd0', scale: 0.78 },
-    { style: 'beanie', outfit: 'jacket', x: -1.4, z: 5.4, shirt: '#9b8cff', pants: '#2d3a5a', hair: '#c9a063', scarf: '#e8563f', capColor: '#7bc47f' },
-    { style: 'afro', outfit: 'tee', x: 0.9, z: 5.7, shirt: '#ff7043', pants: '#3f4a63', hair: '#2b2430' },
-    { style: 'long', outfit: 'dress', x: 3.6, z: 3.6, shirt: '#7de0d3', pants: '#5a4a7a', hair: '#4a3428', bag: '#c9a24a' },
-    { style: 'short', outfit: 'jacket', x: -3.4, z: 1.8, shirt: '#fafafa', pants: '#5a4a7a', hair: '#8a5a3a', glasses: true },
-    { style: 'bob', outfit: 'tee', x: 1.9, z: 4.6, shirt: '#5b74e8', pants: '#43484f', hair: '#3c2f4a', phones: true, scale: 0.8 },
-    { style: 'pony', outfit: 'hoodie', x: -0.9, z: 2.2, shirt: '#b0e57c', pants: '#2f6f8f', hair: '#1f1f2b', bag: '#5b74e8' }
+    { char: 11, x: -2.6, z: 3.2 },
+    { char: 1, x: -0.3, z: 4.4 },
+    { char: 3, x: 2.4, z: 2.6 },
+    { char: 7, x: -4.1, z: 4.6 },
+    { char: 3, x: 4.2, z: 4.6 },
+    { char: 2, x: -1.4, z: 5.4 },
+    { char: 5, x: 0.9, z: 5.7 },
+    { char: 0, x: 3.6, z: 3.6 },
+    { char: 6, x: -3.4, z: 1.8 },
+    { char: 4, x: 1.9, z: 4.6 },
+    { char: 8, x: -0.9, z: 2.2 },
+    { char: 9, x: -5.2, z: 3.0 },
+    { char: 10, x: 5.4, z: 3.2 }
   ];
   PRESETS.forEach(function (o) {
     var c = makeCitizen(o);
@@ -4289,10 +4032,11 @@
   /* 테스트 · 디버그용 (일반 사용에는 영향 없음) */
   window.__PCG = {
     ready: true,
-    version: '3d-2',
+    version: '3d-7',
     citizens: citizens,
     props: props,
     cars: carList,
+    charLoad: function () { return { loaded: charLoaded, failed: charFailed, total: CHAR_N }; },
     state: function () {
       var perching = 0, flying = 0, breads0 = 0;
       pigeons.forEach(function (pg) {
@@ -4325,6 +4069,7 @@
         info: citizens.map(function (c) {
           return {
             state: c.state, face: c.face,
+            char: c.charName, charIndex: c.charIndex, hasTexture: !!c.mat.map,
             coffee: c.coffeeT > 0, spicy: c.spicyT > 0, wet: c.wetT > 0,
             shock: c.shockT > 0, dizzy: c.dizzyT > 0, size: c.sizeMode,
             alien: c.alienT > 0,
