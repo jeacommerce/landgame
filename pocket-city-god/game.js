@@ -748,6 +748,7 @@
         rnd(-3.5, 3.5), rnd(6, 11), rnd(-3.5, 3.5), 'drop', rnd(0.13, 0.24), 1.1);
     }
     shakeScreen(0.25);
+    scarePigeonsNear(hydrant.pos.x, hydrant.pos.z, 6);
     citizensNear(hydrant.pos.x, hydrant.pos.z, 4.6, function (c) {
       if (c.state === 'grabbed') return;
       wetCitizen(c);
@@ -1330,6 +1331,385 @@
   }
 
   /* =========================================================
+     붕어빵 · 비둘기 떼
+     ========================================================= */
+  function makeBreadMesh() {
+    var g = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), M('#e9b96b', { rough: 0.8 }));
+    body.scale.set(0.78, 0.5, 1.25);
+    body.castShadow = true;
+    g.add(body);
+    var tail = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.22, 8), M('#ddaa58', { rough: 0.8 }));
+    tail.rotation.x = -Math.PI / 2;
+    tail.position.z = -0.32;
+    g.add(tail);
+    [-0.055, 0.055].forEach(function (sx) {
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), M('#5a3a1e', { rough: 0.5 }));
+      eye.position.set(sx * 1.35, 0.065, 0.19);
+      g.add(eye);
+    });
+    for (var i = 0; i < 3; i++) {
+      var line = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.025, 0.025), M('#c9903f', { rough: 0.85 }));
+      line.position.set(0, 0.1, -0.06 + i * 0.12);
+      g.add(line);
+    }
+    return g;
+  }
+
+  /* ---------- 붕어빵 노점 (떡볶이 옆 인도) ---------- */
+  var breadStand = (function () {
+    var g = new THREE.Group();
+    var top = box(1.5, 0.09, 1.0, '#c98f5a', { rough: 0.8 });
+    top.position.y = 0.86; g.add(top);
+    var cloth = box(1.58, 0.07, 1.08, '#e8563f', { rough: 0.9 });
+    cloth.position.y = 0.94; g.add(cloth);
+    [-0.62, 0.62].forEach(function (sx) {
+      [-0.38, 0.38].forEach(function (sz) {
+        var leg = cyl(0.05, 0.05, 0.86, 6, '#8a6a4a', { rough: 0.8 });
+        leg.position.set(sx, 0.43, sz); g.add(leg);
+      });
+    });
+    var basket = cyl(0.42, 0.34, 0.3, 14, '#b9834a', { rough: 0.9 });
+    basket.position.set(-0.3, 1.12, 0); g.add(basket);
+    var basketRim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 6, 16), M('#9a6a38', { rough: 0.9 }));
+    basketRim.rotation.x = Math.PI / 2; basketRim.position.set(-0.3, 1.27, 0); g.add(basketRim);
+    for (var i = 0; i < 4; i++) {
+      var b = makeBreadMesh();
+      b.position.set(-0.3 + rnd(-0.14, 0.14), 1.27 + i * 0.045, rnd(-0.14, 0.14));
+      b.rotation.y = rnd(-0.7, 0.7);
+      b.rotation.z = rnd(-0.15, 0.15);
+      g.add(b);
+    }
+    var pan = box(0.62, 0.1, 0.44, '#3c3f47', { rough: 0.5, metal: 0.5 });
+    pan.position.set(0.4, 1.02, 0.02); g.add(pan);
+    var panIn = box(0.52, 0.04, 0.34, '#5a5f6b', { rough: 0.4, metal: 0.5 });
+    panIn.position.set(0.4, 1.08, 0.02); g.add(panIn);
+    var signTexB = canvasTex(128, 64, function (x, w, h) {
+      x.fillStyle = '#fff3d6'; x.fillRect(0, 0, w, h);
+      x.strokeStyle = '#d9663f'; x.lineWidth = 5; x.strokeRect(3, 3, w - 6, h - 6);
+      x.fillStyle = '#c7422a'; x.font = '900 27px "Noto Sans KR",Arial'; x.textAlign = 'center';
+      x.fillText('붕어빵', w / 2, 33);
+      x.fillStyle = '#7a5230'; x.font = '700 15px "Noto Sans KR",Arial';
+      x.fillText('3개 1,000원', w / 2, 53);
+    });
+    var sign = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.4, 0.05), new THREE.MeshStandardMaterial({ map: signTexB, roughness: 0.85 }));
+    sign.position.set(0.16, 1.52, -0.42); sign.rotation.y = 0.1; g.add(sign);
+    var post = cyl(0.03, 0.03, 0.6, 5, '#8a6a4a');
+    post.position.set(0.16, 1.22, -0.42); g.add(post);
+    var steam = [];
+    for (var s = 0; s < 3; s++) {
+      var sp = makeGlow(0xffffff, 0.75, null, 0);
+      sp.position.set(-0.3 + rnd(-0.22, 0.22), 1.4 + s * 0.24, rnd(-0.15, 0.15));
+      g.add(sp); steam.push(sp);
+    }
+    return { group: g, steam: steam, t: 0 };
+  })();
+  var pBread = addProp('bread', '🐟 붕어빵', breadStand.group, 2.85, 6.7, SY, 1.25, 2.0);
+  pBread.tap = function () { dropBungeoppang(pBread.pos.x + rnd(-0.5, 0.5), pBread.pos.z + 1.2); };
+  pBread.drop = function (c) { dropBungeoppang(c.group.position.x, c.group.position.z); return true; };
+
+  /* ---------- 떨어진 붕어빵 ---------- */
+  var breads = [];
+  function dropBungeoppang(x, z) {
+    x = clamp(x, -11.5, 11.5); z = clamp(z, -8, 9);
+    initPigeons();
+    Sfx.bread();
+    for (var i = 0; i < 9; i++) {
+      var m = makeBreadMesh();
+      m.position.set(x + rnd(-1.5, 1.5), SY + rnd(1.6, 3.4), z + rnd(-1.1, 1.1));
+      m.rotation.set(rnd(-0.4, 0.4), rnd(0, 6.28), rnd(-0.4, 0.4));
+      world.add(m);
+      breads.push({
+        mesh: m, vy: rnd(-1.2, 0.2), vx: rnd(-1, 1), vz: rnd(-1, 1),
+        ground: SY + 0.1, life: 0, taken: false, spin: rnd(-5, 5), shrink: 1
+      });
+    }
+    for (var k = 0; k < 16; k++) {
+      spawnPart(x + rnd(-1.3, 1.3), SY + rnd(0.9, 2.4), z + rnd(-1.1, 1.1),
+        rnd(-1.2, 1.2), rnd(0.3, 1.8), rnd(-1.2, 1.2), pick(['sparkle', 'smoke', 'sweat']), rnd(0.2, 0.34), 0.85);
+    }
+    toast('🐟 따끈한 붕어빵! 비둘기 떼가 몰려와요');
+    launchPigeonFlock(x, z);
+  }
+
+  /* ---------- 비둘기 모델 · 무리 ---------- */
+  var pigeons = [], pigeonReady = false, cooCD = 0;
+  function initPigeons() {
+    if (pigeonReady) return;
+    pigeonReady = true;
+    var gBody = new THREE.SphereGeometry(0.17, 12, 10);
+    var gHead = new THREE.SphereGeometry(0.095, 10, 8);
+    var gBeak = new THREE.ConeGeometry(0.035, 0.1, 6);
+    var gTail = new THREE.BoxGeometry(0.13, 0.035, 0.22);
+    var gWingL = new THREE.BoxGeometry(0.13, 0.028, 0.22); gWingL.translate(0.065, 0, 0);
+    var gWingR = new THREE.BoxGeometry(0.13, 0.028, 0.22); gWingR.translate(-0.065, 0, 0);
+    var gEye = new THREE.SphereGeometry(0.019, 6, 6);
+    var cols = [
+      ['#9aa4b8', '#c9d1de'], ['#7f8798', '#aab3c4'], ['#d8dbe4', '#f2f4f8'],
+      ['#8c7f78', '#b6a89f'], ['#a8b0c0', '#d6dbe6'], ['#6f7686', '#b7bfd0']
+    ];
+    for (var i = 0; i < 14; i++) {
+      var col = pick(cols);
+      var mg = new THREE.Group();
+      var bMat = M(col[0], { rough: 0.88 });
+      var wMat = M(col[1], { rough: 0.88 });
+      var body = new THREE.Mesh(gBody, bMat);
+      body.scale.set(0.85, 0.82, 1.3);
+      body.castShadow = true;
+      mg.add(body);
+      var head = new THREE.Mesh(gHead, bMat);
+      head.position.set(0, 0.15, 0.19);
+      head.castShadow = true;
+      mg.add(head);
+      var beak = new THREE.Mesh(gBeak, M('#e8a04a', { rough: 0.6 }));
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, 0.135, 0.28);
+      mg.add(beak);
+      var tail = new THREE.Mesh(gTail, wMat);
+      tail.position.set(0, 0.025, -0.26);
+      tail.rotation.x = -0.2;
+      mg.add(tail);
+      var wl = new THREE.Mesh(gWingL, wMat);
+      wl.position.set(-0.1, 0.035, 0.03);
+      mg.add(wl);
+      var wr = new THREE.Mesh(gWingR, wMat);
+      wr.position.set(0.1, 0.035, 0.03);
+      mg.add(wr);
+      [-1, 1].forEach(function (s) {
+        var e = new THREE.Mesh(gEye, M('#2a2a33', { rough: 0.4 }));
+        e.position.set(s * 0.06, 0.17, 0.245);
+        mg.add(e);
+      });
+      mg.scale.setScalar(1.25);
+      mg.visible = false;
+      world.add(mg);
+      pigeons.push({
+        group: mg, wingL: wl, wingR: wr, head: head, state: 'off', t: 0, phase: rnd(0, 6),
+        speedFly: rnd(4.6, 6.6), target: new THREE.Vector3(), perchC: null, perchT: 0,
+        human: null, eatBread: null, eatT: 0, groundY: SY + 0.16, mode: null
+      });
+    }
+  }
+
+  function pickBreadSpot() {
+    var cand = [];
+    breads.forEach(function (b) { if (!b.taken) cand.push(b); });
+    return cand.length ? pick(cand) : null;
+  }
+
+  function launchPigeonFlock(x, z) {
+    var busy = 0;
+    pigeons.forEach(function (pg) { if (pg.state !== 'off') busy++; });
+    var list = [];
+    pigeons.forEach(function (pg) { if (pg.state === 'off') list.push(pg); });
+    var cnt = Math.min(12 - busy, list.length, 12);
+    for (var i = 0; i < cnt; i++) {
+      var pg = list[i];
+      var b = pickBreadSpot();
+      pg.state = 'fly'; pg.t = 0; pg.mode = 'bread'; pg.perchC = null; pg.human = null;
+      pg.eatBread = b;
+      pg.group.visible = true;
+      pg.wingL.rotation.z = -0.5; pg.wingR.rotation.z = 0.5;
+      if (Math.random() < 0.5) {
+        pg.group.position.set(x + rnd(-8, 8), rnd(8.5, 12), z + rnd(-7, 1));
+      } else {
+        pg.group.position.set(x + (Math.random() < 0.5 ? -1 : 1) * rnd(9, 14), rnd(6, 10), z + rnd(-4, 4));
+      }
+      pg.group.rotation.y = rnd(0, Math.PI * 2);
+      if (b) {
+        pg.groundY = b.mesh.position.y + 0.02;
+        pg.target.set(b.mesh.position.x, SY + 0.17, b.mesh.position.z);
+      } else {
+        pg.target.set(x + rnd(-1.2, 1.2), SY + 0.17, z + rnd(-1.2, 1.2));
+      }
+    }
+    Sfx.flap();
+    setTimeout(function () { Sfx.flap(); }, 230);
+  }
+
+  function countPigeonsOn(c) {
+    var n = 0;
+    pigeons.forEach(function (pg) { if (pg.state === 'perch' && pg.perchC === c) n++; });
+    return n;
+  }
+
+  function panicCitizen(c) {
+    if (c.state === 'grabbed' || c.state === 'abduct' || c.state === 'hole' || c.state === 'trash' || c.state === 'tornado') return;
+    if (c.state === 'sit') { c.y = 0; c.group.position.y = SY; }
+    c.panicT = 2.6;
+    c.state = 'walk';
+    c.t = 0;
+    c.target.set(clamp(c.group.position.x + rnd(-5, 5), -5.5, 5.5), 0, clamp(c.group.position.z + rnd(-3, 6), 1, 8));
+    setFace(c, 'surprise', 2.4);
+    sayBubble(c.group, pick(['으악 비둘기!!', '내 머리!!', '비둘기가 왜!!']), 1.9);
+    Sfx.squeak();
+  }
+
+  function pigeonPerch(pg, c) {
+    if (!c || countPigeonsOn(c) >= 2) { pigeonScare(pg, true); return; }
+    pg.state = 'perch'; pg.t = 0; pg.perchC = c; pg.perchT = rnd(2.4, 5.0);
+    pg.mode = 'perch'; pg.human = null;
+    pg.group.rotation.y = c.group.rotation.y + Math.PI;
+    Sfx.coo();
+    panicCitizen(c);
+  }
+
+  function pigeonScare(pg, quiet) {
+    if (pg.state === 'off' || pg.state === 'leave') return;
+    pg.state = 'leave'; pg.t = 0;
+    pg.perchC = null; pg.human = null; pg.eatBread = null;
+    pg.target.set(pg.group.position.x + rnd(-5, 5), 15 + rnd(0, 4), pg.group.position.z + rnd(-4, 4));
+    pg.group.visible = true;
+    if (!quiet) Sfx.flap();
+  }
+
+  function scarePigeonsNear(x, z, r) {
+    var n = 0;
+    pigeons.forEach(function (pg) {
+      if (pg.state === 'off' || pg.state === 'leave') return;
+      if (Math.hypot(pg.group.position.x - x, pg.group.position.z - z) < r) { pigeonScare(pg, n > 0); n++; }
+    });
+    if (n) Sfx.flap();
+  }
+  function scarePigeonsOn(c) {
+    var n = 0;
+    pigeons.forEach(function (pg) {
+      if (pg.state === 'off' || pg.state === 'leave') return;
+      if (pg.perchC === c) { pigeonScare(pg, n > 0); n++; }
+    });
+    if (n) Sfx.flap();
+  }
+
+  function pickNextPigeonTarget(pg) {
+    pg.mode = null; pg.human = null;
+    var best = null, bd = 10;
+    citizens.forEach(function (c) {
+      if (c.state !== 'walk' && c.state !== 'idle' && c.state !== 'sit') return;
+      if (countPigeonsOn(c) >= 2) return;
+      var d = Math.hypot(c.group.position.x - pg.group.position.x, c.group.position.z - pg.group.position.z);
+      if (d < bd) { bd = d; best = c; }
+    });
+    if (best && Math.random() < 0.8) {
+      pg.human = best;
+      pg.mode = 'human';
+      pg.state = 'fly'; pg.t = 0;
+      pg.target.set(best.group.position.x, best.group.position.y + 2.14 * (best.scaleNow || 1), best.group.position.z);
+      Sfx.flap();
+      return;
+    }
+    var b = pickBreadSpot();
+    if (b) {
+      pg.mode = 'bread';
+      pg.eatBread = b;
+      pg.groundY = b.mesh.position.y + 0.02;
+      pg.target.set(b.mesh.position.x, SY + 0.17, b.mesh.position.z);
+      pg.state = 'fly'; pg.t = 0;
+      return;
+    }
+    pigeonScare(pg, true);
+  }
+
+  function updatePigeons(dt, t) {
+    cooCD -= dt;
+    var quiet = false;
+    for (var i = 0; i < pigeons.length; i++) {
+      var pg = pigeons[i];
+      if (pg.state === 'off') continue;
+      var g = pg.group;
+      pg.t += dt;
+      var flying = (pg.state === 'fly' || pg.state === 'leave');
+      if (flying) {
+        var fl = Math.sin(t * 24 + pg.phase);
+        pg.wingL.rotation.z = -0.55 - fl * 0.8;
+        pg.wingR.rotation.z = 0.55 + fl * 0.8;
+        g.rotation.x = 0;
+      } else {
+        pg.wingL.rotation.z = damp(pg.wingL.rotation.z, -0.12, 8, dt);
+        pg.wingR.rotation.z = damp(pg.wingR.rotation.z, 0.12, 8, dt);
+      }
+
+      if (pg.state === 'fly') {
+        if (pg.mode === 'human') {
+          var hc = pg.human;
+          if (!hc || (hc.state !== 'walk' && hc.state !== 'idle' && hc.state !== 'sit')) { pigeonScare(pg, true); continue; }
+          pg.target.set(hc.group.position.x, hc.group.position.y + 2.14 * (hc.scaleNow || 1), hc.group.position.z);
+        }
+        var dv = pg.target.clone().sub(g.position);
+        var dist = dv.length();
+        if (dist < 0.42) {
+          if (pg.mode === 'bread') {
+            pg.state = 'eat'; pg.t = 0; pg.eatT = rnd(1.4, 2.8);
+            g.position.y = SY + 0.17;
+            if (!pg.eatBread || pg.eatBread.taken) { var nb = pickBreadSpot(); if (nb) pg.eatBread = nb; }
+          } else {
+            pigeonPerch(pg, pg.human);
+          }
+        } else {
+          dv.multiplyScalar(Math.min(dist, pg.speedFly * dt) / dist);
+          g.position.add(dv);
+          g.rotation.y = Math.atan2(dv.x, dv.z);
+        }
+      } else if (pg.state === 'eat') {
+        g.position.y = (pg.groundY || SY + 0.16) + Math.abs(Math.sin(t * 9 + pg.phase)) * 0.02;
+        pg.head.rotation.x = Math.sin(t * 11 + pg.phase) > 0.2 ? 0.75 : -0.15;
+        if (Math.random() < dt * 2.4) {
+          spawnPart(g.position.x + rnd(-0.25, 0.25), SY + 0.12, g.position.z + rnd(-0.25, 0.25),
+            rnd(-0.7, 0.7), rnd(0.3, 1.2), rnd(-0.7, 0.7), 'smoke', rnd(0.12, 0.22), 0.5);
+        }
+        if (pg.t > pg.eatT) {
+          if (pg.eatBread) { pg.eatBread.taken = true; pg.eatBread = null; }
+          pg.head.rotation.x = 0;
+          pickNextPigeonTarget(pg);
+        }
+      } else if (pg.state === 'perch') {
+        var c = pg.perchC;
+        if (!c || (c.state !== 'walk' && c.state !== 'idle' && c.state !== 'sit')) { pigeonScare(pg, true); continue; }
+        var s = c.scaleNow || 1;
+        g.position.set(c.group.position.x, c.group.position.y + 2.26 * s + Math.sin(t * 3 + pg.phase) * 0.012, c.group.position.z);
+        g.rotation.y = c.group.rotation.y + Math.PI;
+        pg.perchT -= dt;
+        quiet = true;
+        if (pg.perchT <= 0) pigeonScare(pg);
+      } else if (pg.state === 'leave') {
+        var dl = pg.target.clone().sub(g.position);
+        var dd = dl.length();
+        if (dd < 0.6 || g.position.y > 17) { pg.state = 'off'; g.visible = false; continue; }
+        dl.multiplyScalar(Math.min(dd, 7.5 * dt) / dd);
+        g.position.add(dl);
+        g.rotation.y = Math.atan2(dl.x, dl.z);
+      }
+    }
+    if (quiet && cooCD <= 0) { cooCD = rnd(1.8, 3.6); Sfx.coo(); }
+  }
+
+  function updateBreads(dt, t) {
+    for (var i = breads.length - 1; i >= 0; i--) {
+      var b = breads[i];
+      if (b.taken) {
+        b.shrink -= dt * 3.6;
+        if (b.shrink <= 0.02) { world.remove(b.mesh); breads.splice(i, 1); continue; }
+        b.mesh.scale.setScalar(Math.max(0.02, b.shrink));
+        b.mesh.position.y += dt * 0.45;
+        continue;
+      }
+      b.life += dt;
+      if (b.mesh.position.y > b.ground + 0.005 || b.vy !== 0) {
+        b.vy -= 20 * dt;
+        b.mesh.position.y += b.vy * dt;
+        b.mesh.position.x += b.vx * dt;
+        b.mesh.position.z += b.vz * dt;
+        b.mesh.rotation.z += b.spin * dt * 0.35;
+        if (b.mesh.position.y <= b.ground) {
+          b.mesh.position.y = b.ground;
+          if (Math.abs(b.vy) > 1.8) { b.vy = -b.vy * 0.38; b.vx *= 0.7; b.vz *= 0.7; }
+          else { b.vy = 0; b.vx = 0; b.vz = 0; b.mesh.rotation.z = 0; }
+        }
+      }
+      if (b.life > 26) b.taken = true;
+    }
+  }
+
+  /* =========================================================
      시민 (3D 인물)
      ========================================================= */
   var SKINS = ['#ffdcc2', '#f8c9a4', '#eab189', '#dda079', '#ffd3b3', '#c98f66'];
@@ -1762,7 +2142,7 @@
       vy: 0, y: 0, vel: new THREE.Vector3(), walkSpeed: rnd(0.9, 1.7),
       target: new THREE.Vector3(rnd(-5, 5), 0, rnd(2, 5)),
       grabT: 0, spin: 0, coffeeT: 0, spicyT: 0, shockT: 0, dizzyT: 0, wetT: 0, sitT: 0,
-      tumble: 0, cool: 0
+      tumble: 0, cool: 0, abY: 0, abDelay: 0, abFall: false, panicT: 0, alienT: 0, alienG: null
     };
     root.position.set(opt.x === undefined ? rnd(-4, 4) : opt.x, SY, opt.z === undefined ? rnd(2, 5) : opt.z);
     root.rotation.y = rnd(-Math.PI, Math.PI);
@@ -1926,6 +2306,7 @@
 
   function shockCitizen(c) {
     if (c.shockT > 0) return;
+    scarePigeonsOn(c);
     c.shockT = 2.6;
     setFace(c, 'shock', 2.6);
     Sfx.zap();
@@ -1966,6 +2347,81 @@
       spawnPart(c.group.position.x + rnd(-0.3, 0.3), SY + c.y + 2.3, c.group.position.z + rnd(-0.2, 0.2),
         rnd(-1.2, 1.2), rnd(1.5, 3), rnd(-1.2, 1.2), kind, sz, 0.9);
     }
+  }
+
+  /* ---------- 말풍선 (머리 위 짧은 대사) ---------- */
+  var bubbles = [], bubbleCache = {};
+  function bubbleTex(text) {
+    if (bubbleCache[text]) return bubbleCache[text];
+    var fs = 34, pad = 20;
+    var mc = document.createElement('canvas').getContext('2d');
+    mc.font = '800 ' + fs + 'px "Noto Sans KR", "Malgun Gothic", Arial, sans-serif';
+    var tw = Math.ceil(mc.measureText(text).width);
+    var w = Math.max(96, tw + pad * 2), h = fs + 22;
+    var info = {};
+    var t = canvasTex(w, h + 18, function (x) {
+      x.clearRect(0, 0, w, h + 18);
+      var r = 14;
+      x.beginPath();
+      x.moveTo(r + 3, 3); x.lineTo(w - r - 3, 3);
+      x.quadraticCurveTo(w - 3, 3, w - 3, r + 3);
+      x.lineTo(w - 3, h - r - 3);
+      x.quadraticCurveTo(w - 3, h - 3, w - r - 3, h - 3);
+      x.lineTo(w / 2 + 9, h - 3);
+      x.lineTo(w / 2, h + 11);
+      x.lineTo(w / 2 - 9, h - 3);
+      x.lineTo(r + 3, h - 3);
+      x.quadraticCurveTo(3, h - 3, 3, h - r - 3);
+      x.lineTo(3, r + 3);
+      x.quadraticCurveTo(3, 3, r + 3, 3);
+      x.closePath();
+      x.fillStyle = 'rgba(255,255,255,0.95)';
+      x.fill();
+      x.strokeStyle = 'rgba(70,58,110,0.38)';
+      x.lineWidth = 3;
+      x.stroke();
+      x.fillStyle = '#2f2a46';
+      x.font = '800 ' + fs + 'px "Noto Sans KR", "Malgun Gothic", Arial, sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(text, w / 2, h / 2);
+    });
+    info.tex = t; info.w = w; info.h = h + 18;
+    bubbleCache[text] = info;
+    return info;
+  }
+  function sayBubble(parent, text, dur, y) {
+    if (!parent) return null;
+    var info = bubbleTex(text);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: info.tex, transparent: true, depthWrite: false, depthTest: false }));
+    var base = 0.6;
+    sp.scale.set(base * info.w / info.h, base, 1);
+    sp.position.set(0, y === undefined ? 2.75 : y, 0);
+    sp.renderOrder = 8;
+    parent.add(sp);
+    bubbles.push({ sp: sp, parent: parent, t: 0, life: dur || 1.7, y0: y === undefined ? 2.75 : y });
+    return sp;
+  }
+
+  /* 외계인 더듬이 · 녹색 피부 (납치됐다 돌아온 시민) */
+  function giveAlienLook(c, dur) {
+    if (c.alienT > 0) return;
+    c.alienT = dur || 10;
+    var g = new THREE.Group();
+    var stalk = M('#4fae5c', { rough: 0.6 });
+    [-1, 1].forEach(function (s) {
+      var st = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.32, 5), stalk);
+      st.position.set(s * 0.13, 0.5, 0);
+      st.rotation.z = -s * 0.34;
+      g.add(st);
+      var ball = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xa8ff8a, emissive: new THREE.Color(0x6cff3d), emissiveIntensity: 1.3, roughness: 0.5 }));
+      ball.position.set(s * 0.18, 0.66, 0);
+      g.add(ball);
+    });
+    c.headG.add(g);
+    c.alienG = g;
+    c.headMat.color.set('#9fe08a');
+    c.hairMat.color.set('#5fbf6a');
   }
 
   /* ---------- 파티클 ---------- */
@@ -2096,7 +2552,35 @@
       sip: function () { noise({ dur: 0.3, gain: 0.07, freq: 2400, type: 'bandpass', q: 3 }); },
       rustle: function () { noise({ dur: 0.45, gain: 0.09, freq: 5000, type: 'highpass' }); },
       scream: function () { tone({ freq: 900, to: 1500, dur: 0.4, type: 'sawtooth', gain: 0.05 }); tone({ freq: 1400, to: 700, dur: 0.5, type: 'triangle', gain: 0.04, delay: 0.15 }); },
-      sparkle: function () { tone({ freq: 1568, dur: 0.1, type: 'sine', gain: 0.05 }); tone({ freq: 2093, dur: 0.16, type: 'sine', gain: 0.04, delay: 0.08 }); }
+      sparkle: function () { tone({ freq: 1568, dur: 0.1, type: 'sine', gain: 0.05 }); tone({ freq: 2093, dur: 0.16, type: 'sine', gain: 0.04, delay: 0.08 }); },
+      ufo: function () {
+        tone({ freq: 150, to: 340, dur: 1.0, type: 'sine', gain: 0.1 });
+        tone({ freq: 430, to: 300, dur: 1.0, type: 'triangle', gain: 0.045, delay: 0.08 });
+        tone({ freq: 1180, to: 620, dur: 0.55, type: 'sine', gain: 0.03, delay: 0.4 });
+        noise({ dur: 0.9, gain: 0.05, freq: 900, sweepTo: 2400, type: 'bandpass', q: 1.6 });
+      },
+      beam: function () {
+        tone({ freq: 140, to: 960, dur: 0.9, type: 'sawtooth', gain: 0.07 });
+        noise({ dur: 1.0, gain: 0.09, freq: 600, sweepTo: 4200, type: 'bandpass', q: 1.4 });
+        tone({ freq: 2200, dur: 0.16, type: 'square', gain: 0.03, delay: 0.25 });
+      },
+      beamOff: function () {
+        tone({ freq: 900, to: 110, dur: 0.55, type: 'sawtooth', gain: 0.06 });
+        noise({ dur: 0.45, gain: 0.06, freq: 2200, sweepTo: 320, type: 'bandpass', q: 0.8 });
+      },
+      flap: function () {
+        noise({ dur: 0.2, gain: 0.1, freq: 2800, type: 'bandpass', q: 0.6 });
+        noise({ dur: 0.2, gain: 0.075, freq: 2300, type: 'bandpass', q: 0.6, delay: 0.16 });
+        noise({ dur: 0.18, gain: 0.055, freq: 1900, type: 'bandpass', q: 0.6, delay: 0.31 });
+      },
+      coo: function () {
+        tone({ freq: 470, to: 340, dur: 0.16, type: 'sine', gain: 0.042 });
+        tone({ freq: 380, to: 290, dur: 0.24, type: 'sine', gain: 0.032, delay: 0.2 });
+      },
+      bread: function () {
+        tone({ freq: 540, to: 300, dur: 0.08, type: 'triangle', gain: 0.055 });
+        noise({ dur: 0.14, gain: 0.05, freq: 3200, type: 'highpass' });
+      }
     };
   })();
 
@@ -2176,6 +2660,7 @@
   }
 
   function grabCitizen(c, clientX, clientY) {
+    scarePigeonsOn(c);
     c.state = 'grabbed';
     c.vy = 0; c.vel.set(0, 0, 0);
     c.grabT = 0;
@@ -2497,6 +2982,11 @@
       else toast('시민을 콕 집어 주세요');
     } else if (tool === 'meteor') {
       dropMeteor(x, z);
+    } else if (tool === 'ufo') {
+      launchUfo(x, z);
+    } else if (tool === 'pigeon') {
+      var hitC = hit && hit.object.userData.citizen;
+      dropBungeoppang(hitC ? hitC.group.position.x : x, hitC ? hitC.group.position.z : z);
     }
   }
 
@@ -2526,6 +3016,7 @@
     shakeScreen(0.5);
     Sfx.thunder();
     citizensNear(x, z, 2.8, function (c) { shockCitizen(c); });
+    scarePigeonsNear(x, z, 6);
     /* 그을음 */
     addScorch(x, z, 0.9);
     for (var i2 = 0; i2 < 14; i2++) {
@@ -2657,6 +3148,300 @@
     Sfx.throwS();
   }
 
+  /* ---------- UFO 납치 광선 ---------- */
+  var UFO_Y = 11.4, UFO_BEAM_LEN = 11.0;
+  var ufo = {
+    on: false, t: 0, x: 0, z: 0, model: null, beam: null, core: null,
+    ring: null, glow: null, lights: [], pick: [], beamOn: false, beamTex: null
+  };
+  var ufoLight = new THREE.PointLight(0x8bffe4, 0, 22, 2);
+  ufoLight.position.set(0, 7, 0);
+  scene.add(ufoLight);
+
+  function buildUfoModel() {
+    var g = new THREE.Group();
+    var hull = new THREE.MeshStandardMaterial({ color: 0xc3cde4, metalness: 0.88, roughness: 0.26, emissive: new THREE.Color(0x25365c), emissiveIntensity: 0.5 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x5d6784, metalness: 0.85, roughness: 0.32 });
+    var glass = new THREE.MeshStandardMaterial({ color: 0xa8ffe8, metalness: 0.2, roughness: 0.06, transparent: true, opacity: 0.5, emissive: new THREE.Color(0x2fe6c0), emissiveIntensity: 0.7 });
+    var belly = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.8, 0.36, 26), hull);
+    belly.castShadow = true; g.add(belly);
+    var under = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.55, 22), dark);
+    under.rotation.x = Math.PI; under.position.y = -0.44; g.add(under);
+    var top = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.5, 0.28, 26), hull);
+    top.position.y = 0.3; g.add(top);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.1, 8, 32), dark);
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.12; g.add(rim);
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(0.66, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), glass);
+    dome.position.y = 0.42; g.add(dome);
+    var pilot = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshStandardMaterial({ color: 0x9ae87f, roughness: 0.55, emissive: new THREE.Color(0x3f8a2a), emissiveIntensity: 0.4 }));
+    pilot.scale.set(1, 1.1, 0.9); pilot.position.set(0, 0.52, 0); g.add(pilot);
+    var ant = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 4), new THREE.MeshStandardMaterial({ color: 0x7fd36a }));
+    ant.position.set(0.07, 0.73, 0); ant.rotation.z = -0.3; g.add(ant);
+    var ant2 = ant.clone(); ant2.position.x = -0.07; ant2.rotation.z = 0.3; g.add(ant2);
+    [-1, 1].forEach(function (s) {
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0x101014 }));
+      eye.position.set(s * 0.06, 0.55, 0.17); g.add(eye);
+    });
+
+    ufo.lights = [];
+    for (var i = 0; i < 12; i++) {
+      var a = (i / 12) * Math.PI * 2;
+      var mat = new THREE.MeshStandardMaterial({ color: 0x0d2a24, emissive: new THREE.Color(i % 2 ? 0x36ffd6 : 0xffd166), emissiveIntensity: 0.25, roughness: 0.4 });
+      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), mat);
+      bulb.position.set(Math.cos(a) * 1.42, 0.14, Math.sin(a) * 1.42);
+      g.add(bulb);
+      ufo.lights.push({ mat: mat, bulb: bulb });
+    }
+    var em = makeGlow(0x7cffe4, 4.2, null, 0.55);
+    em.position.y = -0.5; g.add(em);
+    g.visible = false;
+    scene.add(g);
+
+    /* 트랙터 빔 */
+    var bTex = canvasTex(128, 256, function (x, w, h) {
+      x.clearRect(0, 0, w, h);
+      var grd = x.createLinearGradient(0, 0, 0, h);
+      grd.addColorStop(0, 'rgba(255,255,255,0.10)');
+      grd.addColorStop(0.35, 'rgba(255,255,255,0.35)');
+      grd.addColorStop(1, 'rgba(255,255,255,0.85)');
+      x.fillStyle = grd; x.fillRect(0, 0, w, h);
+      for (var i2 = 0; i2 < 26; i2++) {
+        var sx = rnd(0, w), sw = rnd(2, 9);
+        var lg = x.createLinearGradient(0, 0, 0, h);
+        lg.addColorStop(0, 'rgba(255,255,255,0)');
+        lg.addColorStop(rnd(0.2, 0.6), 'rgba(255,255,255,' + rnd(0.1, 0.35).toFixed(2) + ')');
+        lg.addColorStop(1, 'rgba(255,255,255,0.15)');
+        x.fillStyle = lg; x.fillRect(sx, 0, sw, h);
+      }
+      for (var j2 = 0; j2 < 90; j2++) {
+        x.fillStyle = 'rgba(255,255,255,' + rnd(0.15, 0.75).toFixed(2) + ')';
+        x.beginPath(); x.arc(rnd(0, w), rnd(0, h), rnd(0.8, 2.4), 0, 7); x.fill();
+      }
+    });
+    bTex.wrapS = bTex.wrapT = THREE.RepeatWrapping;
+    bTex.repeat.set(3, 1);
+    ufo.beamTex = bTex;
+    var bGeo = new THREE.CylinderGeometry(0.5, 2.15, 1, 28, 1, true);
+    bGeo.translate(0, -0.5, 0);
+    var beam = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({
+      map: bTex, color: 0x2fe0b4, transparent: true, opacity: 0.5,
+      depthWrite: false, side: THREE.FrontSide, fog: false
+    }));
+    beam.position.y = -0.42;
+    beam.scale.set(0.001, 0.001, 0.001);
+    beam.visible = false;
+    g.add(beam);
+    ufo.beam = beam;
+
+    var cGeo = new THREE.CylinderGeometry(0.22, 1.05, 1, 22, 1, true);
+    cGeo.translate(0, -0.5, 0);
+    var core = new THREE.Mesh(cGeo, new THREE.MeshBasicMaterial({
+      color: 0xbfffe8, transparent: true, opacity: 0.16,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, fog: false
+    }));
+    core.position.y = -0.42;
+    core.scale.set(0.001, 0.001, 0.001);
+    core.visible = false;
+    g.add(core);
+    ufo.core = core;
+
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 2.1, 40), new THREE.MeshBasicMaterial({
+      color: 0x8bffe0, transparent: true, opacity: 0, side: THREE.DoubleSide,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    ring.rotation.x = -Math.PI / 2;
+    scene.add(ring);
+    ufo.ring = ring;
+
+    var glow = makeGlow(0x9dffe8, 4.5, null, 0);
+    glow.position.y = 0.5;
+    scene.add(glow);
+    ufo.glow = glow;
+
+    return g;
+  }
+
+  function launchUfo(x, z) {
+    if (ufo.on) { toast('🛸 아직 UFO가 납치 중이에요'); return; }
+    if (!ufo.model) ufo.model = buildUfoModel();
+    ufo.on = true; ufo.t = 0; ufo.beamOn = false; ufo.pick = [];
+    ufo.x = clamp(x, -12, 12); ufo.z = clamp(z, -8, 9);
+    var g = ufo.model;
+    g.visible = true;
+    g.position.set(ufo.x + 20, UFO_Y + 15, ufo.z - 16);
+    g.rotation.set(0, 0, 0);
+    ufo.beam.visible = false; ufo.core.visible = false;
+    ufo.beam.scale.set(0.001, 0.001, 0.001);
+    ufo.core.scale.set(0.001, 0.001, 0.001);
+    ufo.ring.position.set(ufo.x, 0.3, ufo.z);
+    ufo.ring.material.opacity = 0;
+    ufo.ring.scale.setScalar(1);
+    ufo.glow.position.set(ufo.x, 0.9, ufo.z);
+    ufo.glow.material.opacity = 0;
+    ufoLight.position.set(ufo.x, 7, ufo.z);
+    ufoLight.intensity = 0;
+    ufoLight.distance = 14;
+    Sfx.ufo();
+    toast('🛸 UFO가 날아옵니다…');
+  }
+
+  function startAbduction() {
+    ufo.beamOn = true;
+    ufo.pick = [];
+    Sfx.beam();
+    shakeScreen(0.12);
+    citizens.forEach(function (c) {
+      if (c.state === 'trash' || c.state === 'hole' || c.state === 'grabbed') return;
+      if (Math.hypot(c.group.position.x - ufo.x, c.group.position.z - ufo.z) < 3.0 && ufo.pick.length < 5) {
+        ufo.pick.push({ kind: 'c', o: c });
+      }
+    });
+    carList.forEach(function (car) {
+      if (car.held || car.abduct) return;
+      if (Math.hypot(car.x - ufo.x, car.group.position.z - ufo.z) < 3.6 && ufo.pick.length < 6) {
+        ufo.pick.push({ kind: 'car', o: car });
+      }
+    });
+    ufo.pick.forEach(function (p) {
+      if (p.kind === 'c') {
+        var c = p.o;
+        c.state = 'abduct';
+        c.abY = 7.2 + rnd(-0.5, 0.9);
+        c.abDelay = rnd(0, 0.45);
+        c.abFall = false;
+        c.vy = 0; c.vel.set(0, 0, 0);
+        c.group.rotation.x = 0; c.group.rotation.z = 0;
+        setFace(c, 'surprise', 0);
+        sayBubble(c.group, pick(['살려줘!!', '어디 가!!', '으아아악!', '내가 왜!!']), 1.7, 2.55 + rnd(0, 0.75));
+        Sfx.scream();
+      } else {
+        var car = p.o;
+        car.abduct = true;
+        car.abY = 6.2 + rnd(0, 0.9);
+        car.speed = 0;
+        car.vy = 0;
+        sayBubble(car.group, pick(['어디 가!!', '차가 날아가!!']), 1.6, 3.2);
+        Sfx.scream();
+      }
+    });
+    if (!ufo.pick.length) toast('🛸 광선을 쐈지만 아무도 없네요…');
+  }
+
+  function pullAbduction(dt, t) {
+    ufo.pick.forEach(function (p) {
+      if (p.kind === 'c') {
+        var c = p.o;
+        if (c.state !== 'abduct') return;
+        c.group.position.x = damp(c.group.position.x, ufo.x + Math.sin(t * 2 + c.id) * 0.35, 1.6, dt);
+        c.group.position.z = damp(c.group.position.z, ufo.z + Math.cos(t * 1.8 + c.id) * 0.35, 1.6, dt);
+      } else {
+        var car = p.o;
+        car.x = damp(car.x, ufo.x + Math.sin(t * 1.5) * 0.3, 1.2, dt);
+        car.group.position.x = car.x;
+        car.group.position.z = damp(car.group.position.z, ufo.z, 1.2, dt);
+      }
+    });
+  }
+
+  function releaseAbduction() {
+    ufo.pick.forEach(function (p) {
+      if (p.kind === 'c') {
+        var c = p.o;
+        if (c.state !== 'abduct') return;
+        c.state = 'air';
+        c.vy = 0.4;
+        c.tumble = 0;
+        c.vel.set(rnd(-0.9, 0.9), 0, rnd(-0.9, 0.9));
+        c.abFall = true;
+        setFace(c, 'surprise', 1.6);
+        spit(c, 'sweat', 1.4);
+      } else {
+        var car = p.o;
+        car.abduct = false;
+        car.vy = 0;
+        car.resumeT = 1.6;
+        car.group.rotation.y = car.dir > 0 ? 0 : Math.PI;
+        car.group.rotation.z = 0;
+      }
+    });
+    ufo.pick = [];
+    Sfx.thud();
+  }
+
+  function endUfo() {
+    ufo.on = false;
+    if (ufo.model) ufo.model.visible = false;
+    if (ufo.beam) ufo.beam.visible = false;
+    if (ufo.core) ufo.core.visible = false;
+    if (ufo.ring) ufo.ring.material.opacity = 0;
+    if (ufo.glow) ufo.glow.material.opacity = 0;
+    ufoLight.intensity = 0;
+  }
+
+  function updateUfo(dt, t) {
+    if (!ufo.on) return;
+    ufo.t += dt;
+    var g = ufo.model;
+    if (ufo.t < 1.0) {
+      var kin = ufo.t / 1.0;
+      kin = 1 - Math.pow(1 - kin, 2.4);
+      g.position.x = lerp(ufo.x + 20, ufo.x, kin);
+      g.position.z = lerp(ufo.z - 16, ufo.z, kin);
+      g.position.y = lerp(UFO_Y + 15, UFO_Y, kin);
+      g.rotation.y += dt * 3.5;
+      g.rotation.z = Math.sin(kin * Math.PI) * 0.18;
+      for (var li = 0; li < ufo.lights.length; li++) {
+        ufo.lights[li].mat.emissiveIntensity = 0.5 + Math.sin(t * 10 + li) * 0.4;
+      }
+    } else if (ufo.t < 4.4) {
+      g.rotation.z = damp(g.rotation.z, Math.sin(t * 1.3) * 0.04, 4, dt);
+      g.rotation.y += dt * 1.4;
+      g.position.x = ufo.x + Math.sin(t * 0.85) * 0.14;
+      g.position.z = ufo.z + Math.cos(t * 0.75) * 0.14;
+      g.position.y = UFO_Y + Math.sin(t * 1.9) * 0.18;
+      for (var lj = 0; lj < ufo.lights.length; lj++) {
+        ufo.lights[lj].mat.emissiveIntensity = 1.1 + Math.sin(t * 12 - lj * 0.9) * 0.9;
+      }
+      var bt = ufo.t - 1.0;
+      if (bt < 2.9) {
+        if (!ufo.beamOn) startAbduction();
+        var open = Math.min(1, bt * 5);
+        ufo.beam.visible = true;
+        ufo.core.visible = true;
+        ufo.beam.scale.set(open, UFO_BEAM_LEN, open);
+        ufo.core.scale.set(open, UFO_BEAM_LEN * 0.96, open);
+        if (ufo.beamTex) ufo.beamTex.offset.y -= dt * 1.4;
+        ufo.ring.material.opacity = 0.22 + Math.sin(t * 9) * 0.08;
+        ufo.ring.scale.setScalar(1 + Math.sin(t * 5) * 0.06);
+        ufo.glow.material.opacity = 0.1 + Math.sin(t * 7) * 0.03;
+        ufoLight.intensity = 0.5 + Math.sin(t * 12) * 0.15;
+        pullAbduction(dt, t);
+        if (Math.random() < dt * 70) {
+          var ang = rnd(0, Math.PI * 2), rr = rnd(0.2, 2.2);
+          spawnPart(ufo.x + Math.cos(ang) * rr, rnd(0.2, 5.5), ufo.z + Math.sin(ang) * rr,
+            -Math.cos(ang) * 1.2, rnd(2.2, 4.5), -Math.sin(ang) * 1.2, 'sparkle', rnd(0.18, 0.36), 0.9);
+        }
+      } else if (ufo.beamOn) {
+        ufo.beamOn = false;
+        ufo.beam.visible = false;
+        ufo.core.visible = false;
+        ufo.ring.material.opacity = 0;
+        ufo.glow.material.opacity = 0;
+        ufoLight.intensity = 0;
+        Sfx.beamOff();
+        releaseAbduction();
+      }
+    } else if (ufo.t < 5.6) {
+      var kout = (ufo.t - 4.4) / 1.2;
+      g.position.x = ufo.x + kout * 18;
+      g.position.z = ufo.z - kout * 4;
+      g.position.y = UFO_Y + kout * kout * 16;
+      g.rotation.y += dt * 4.5;
+    } else {
+      endUfo();
+    }
+  }
+
   /* =========================================================
      밤낮 · 도시 상태
      ========================================================= */
@@ -2744,6 +3529,13 @@
     c.t = rnd(0.6, 2.2);
     c.group.rotation.set(0, c.group.rotation.y, 0);
     c.body.rotation.z = 0;
+    if (c.abFall) {
+      c.abFall = false;
+      dizzyCitizen(c, 2.6);
+      if (Math.random() < 0.45) giveAlienLook(c, 10);
+      sayBubble(c.group, pick(['어질어질…', '방금 UFO였어?!', '하늘에서 떨어졌다!']), 1.8);
+      toast('🛸 툭! 바닥에 떨어져 어질어질해요');
+    }
     if (c.shockT <= 0 && c.spicyT <= 0 && c.dizzyT <= 0) setFace(c, 'idle', 0);
     spawnDust(c.group.position.x, c.group.position.z, 5);
     Sfx.thud();
@@ -2758,6 +3550,15 @@
     if (c.state !== 'trash' && c.state !== 'hole') c.group.scale.setScalar(c.scaleNow);
 
     if (c.cool > 0) c.cool -= dt;
+    if (c.panicT > 0) c.panicT -= dt;
+    if (c.alienT > 0) {
+      c.alienT -= dt;
+      if (c.alienT <= 0 && c.alienG) {
+        c.headG.remove(c.alienG);
+        c.alienG = null;
+        if (c.state !== 'grabbed') setFace(c, c.face === 'dizzy' ? c.face : 'idle', 0);
+      }
+    }
 
     /* 타이머 · 표정 */
     if (c.coffeeT > 0) {
@@ -2805,6 +3606,25 @@
       c.armR.rotation.z = damp(c.armR.rotation.z, 2.15, 10, dt);
       c.body.rotation.z = Math.sin(t * 3) * 0.07;
       c.group.rotation.x = damp(c.group.rotation.x, 0, 10, dt);
+      return;
+    }
+
+    if (c.state === 'abduct') {
+      if (c.abDelay > 0) c.abDelay -= dt;
+      c.y = damp(c.y, c.abY || 7.2, (c.abDelay > 0 ? 0.5 : 2.3), dt);
+      p.y = SY + c.y;
+      c.spin += dt * (6 + (c.id % 3));
+      c.group.rotation.y = c.spin;
+      c.group.rotation.x = Math.sin(t * 3.2 + c.id) * 0.18;
+      c.group.rotation.z = Math.cos(t * 2.7 + c.id) * 0.18;
+      c.armL.rotation.z = -2.7 + Math.sin(t * 15) * 0.35;
+      c.armR.rotation.z = 2.7 - Math.sin(t * 15) * 0.35;
+      c.legL.rotation.x = Math.sin(t * 12) * 0.7;
+      c.legR.rotation.x = -Math.sin(t * 12) * 0.7;
+      if (Math.random() < dt * 5) {
+        spawnPart(p.x + rnd(-0.4, 0.4), p.y + rnd(0.6, 2), p.z + rnd(-0.4, 0.4),
+          rnd(-1, 1), rnd(1.5, 3.5), rnd(-1, 1), 'sparkle', rnd(0.2, 0.36), 0.6);
+      }
       return;
     }
 
@@ -2918,7 +3738,7 @@
     }
 
     /* walk */
-    var spd = c.walkSpeed * (c.coffeeT > 0 ? 3.2 : 1) * (c.spicyT > 0 ? 2.2 : 1) * (c.sizeMode === 2 ? 1.5 : 1);
+    var spd = c.walkSpeed * (c.coffeeT > 0 ? 3.2 : 1) * (c.spicyT > 0 ? 2.2 : 1) * (c.sizeMode === 2 ? 1.5 : 1) * (c.panicT > 0 ? 2.3 : 1);
     var dx = c.target.x - p.x, dz = c.target.z - p.z;
     var dd = Math.hypot(dx, dz);
     c.t += dt;
@@ -2938,6 +3758,11 @@
     c.armL.rotation.x = -sw2 * amp * 0.85;
     c.armR.rotation.x = sw2 * amp * 0.85;
     c.body.position.y = Math.abs(sw2) * 0.035;
+    if (c.panicT > 0) {
+      c.armL.rotation.z = -1.9 + Math.sin(t * 18) * 0.5;
+      c.armR.rotation.z = 1.9 - Math.sin(t * 18) * 0.5;
+      c.headG.rotation.z = Math.sin(t * 14) * 0.12;
+    }
   }
 
   /* =========================================================
@@ -2946,6 +3771,13 @@
   function updateCars(dt, t) {
     carList.forEach(function (car) {
       var g = car.group;
+      if (car.abduct) {
+        g.position.y = damp(g.position.y, car.abY || 6.2, 2.1, dt);
+        car.y = g.position.y;
+        g.rotation.y += dt * 5.2;
+        g.rotation.z = Math.sin(t * 3) * 0.12;
+        return;
+      }
       if (car.held) {
         g.position.y = damp(g.position.y, 1.4, 8, dt);
         g.rotation.z = Math.sin(t * 2) * 0.06;
@@ -2955,6 +3787,7 @@
       if (car.y > 0.001 || Math.abs(car.vy) > 0.01) {
         car.vy -= 30 * dt;
         car.y += car.vy * dt;
+        g.position.z = damp(g.position.z, car.laneZ, 3.5, dt);
         if (car.y <= 0) {
           car.y = 0;
           if (car.vy < -4.5) { car.vy = -car.vy * 0.32; Sfx.thud(); spawnDust(car.x, g.position.z, 6); }
@@ -3077,6 +3910,15 @@
       sp.scale.setScalar(0.5 + ph * 0.9);
     });
 
+    /* 붕어빵 노점 김 */
+    breadStand.t += dt;
+    breadStand.steam.forEach(function (sp, i) {
+      var ph = (t * 0.5 + i * 0.33) % 1;
+      sp.position.y = 1.36 + ph * 0.95;
+      sp.material.opacity = 0.3 * (1 - ph) * (1 - ph);
+      sp.scale.setScalar(0.55 + ph * 0.8);
+    });
+
     /* 사과 물리 */
     for (var i = apples.length - 1; i >= 0; i--) {
       var a = apples[i];
@@ -3157,6 +3999,19 @@
       sc2.t += dt;
       sc2.m.material.opacity = Math.max(0, 0.55 * (1 - sc2.t / sc2.life));
       if (sc2.t > sc2.life) { world.remove(sc2.m); scorches.splice(s2, 1); }
+    }
+    /* 말풍선 */
+    for (var bi = bubbles.length - 1; bi >= 0; bi--) {
+      var bb = bubbles[bi];
+      bb.t += dt;
+      var bk = bb.t / bb.life;
+      bb.sp.material.opacity = bk < 0.12 ? bk / 0.12 : Math.max(0, 1 - Math.max(0, bk - 0.62) / 0.38);
+      bb.sp.position.y = bb.y0 + bk * 0.35 + Math.sin(bb.t * 4) * 0.03;
+      if (bb.t >= bb.life) {
+        if (bb.sp.parent) bb.sp.parent.remove(bb.sp);
+        bb.sp.material.dispose();
+        bubbles.splice(bi, 1);
+      }
     }
     /* 회오리 */
     if (tornado.on) {
@@ -3245,7 +4100,9 @@
       money: '돈벼락 — 찍은 곳에 돈이 쏟아져요',
       grow: '크기 — 시민을 콕 집으면 거대/개미',
       tornado: '회오리 — 누르고 있으면 시민이 빙글빙글',
-      meteor: '운석 — 찍은 곳에 운석 낙하!'
+      meteor: '운석 — 찍은 곳에 운석 낙하!',
+      ufo: '🛸 UFO — 톡 친 곳에 납치 광선이 내려와요',
+      pigeon: '🐟 붕어빵 — 바닥을 톡 치면 비둘기 떼가 몰려와요'
     };
     showHint(tips[t] || '', 2600);
   }
@@ -3389,6 +4246,9 @@
     updateCars(dt, t);
     updateProps(dt, t);
     updateEffects(dt, t);
+    updateUfo(dt, t);
+    updatePigeons(dt, t);
+    updateBreads(dt, t);
     updateParts(dt);
 
     /* 구름 이동 */
@@ -3423,17 +4283,23 @@
   requestAnimationFrame(frame);
   setTimeout(function () { loadEl.classList.add('hide'); }, 220);
   setTimeout(function () {
-    showHint('🖐 시민을 손가락으로 집어 던져 보세요!\n소화전·맨홀·커피·떡볶이도 직접 만질 수 있어요', 7000);
+    showHint('🖐 시민을 손가락으로 집어 던져 보세요!\n소화전·맨홀·커피·떡볶이도 직접 만질 수 있어요\n🛸 UFO · 🐟 붕어빵 버튼도 있어요', 8000);
   }, 700);
 
   /* 테스트 · 디버그용 (일반 사용에는 영향 없음) */
   window.__PCG = {
     ready: true,
-    version: '3d-1',
+    version: '3d-2',
     citizens: citizens,
     props: props,
     cars: carList,
     state: function () {
+      var perching = 0, flying = 0, breads0 = 0;
+      pigeons.forEach(function (pg) {
+        if (pg.state === 'perch') perching++;
+        if (pg.state !== 'off') flying++;
+      });
+      breads.forEach(function (b) { if (!b.taken) breads0++; });
       return {
         citizens: citizens.length,
         cars: carList.length,
@@ -3447,16 +4313,35 @@
         meteors: meteors.length,
         parts: parts.length,
         tornado: tornado.on,
+        ufo: ufo.on,
+        ufoT: +ufo.t.toFixed(2),
+        ufoBeam: ufo.beamOn,
+        ufoPick: ufo.pick.length,
+        pigeons: flying,
+        perching: perching,
+        breads: breads0,
+        bubbles: bubbles.length,
         states: citizens.map(function (c) { return c.state; }),
         info: citizens.map(function (c) {
           return {
             state: c.state, face: c.face,
             coffee: c.coffeeT > 0, spicy: c.spicyT > 0, wet: c.wetT > 0,
             shock: c.shockT > 0, dizzy: c.dizzyT > 0, size: c.sizeMode,
+            alien: c.alienT > 0,
             x: +c.group.position.x.toFixed(2), y: +c.group.position.y.toFixed(2), z: +c.group.position.z.toFixed(2)
           };
         })
       };
+    },
+    ufo: function (x, z) { launchUfo(x === undefined ? 1.5 : x, z === undefined ? 3 : z); return true; },
+    ufoObj: function () { return ufo; },
+    pigeons: function (x, z) { dropBungeoppang(x === undefined ? 1.5 : x, z === undefined ? 3.5 : z); return true; },
+    pigeonList: pigeons,
+    breadList: breads,
+    pigeonInfo: function () {
+      return pigeons.map(function (pg) {
+        return { state: pg.state, mode: pg.mode, y: +pg.group.position.y.toFixed(2), perch: pg.perchC };
+      });
     },
     pick: function (cx, cy) {
       var h = pickAt(cx, cy);
