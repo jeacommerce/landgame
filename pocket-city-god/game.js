@@ -726,11 +726,11 @@
       }
     });
     var jet = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: jetTex, transparent: true, opacity: 0.9, depthWrite: false, fog: false
+      map: jetTex, transparent: true, opacity: 0.96, depthWrite: false, fog: false
     }));
     jet.center.set(0.5, 0.02);
     jet.position.y = 0.95;
-    jet.scale.set(1.25, 0.001, 1);
+    jet.scale.set(1.55, 0.001, 1);
     jet.visible = false;
     g.add(jet);
     var foam = makeGlow(0xd8f2ff, 2.6, null, 0.0);
@@ -3010,7 +3010,7 @@
       hydrant.t += dt;
       var on = hydrant.t < 2.6;
       hydrant.jet.visible = true;
-      hydrant.jet.scale.y = damp(hydrant.jet.scale.y, on ? 5.2 : 0.001, on ? 16 : 6, dt);
+      hydrant.jet.scale.y = damp(hydrant.jet.scale.y, on ? 5.6 : 0.001, on ? 16 : 6, dt);
       hydrant.foam.material.opacity = on ? 0.55 : 0;
       hydrant.foam.position.y = 1.0 + hydrant.jet.scale.y * 0.92;
       hydrant.foam.scale.setScalar(1.6 + hydrant.jet.scale.y * 0.45);
