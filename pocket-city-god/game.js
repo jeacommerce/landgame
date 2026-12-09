@@ -3356,6 +3356,7 @@
   var running = true;
   /* 적응형 품질: 느린 기기에서는 해상도·그림자를 낮춘다 */
   var perf = { t: 0, frames: 0, checked: 0, level: 0 };
+  var stepT = 0.6;
   function checkPerf(dt) {
     if (perf.checked >= 2) return;
     perf.t += dt; perf.frames++;
@@ -3396,6 +3397,16 @@
       if (cl.position.x > 70) cl.position.x = -70;
     });
     sunGroup.position.x = -42 + Math.sin(t * 0.02) * 2;
+
+    /* 발소리 (가까운 시민이 걸을 때만, 아주 작게) */
+    stepT -= dt;
+    if (stepT <= 0) {
+      stepT = rnd(0.42, 0.75);
+      for (var si2 = 0; si2 < citizens.length; si2++) {
+        var cw = citizens[si2];
+        if (cw.state === 'walk' && Math.abs(cw.group.position.x) < 6 && cw.group.position.z < 7) { Sfx.step(); break; }
+      }
+    }
 
     /* 힌트 반짝임 */
     if (hintsOn && Math.random() < dt * 1.6) {
