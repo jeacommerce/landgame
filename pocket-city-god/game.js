@@ -3537,6 +3537,12 @@
       return p ? this.project(p.pos.x, p.pos.y + (dy === undefined ? 0.35 : dy), p.pos.z) : null;
     },
     hydrantObj: function () { return hydrant; },
+    face: function (index, name) {
+      var c = citizens[index];
+      if (!c) return false;
+      setFace(c, name, 0);
+      return true;
+    },
     setQuality: function (on) {
       perf.checked = 3;
       if (on === false) {
