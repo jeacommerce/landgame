@@ -144,6 +144,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2.2" y="6.4" width="19.6" height="11.2" rx="2.2" stroke-width="1.7" />
         <path d="M8.2 9.4 10 14.6 12 11.4 14 14.6 15.8 9.4" stroke-width="1.5" />
+        <path d="M8.6 11.3h6.8M8.6 12.9h6.8" stroke-width="1.2" />
       </svg>
       <span class="lbl">돈비</span>
     </button>
@@ -671,11 +672,11 @@
       ctx.stroke();
       // 낮에도 희미한 창
       var dRows = Math.floor(b.h / 26), dCols = Math.max(1, Math.floor(b.w / 16));
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.16 - night * 0.1) + ')';
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.42 - night * 0.2) + ')';
       for (r = 0; r < dRows; r++) {
         for (c = 0; c < dCols; c++) {
           if (hash(b.seed + r * 3.7 + c * 1.9) < 0.55) {
-            ctx.fillRect(b.x + 6 + c * 16, top + 20 + r * 26, 6, 6);
+            ctx.fillRect(b.x + 6 + c * 16, top + 20 + r * 26, 6.5, 7);
           }
         }
       }
@@ -693,6 +694,132 @@
             }
           }
         }
+      }
+    }
+  }
+
+  function drawFacade(b, x, top, w, h) {
+    var pad = 8;
+    var limit = baseY - 44;
+    var t = hash(b.seed * 1.71 + 3.3);
+    var type = t < 0.42 ? 0 : (t < 0.74 ? 1 : 2);
+    var r, c, wx, wy, ww, hv, lit;
+    var frame = 'rgba(255,255,255,' + (0.5 - night * 0.22) + ')';
+
+    if (type === 0) {
+      // 격자 창
+      var cw = 9.4, chh = 11.2, gx = 5.4, gy = 7.4;
+      var cols = Math.max(1, Math.floor((w - pad * 2 + gx) / (cw + gx)));
+      var rows = Math.max(1, Math.floor((h - 48 + gy) / (chh + gy)));
+      var totalW = cols * cw + (cols - 1) * gx;
+      var ox = x + (w - totalW) / 2;
+      for (r = 0; r < rows; r++) {
+        for (c = 0; c < cols; c++) {
+          wx = ox + c * (cw + gx);
+          wy = top + 17 + r * (chh + gy);
+          if (wy + chh > limit) continue;
+          hv = hash(b.seed + r * 7.3 + c * 3.1);
+          if (hv > 0.95) continue;
+          lit = hv < (0.18 + night * 0.62);
+          ctx.fillStyle = frame;
+          rr(wx - 1.4, wy - 1.4, cw + 2.8, chh + 2.8, 2.4);
+          ctx.fill();
+          if (night > 0.25 && lit) {
+            ctx.fillStyle = 'rgba(255,222,134,' + (0.7 + 0.3 * night) + ')';
+          } else {
+            ctx.fillStyle = mix('#8fc0e2', '#232b4a', night);
+          }
+          rr(wx, wy, cw, chh, 1.8);
+          ctx.fill();
+          if (!(night > 0.25 && lit)) {
+            var gg = ctx.createLinearGradient(wx, wy, wx, wy + chh);
+            gg.addColorStop(0, 'rgba(255,255,255,0.45)');
+            gg.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+            gg.addColorStop(1, 'rgba(10,30,60,0.18)');
+            ctx.fillStyle = gg;
+            rr(wx, wy, cw, chh, 1.8);
+            ctx.fill();
+          } else if (night > 0.3) {
+            ctx.fillStyle = 'rgba(255,214,110,' + (0.13 * night) + ')';
+            rr(wx - 3, wy - 3, cw + 6, chh + 6, 4);
+            ctx.fill();
+          }
+          // 실외기
+          if (hv > 0.83 && c < cols - 1) {
+            ctx.fillStyle = 'rgba(214,217,224,0.92)';
+            rr(wx + cw + 0.4, wy + chh - 6, 6, 5.4, 1);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(80,84,110,0.35)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(wx + cw + 3.4, wy + chh - 3.3, 1.5, 0, TAU);
+            ctx.stroke();
+          }
+        }
+      }
+    } else if (type === 1) {
+      // 가로 띠창
+      var fh = 22;
+      var rows1 = Math.max(1, Math.floor((h - 56) / fh));
+      for (r = 0; r < rows1; r++) {
+        wy = top + 21 + r * fh;
+        if (wy + 11 > limit) continue;
+        ww = w - pad * 2;
+        var litF = hash(b.seed + r * 2.7) < (0.24 + night * 0.55);
+        ctx.fillStyle = frame;
+        rr(x + pad - 1.2, wy - 1.2, ww + 2.4, 12.4, 2.2);
+        ctx.fill();
+        if (night > 0.25 && litF) {
+          ctx.fillStyle = 'rgba(255,222,138,' + (0.72 + 0.28 * night) + ')';
+        } else {
+          ctx.fillStyle = mix('#8fc0e2', '#232b4a', night);
+        }
+        rr(x + pad, wy, ww, 10, 1.6);
+        ctx.fill();
+        if (!(night > 0.25 && litF)) {
+          var g2 = ctx.createLinearGradient(0, wy, 0, wy + 10);
+          g2.addColorStop(0, 'rgba(255,255,255,0.42)');
+          g2.addColorStop(1, 'rgba(10,30,60,0.14)');
+          ctx.fillStyle = g2;
+          rr(x + pad, wy, ww, 10, 1.6);
+          ctx.fill();
+        }
+        // 창틀 기둥
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 0.9;
+        for (c = 1; c < Math.floor(ww / 13); c++) {
+          ctx.beginPath();
+          ctx.moveTo(x + pad + c * 13, wy);
+          ctx.lineTo(x + pad + c * 13, wy + 10);
+          ctx.stroke();
+        }
+      }
+    } else {
+      // 발코니
+      var rh = 25;
+      var rows2 = Math.max(1, Math.floor((h - 56) / rh));
+      var cols2 = Math.max(1, Math.floor((w - 14) / 14));
+      var step = (w - 14) / cols2;
+      for (r = 0; r < rows2; r++) {
+        wy = top + 19 + r * rh;
+        if (wy + 15 > limit) continue;
+        for (c = 0; c < cols2; c++) {
+          wx = x + 7 + c * step;
+          hv = hash(b.seed + r * 5.7 + c * 2.3);
+          if (hv > 0.94) continue;
+          lit = hv < (0.2 + night * 0.6);
+          ctx.fillStyle = frame;
+          rr(wx - 0.8, wy - 0.8, step * 0.72 + 1.6, 12, 1.6);
+          ctx.fill();
+          ctx.fillStyle = (night > 0.25 && lit) ? 'rgba(255,222,134,' + (0.72 + 0.28 * night) + ')' : mix('#8fc0e2', '#232b4a', night);
+          rr(wx, wy, step * 0.72, 10.4, 1.4);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.45 - night * 0.18) + ')';
+        ctx.fillRect(x + 5, wy + 10.6, w - 10, 2.2);
+        ctx.fillStyle = 'rgba(30,22,50,' + (0.12 + night * 0.06) + ')';
+        ctx.fillRect(x + 5, wy + 12.8, w - 10, 2.6);
       }
     }
   }
@@ -732,44 +859,7 @@
       ctx.fillStyle = bg2;
       ctx.fillRect(x, baseY - 26, w, 36);
 
-      var cw = 9.4, chh = 11.2, gx = 5.4, gy = 7.4, pad = 8;
-      var cols = Math.max(1, Math.floor((w - pad * 2 + gx) / (cw + gx)));
-      var rows = Math.max(1, Math.floor((h - 48 + gy) / (chh + gy)));
-      var totalW = cols * cw + (cols - 1) * gx;
-      var ox = x + (w - totalW) / 2;
-      for (r = 0; r < rows; r++) {
-        for (c = 0; c < cols; c++) {
-          var wx = ox + c * (cw + gx);
-          var wy = top + 17 + r * (chh + gy);
-          if (wy + chh > baseY - 40) continue;
-          var hv = hash(b.seed + r * 7.3 + c * 3.1);
-          var lit = hv < (0.18 + night * 0.62);
-          ctx.fillStyle = 'rgba(255,255,255,' + (0.55 - night * 0.25) + ')';
-          rr(wx - 1.4, wy - 1.4, cw + 2.8, chh + 2.8, 2.4);
-          ctx.fill();
-          if (night > 0.25 && lit) {
-            ctx.fillStyle = 'rgba(255,222,134,' + (0.7 + 0.3 * night) + ')';
-          } else {
-            ctx.fillStyle = mix('#8fc0e2', '#232b4a', night);
-          }
-          rr(wx, wy, cw, chh, 1.8);
-          ctx.fill();
-          if (!(night > 0.25 && lit)) {
-            var gg = ctx.createLinearGradient(wx, wy, wx, wy + chh);
-            gg.addColorStop(0, 'rgba(255,255,255,0.42)');
-            gg.addColorStop(0.55, 'rgba(255,255,255,0.05)');
-            gg.addColorStop(1, 'rgba(10,30,60,0.16)');
-            ctx.fillStyle = gg;
-            rr(wx, wy, cw, chh, 1.8);
-            ctx.fill();
-          }
-          if (night > 0.3 && lit) {
-            ctx.fillStyle = 'rgba(255,214,110,' + (0.14 * night) + ')';
-            rr(wx - 3, wy - 3, cw + 6, chh + 6, 4);
-            ctx.fill();
-          }
-        }
-      }
+      drawFacade(b, x, top, w, h);
       ctx.restore();
 
       // 옥상 구조물
@@ -832,6 +922,22 @@
         }
         ctx.fillStyle = 'rgba(0,0,0,0.13)';
         ctx.fillRect(x + 3, sy - 1, w - 6, 2);
+        // 가로 간판
+        if (b.sign) {
+          var sw2 = Math.min(w - 10, 44);
+          ctx.fillStyle = b.sign.col;
+          rr(x + (w - sw2) / 2, sy - 25, sw2, 13, 2.5);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+          ctx.lineWidth = 1;
+          rr(x + (w - sw2) / 2 + 0.6, sy - 24.4, sw2 - 1.2, 11.8, 2.2);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 8px "Noto Sans CJK KR","NanumGothic",sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.sign.txt, x + w / 2, sy - 18.2);
+        }
         // 유리창
         var gw = (w - 26) * 0.62;
         var glass = ctx.createLinearGradient(0, sy + 6, 0, sy + 32);
@@ -911,6 +1017,9 @@
       // 차체
       ctx.fillStyle = car.color;
       rr(-L / 2, -hh / 2, L, hh * 0.95, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(50,44,70,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
       // 지붕
       ctx.fillStyle = rgba('#ffffff', 0.28);
       ctx.beginPath();
@@ -2614,8 +2723,8 @@
 
     drawSky();
     drawHills();
-    drawMidBuildings();
     drawFarBuildings();
+    drawMidBuildings();
     drawNearBuildings();
     drawRoad();
     drawCars();
@@ -2752,8 +2861,8 @@
      ========================================================= */
   function init() {
     resize();
-    for (var i = 0; i < 9; i++) {
-      addCitizen(24 + i * ((W - 48) / 8) + rnd(-10, 10), true);
+    for (var i = 0; i < 10; i++) {
+      addCitizen(22 + i * ((W - 44) / 9) + rnd(-9, 9), true);
     }
     // 구역별 색 분산
     citizens.forEach(function (c, idx) {
