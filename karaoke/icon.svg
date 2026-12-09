@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="제아 노래방 스튜디오">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f1250"/>
+      <stop offset="1" stop-color="#0a0412"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="47%" r="42%">
+      <stop offset="0" stop-color="#ff3c96" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff3c96" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff76b2"/>
+      <stop offset="1" stop-color="#9a5cff"/>
+    </linearGradient>
+    <clipPath id="round"><rect x="0" y="0" width="512" height="512" rx="115"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <circle cx="256" cy="241" r="192" fill="none" stroke="#ff60b0" stroke-opacity=".9" stroke-width="7"/>
+    <path d="M96 300a160 160 0 0 0 96 118" fill="none" stroke="#40e2ff" stroke-width="8" stroke-linecap="round"/>
+    <rect x="211" y="151" width="90" height="128" rx="45" fill="url(#mic)"/>
+    <g stroke="#1a0828" stroke-opacity=".5" stroke-width="3">
+      <line x1="229" y1="179" x2="283" y2="179"/>
+      <line x1="229" y1="195" x2="283" y2="195"/>
+      <line x1="229" y1="211" x2="283" y2="211"/>
+    </g>
+    <path d="M177 259a79 79 0 0 0 158 0" fill="none" stroke="#40e2ff" stroke-width="7" stroke-linecap="round"/>
+    <line x1="256" y1="338" x2="256" y2="361" stroke="#40e2ff" stroke-width="7" stroke-linecap="round"/>
+    <line x1="195" y1="361" x2="317" y2="361" stroke="#40e2ff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="123" cy="123" r="5" fill="#fff4fa"/>
+    <circle cx="399" cy="169" r="4" fill="#aaf0ff"/>
+    <circle cx="358" cy="410" r="4" fill="#ffc8e2"/>
+  </g>
+</svg>

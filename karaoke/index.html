@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>제아 노래방 스튜디오</title>
+<meta name="description" content="내장 연습 반주와 내 기기 반주 파일로 노래하고, 키·에코·음색을 조절해 녹음까지 — 제아 노래방 스튜디오">
+<meta name="theme-color" content="#08040f">
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="노래방">
+
+<!-- 공유 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="제아 노래방 스튜디오">
+<meta property="og:title" content="🎤 제아 노래방 스튜디오">
+<meta property="og:description" content="반주에 맞춰 노래하고 키·에코·음색을 조절해 바로 녹음까지.">
+<meta property="og:image" content="https://jeacommerce.github.io/landgame/karaoke/icon-512.png">
+<meta property="og:url" content="https://jeacommerce.github.io/landgame/karaoke/">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  :root{
+    --bg:#08040f;
+    --card:rgba(255,255,255,.045);
+    --card2:rgba(255,255,255,.028);
+    --line:rgba(255,255,255,.08);
+    --txt:#f5eefb;
+    --dim:rgba(245,238,251,.56);
+    --dim2:rgba(245,238,251,.36);
+    --pink:#ff2e88;
+    --violet:#9b5cff;
+    --cyan:#22e0ff;
+    --gold:#ffd166;
+    --red:#ff4757;
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 560px at 8% -12%, rgba(155,92,255,.30), transparent 62%),
+      radial-gradient(820px 480px at 108% 6%, rgba(255,46,136,.22), transparent 60%),
+      radial-gradient(760px 560px at 46% 112%, rgba(34,224,255,.13), transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    letter-spacing:-.01em;
+    color-scheme:dark;
+    overflow-wrap:anywhere;
+  }
+  .wrap{max-width:460px;margin:0 auto;padding:14px 16px 44px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 2px}
+  .brand{display:flex;align-items:baseline;gap:7px;font-size:19px;font-weight:800;letter-spacing:-.03em}
+  .brand b{background:linear-gradient(96deg,#fff 8%,#ff8fc4 45%,#8ee6ff 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand small{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--dim2)}
+  .live{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+    font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#ffb7d4;
+    background:rgba(255,46,136,.10);border:1px solid rgba(255,46,136,.35);
+    box-shadow:0 0 18px -6px rgba(255,46,136,.7);
+  }
+  .live i{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink);animation:pulse 1.6s ease-in-out infinite}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;height:300px;margin-top:14px;border-radius:28px;overflow:hidden;
+    background:
+      radial-gradient(120% 78% at 50% -6%, rgba(255,46,136,.26), transparent 58%),
+      radial-gradient(80% 60% at 50% 118%, rgba(34,224,255,.18), transparent 62%),
+      linear-gradient(180deg,#1b0b2c 0%,#0c0517 100%);
+    border:1px solid rgba(255,120,190,.22);
+    box-shadow:0 20px 54px -20px rgba(255,46,136,.42), inset 0 1px 0 rgba(255,255,255,.07);
+    isolation:isolate;
+  }
+  .beam{
+    position:absolute;inset:-40% -10% auto -10%;height:120%;
+    background:conic-gradient(from 200deg at 50% 0%, transparent 0deg, rgba(255,46,136,.18) 16deg, transparent 34deg, transparent 100%);
+    filter:blur(6px);opacity:.7;pointer-events:none;
+  }
+  .rings{position:absolute;left:50%;top:108px;transform:translate(-50%,-50%);width:0;height:0}
+  .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,46,136,.30)}
+  .ring.a{width:126px;height:126px;border-style:dashed;animation:spin 18s linear infinite;opacity:.85}
+  .ring.b{width:172px;height:172px;border-color:rgba(155,92,255,.32);animation:spin 26s linear infinite reverse}
+  .ring.c{width:214px;height:214px;border-color:rgba(34,224,255,.16);border-style:dotted;animation:spin 40s linear infinite}
+  .micball{
+    position:absolute;left:50%;top:108px;transform:translate(-50%,-50%);
+    width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:38px;
+    background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.24), rgba(255,46,136,.18) 46%, rgba(20,6,32,.9) 78%);
+    border:1px solid rgba(255,170,210,.42);
+    box-shadow:0 0 34px rgba(255,46,136,.55), inset 0 0 24px rgba(255,255,255,.10);
+    animation:bob 3.4s ease-in-out infinite;
+  }
+  .stage-info{position:absolute;left:0;right:0;bottom:86px;padding:0 22px;text-align:center}
+  .now{font-size:18px;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(255,46,136,.5);
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nowsub{margin-top:5px;font-size:11.5px;color:var(--dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viz{position:absolute;left:0;right:0;bottom:0;width:100%;height:80px;display:block}
+
+  /* ---------- transport ---------- */
+  .transport{display:flex;align-items:center;gap:13px;margin-top:14px}
+  .play{
+    flex:0 0 auto;width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(150deg,#ff4d9d,#b93bff 62%,#7b5cff);
+    color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;
+    box-shadow:0 12px 30px -8px rgba(255,46,136,.85), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .12s ease, box-shadow .2s ease;
+  }
+  .play:active{transform:scale(.94)}
+  .play.on{box-shadow:0 12px 32px -6px rgba(155,92,255,.95), inset 0 1px 0 rgba(255,255,255,.35)}
+  .seekwrap{flex:1 1 auto;min-width:0}
+  .times{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;margin-bottom:6px}
+  .times b{color:#fff;font-weight:800}
+
+  /* range */
+  input[type=range].rng{
+    -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;display:block;cursor:pointer;
+  }
+  input[type=range].rng::-webkit-slider-runnable-track{
+    height:6px;border-radius:99px;
+    background:linear-gradient(90deg,var(--pink) 0%,var(--pink) var(--p,0%), rgba(255,255,255,.10) var(--p,0%), rgba(255,255,255,.10) 100%);
+  }
+  input[type=range].rng::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;margin-top:-5px;
+    box-shadow:0 0 0 4px rgba(255,46,136,.22), 0 2px 8px rgba(0,0,0,.5);
+  }
+  input[type=range].rng::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.10)}
+  input[type=range].rng::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--violet))}
+  input[type=range].rng::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:#fff}
+  input[type=range].rng.cyan{--pink:#22e0ff}
+
+  .volrow{display:flex;align-items:center;gap:11px;margin-top:8px;padding:0 2px}
+  .volrow span{font-size:11.5px;font-weight:700;color:var(--dim);flex:0 0 auto}
+  .volrow input{flex:1 1 auto}
+
+  /* ---------- cards ---------- */
+  .card{position:relative;margin-top:13px;padding:15px 15px 16px;border-radius:var(--r);
+        background:linear-gradient(180deg,rgba(255,255,255,.058),rgba(255,255,255,.028));
+        border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .card-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+  .card-h .ico{font-size:15px;filter:drop-shadow(0 0 6px rgba(255,46,136,.6))}
+  .card-h .tag{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--dim2);
+               padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .hint{margin-top:9px;font-size:10.5px;line-height:1.55;color:var(--dim2);font-weight:500}
+  .installhint{margin-top:16px;text-align:center;font-size:10.5px;line-height:1.5;color:rgba(245,238,251,.42);font-weight:600}
+  .installhint b{color:rgba(255,180,215,.85)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    flex:1 1 calc(50% - 8px);min-width:0;padding:11px 10px;border-radius:14px;cursor:pointer;
+    background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--txt);
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.02em;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:all .16s ease;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{
+    background:linear-gradient(140deg,rgba(255,46,136,.26),rgba(155,92,255,.24));
+    border-color:rgba(255,120,190,.6);
+    box-shadow:0 0 0 1px rgba(255,46,136,.25), 0 8px 22px -12px rgba(255,46,136,.9);
+    color:#fff;
+  }
+  .chip[aria-pressed="true"]::after{content:"✓";font-size:11px;color:#ffd2e6}
+  .chips.eq .chip{flex:1 1 calc(50% - 8px)}
+  .chips.three .chip{flex:1 1 calc(33.33% - 8px);padding-left:4px;padding-right:4px;font-size:11.5px}
+
+  .tempo{margin-top:13px}
+  .tempo .lab{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--dim);margin-bottom:5px}
+  .tempo .lab b{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+  .tempo[hidden]{display:none}
+
+  .filebtn{
+    width:100%;margin-top:13px;padding:12px;border-radius:14px;cursor:pointer;font-family:inherit;
+    background:rgba(34,224,255,.07);border:1px dashed rgba(34,224,255,.38);color:#a7edff;
+    font-size:12px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .filebtn:active{transform:scale(.985)}
+
+  /* key */
+  .keyrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .kbtn{
+    width:52px;height:52px;border-radius:16px;cursor:pointer;font-family:inherit;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;font-size:22px;font-weight:700;
+    display:grid;place-items:center;transition:all .14s ease;
+  }
+  .kbtn:active{transform:scale(.93);background:rgba(255,46,136,.2)}
+  .keyval{flex:1 1 auto;text-align:center;line-height:1}
+  .keyval b{font-size:38px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums;
+            background:linear-gradient(180deg,#fff,#ffb8da 60%,#c89bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .keyval span{font-size:12px;font-weight:800;color:var(--dim);margin-left:4px}
+  .keysteps{display:flex;justify-content:space-between;margin-top:7px;padding:0 2px}
+  .keysteps i{font-style:normal;font-size:9px;font-weight:700;color:var(--dim2);width:12px;text-align:center}
+
+  .row2{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .row2 .lab{font-size:11px;font-weight:800;color:var(--dim);flex:0 0 46px}
+  .row2 input{flex:1 1 auto}
+  .row2 .val{font-size:11px;font-weight:800;color:var(--cyan);flex:0 0 34px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* mic */
+  .microw{display:flex;gap:9px}
+  .micbtn{
+    flex:1 1 auto;padding:13px;border-radius:15px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;
+    background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--txt);
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:all .16s ease;
+  }
+  .micbtn[aria-pressed="true"]{
+    background:linear-gradient(140deg,rgba(34,224,255,.20),rgba(155,92,255,.18));
+    border-color:rgba(34,224,255,.55);color:#dffbff;
+    box-shadow:0 0 24px -10px rgba(34,224,255,.9);
+  }
+  .ghost{
+    flex:0 0 auto;padding:13px 14px;border-radius:15px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;
+    background:transparent;border:1px solid var(--line);color:var(--dim);transition:all .16s ease;
+  }
+  .ghost[aria-pressed="true"]{color:#fff;border-color:rgba(255,209,102,.6);background:rgba(255,209,102,.12)}
+  .meter{width:100%;height:74px;margin-top:11px;display:block;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.05)}
+  .recbtn{
+    width:100%;margin-top:13px;padding:15px;border-radius:16px;cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:900;letter-spacing:-.02em;color:#fff;
+    background:linear-gradient(140deg,#ff3d6e,#c81e6b);border:1px solid rgba(255,120,160,.5);
+    box-shadow:0 12px 30px -14px rgba(255,61,110,.95);
+    display:flex;align-items:center;justify-content:center;gap:9px;transition:all .16s ease;
+  }
+  .recbtn:active{transform:scale(.985)}
+  .recbtn .dot{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.9)}
+  .recbtn[aria-pressed="true"]{background:linear-gradient(140deg,#2a0d1a,#3a0f22);border-color:rgba(255,61,110,.8);animation:recpulse 1.4s ease-in-out infinite}
+  .recbtn[aria-pressed="true"] .dot{border-radius:2px;background:var(--red);box-shadow:0 0 12px var(--red)}
+  .reclist{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+  .reclist:empty{margin-top:0}
+  .reclist:empty::before{content:"아직 녹음이 없어요. 반주에 맞춰 노래하고 녹음해 보세요 🎶";display:block;margin-top:4px;
+    font-size:10.5px;color:var(--dim2);font-weight:600;text-align:center;padding:10px 0}
+  .recitem{padding:11px;border-radius:14px;background:rgba(0,0,0,.26);border:1px solid var(--line)}
+  .rechead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .rechead span{font-size:11.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+  .rechead span em{font-style:normal;color:var(--dim);font-weight:600;margin-left:5px;font-size:10.5px}
+  .save{font-size:10.5px;font-weight:800;color:#0a0410;background:linear-gradient(140deg,#8ce8ff,#22e0ff);
+        padding:6px 11px;border-radius:9px;text-decoration:none;white-space:nowrap}
+  .recitem audio{width:100%;height:34px;display:block}
+
+  /* toast */
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;
+    background:rgba(18,8,28,.96);border:1px solid rgba(255,120,190,.42);color:#fff;
+    font-size:12px;font-weight:700;line-height:1.45;text-align:center;z-index:50;
+    box-shadow:0 18px 40px -14px rgba(0,0,0,.9);transition:all .26s ease;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  @keyframes bob{0%,100%{transform:translate(-50%,-50%) translateY(-4px)}50%{transform:translate(-50%,-50%) translateY(4px)}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+  @keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,61,110,.45)}50%{box-shadow:0 0 0 12px rgba(255,61,110,0)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand"><b>제아 노래방</b><small>STUDIO</small></div>
+    <div class="live"><i></i>LIVE STAGE</div>
+  </header>
+
+  <!-- STAGE -->
+  <section class="stage" id="stageCard" aria-label="무대">
+    <div class="beam"></div>
+    <div class="rings"><span class="ring a"></span><span class="ring b"></span><span class="ring c"></span></div>
+    <div class="micball" id="micball" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="46" height="46">
+        <defs>
+          <linearGradient id="mg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe1f0"/>
+            <stop offset=".45" stop-color="#ff7ab8"/>
+            <stop offset="1" stop-color="#b98cff"/>
+          </linearGradient>
+        </defs>
+        <rect x="25" y="5" width="14" height="26" rx="7" fill="url(#mg)"/>
+        <g stroke="#8deaff" stroke-width="3.2" stroke-linecap="round" fill="none">
+          <path d="M20 29a12 12 0 0 0 24 0"/>
+          <path d="M32 41v8"/>
+          <path d="M24 49h16"/>
+        </g>
+      </svg>
+    </div>
+    <div class="stage-info">
+      <div class="now" id="nowTitle">반주를 골라주세요</div>
+      <div class="nowsub" id="nowSub">내장 연습 반주 3종 · 내 파일 불러오기</div>
+    </div>
+    <canvas id="viz"></canvas>
+  </section>
+
+  <!-- TRANSPORT -->
+  <div class="transport">
+    <button class="play" id="playBtn" aria-label="재생">▶</button>
+    <div class="seekwrap">
+      <div class="times"><b id="tCur">0:00</b><span id="tDur">0:00</span></div>
+      <input class="rng" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="재생 위치">
+    </div>
+  </div>
+  <div class="volrow">
+    <span>🔊 반주</span>
+    <input class="rng" id="vol" type="range" min="0" max="100" step="1" value="80" aria-label="반주 볼륨">
+  </div>
+
+  <!-- 반주 -->
+  <section class="card">
+    <div class="card-h"><span class="ico">🎵</span>반주 고르기<span class="tag" id="srcTag">연습 반주</span></div>
+    <div class="chips three" id="patternChips">
+      <button class="chip" data-pattern="ballad" aria-pressed="true">💜 발라드</button>
+      <button class="chip" data-pattern="eight" aria-pressed="false">⚡ 8비트</button>
+      <button class="chip" data-pattern="trot" aria-pressed="false">🌺 트로트</button>
+    </div>
+    <div class="tempo" id="tempoRow">
+      <div class="lab"><span>템포</span><span><b id="tempoVal">72</b> BPM</span></div>
+      <input class="rng" id="tempo" type="range" min="60" max="150" step="1" value="72" aria-label="템포">
+    </div>
+    <button class="filebtn" id="fileBtn">📁 내 기기 반주 파일 불러오기</button>
+    <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" hidden>
+    <div class="hint">mp3 · m4a · wav · ogg 파일을 고르면 곡 전체가 반주로 올라가요.</div>
+  </section>
+
+  <!-- 키 -->
+  <section class="card">
+    <div class="card-h"><span class="ico">🎹</span>키 조절<span class="tag" id="keyTag">반음 단위</span></div>
+    <div class="keyrow">
+      <button class="kbtn" id="keyDown" aria-label="한 키 내리기">−</button>
+      <div class="keyval"><b id="keyVal">0</b><span>키</span></div>
+      <button class="kbtn" id="keyUp" aria-label="한 키 올리기">+</button>
+    </div>
+    <input class="rng" id="keyRange" type="range" min="-6" max="6" step="1" value="0" aria-label="키 조절" style="margin-top:12px">
+    <div class="keysteps"><i>-6</i><i>-4</i><i>-2</i><i>0</i><i>+2</i><i>+4</i><i>+6</i></div>
+    <div class="hint" id="keyHint">내장 연습 반주는 반음 주파수로 바로 바뀌고, 내 파일은 템포를 유지한 채 음정만 옮겨요.</div>
+  </section>
+
+  <!-- 에코 -->
+  <section class="card">
+    <div class="card-h"><span class="ico">🌀</span>노래방 에코</div>
+    <div class="chips" id="reverbChips">
+      <button class="chip" data-reverb="off" aria-pressed="false">끄기</button>
+      <button class="chip" data-reverb="room" aria-pressed="false">방</button>
+      <button class="chip" data-reverb="karaoke" aria-pressed="true">노래방</button>
+      <button class="chip" data-reverb="concert" aria-pressed="false">콘서트</button>
+    </div>
+    <div class="row2">
+      <span class="lab">강도</span>
+      <input class="rng" id="wet" type="range" min="0" max="100" step="1" value="34" aria-label="에코 강도">
+      <span class="val" id="wetVal">34%</span>
+    </div>
+  </section>
+
+  <!-- 음색 -->
+  <section class="card">
+    <div class="card-h"><span class="ico">🎚️</span>목소리 음색</div>
+    <div class="chips eq" id="eqChips">
+      <button class="chip" data-eq="basic" aria-pressed="true">기본</button>
+      <button class="chip" data-eq="clear" aria-pressed="false">맑은 고음</button>
+      <button class="chip" data-eq="warm" aria-pressed="false">따뜻한 저음</button>
+      <button class="chip" data-eq="vocal" aria-pressed="false">보컬 강조</button>
+    </div>
+  </section>
+
+  <!-- 마이크 & 녹음 -->
+  <section class="card">
+    <div class="card-h"><span class="ico">🎤</span>마이크 · 녹음</div>
+    <div class="microw">
+      <button class="micbtn" id="micBtn" aria-pressed="false">🎙️ 마이크 켜기</button>
+      <button class="ghost" id="monBtn" aria-pressed="false" title="이어폰을 끼고 켜세요">🎧 모니터</button>
+    </div>
+    <canvas class="meter" id="meter"></canvas>
+    <div class="hint" id="micHint">마이크를 켜면 목소리에 에코·음색이 적용되고, 녹음할 때 반주와 함께 담겨요.</div>
+    <button class="recbtn" id="recBtn" aria-pressed="false"><span class="dot"></span><span id="recLabel">녹음 시작</span></button>
+    <div class="reclist" id="recList"></div>
+  </section>
+
+  <div class="installhint">📲 폰 브라우저 메뉴에서 <b>홈 화면에 추가</b>를 누르면 앱처럼 열려요.</div>
+  <div class="hint" style="text-align:center;margin-top:10px;color:rgba(245,238,251,.3)">
+    제아 노래방 스튜디오 · 만든 이 제아커머스
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* =============================== helpers =============================== */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmtTime = s => {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60), ss = Math.floor(s % 60);
+  return m + ':' + (ss < 10 ? '0' : '') + ss;
+};
+let toastTimer = 0;
+function toast(msg, ms){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
+}
+
+/* =============================== state =============================== */
+const S = {
+  ac: null, ready: false, shifterOK: false,
+  mode: null,            // 'builtin' | 'file'
+  pattern: 'ballad', bpm: 72, key: 0,
+  fileBuffer: null, fileName: '',
+  builtinBuffer: null, builtinDur: 0,
+  playing: false, loop: true,
+  pos: 0, startAt: 0, startPos: 0, src: null, srcGain: null,
+  micOn: false, micStream: null, monitor: false,
+  rec: null, recChunks: [], recStart: 0, recTimer: 0, recordings: 0,
+  micAnalyser: null, mrAnalyser: null,
+  reverb: 'karaoke', wet: 0.34, eq: 'basic',
+  renderToken: 0, renderTimer: 0, lastRenderMs: 0,
+  raf: 0
+};
+
+const PATTERNS = {
+  ballad: { label: '감성 발라드', bpm: 72 },
+  eight:  { label: '신나는 8비트', bpm: 128 },
+  trot:   { label: '트로트', bpm: 112 }
+};
+const REVERB_LABEL = { off: '에코 끄기', room: '방 에코', karaoke: '노래방 에코', concert: '콘서트 에코' };
+const EQ_LABEL = { basic: '기본', clear: '맑은 고음', warm: '따뜻한 저음', vocal: '보컬 강조' };
+
+/* =============================== pitch shifter worklet =============================== */
+const SHIFTER_SRC = `
+class PitchShifter extends AudioWorkletProcessor {
+  static get parameterDescriptors(){
+    return [{ name: 'ratio', defaultValue: 1, minValue: 0.5, maxValue: 2, automationRate: 'k-rate' }];
+  }
+  constructor(){
+    super();
+    var sr = sampleRate;
+    this.len = 1 << 17;               // about 3s ring
+    this.mask = this.len - 1;
+    this.ring = [new Float32Array(this.len), new Float32Array(this.len)];
+    this.w = 0;                       // ring write index
+    this.tIn = 0;                     // absolute input sample counter
+    this.G = Math.round(sr * 0.045);  // grain 45ms
+    this.H = Math.round(this.G / 2);  // hop
+    this.L = Math.round(sr * 0.055);  // processing latency
+    this.win = new Float32Array(this.G);
+    for (var i = 0; i < this.G; i++){
+      this.win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / this.G);
+    }
+    this.ratio = 1;
+  }
+  read(c, t){
+    var i0 = Math.floor(t);
+    var fr = t - i0;
+    var a = (this.w - this.tIn + i0) & this.mask;
+    var b = (this.w - this.tIn + i0 + 1) & this.mask;
+    var r = this.ring[c];
+    return r[a] * (1 - fr) + r[b] * fr;
+  }
+  process(inputs, outputs, parameters){
+    var inp = inputs[0];
+    var out = outputs[0];
+    var nCh = out.length;
+    var frames = out[0].length;
+    var ratio = parameters.ratio && parameters.ratio.length ? parameters.ratio[0] : this.ratio;
+    if (!(ratio > 0.2)) ratio = 1;
+    this.ratio = ratio;
+    var G = this.G, H = this.H, L = this.L, win = this.win;
+    for (var i = 0; i < frames; i++){
+      for (var c = 0; c < nCh; c++){
+        var src = inp && inp.length ? (inp[c] || inp[0]) : null;
+        this.ring[c][this.w] = src ? src[i] : 0;
+      }
+      this.tIn++;
+      this.w = (this.w + 1) & this.mask;
+      var n = this.tIn - 1;           // output sample index in input time
+      var k = Math.floor(n / H);
+      for (var c2 = 0; c2 < nCh; c2++){
+        var acc = 0;
+        for (var g = k - 1; g <= k; g++){
+          if (g < 0) continue;
+          var tt = n - g * H;
+          if (tt < 0 || tt >= G) continue;
+          var readT = g * H - L + tt * ratio;
+          acc += win[tt] * this.read(c2, readT);
+        }
+        out[c2][i] = acc;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('pitch-shifter', PitchShifter);
+`;
+
+/* =============================== audio graph =============================== */
+let shifterURL = null;
+
+async function ensureCtx(){
+  if (S.ac){
+    if (S.ac.state === 'suspended') { try { await S.ac.resume(); } catch(e){} }
+    return S.ac;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('AudioContext unavailable');
+  const ac = new AC({ latencyHint: 'interactive' });
+  S.ac = ac;
+
+  // worklet (피치 시프터)
+  S.shifterOK = false;
+  try {
+    if (!shifterURL) shifterURL = URL.createObjectURL(new Blob([SHIFTER_SRC], { type: 'application/javascript' }));
+    await ac.audioWorklet.addModule(shifterURL);
+    S.shifter = new AudioWorkletNode(ac, 'pitch-shifter', {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2]
+    });
+    S.shifterOK = true;
+  } catch (e){
+    S.shifter = null;
+  }
+
+  // 반주 경로: source → (직통 | 시프터) → 반주볼륨 → 스피커 / 녹음버스
+  S.mrIn      = ac.createGain();
+  S.mrDirect  = ac.createGain(); S.mrDirect.gain.value = 1;
+  S.mrShifted = ac.createGain(); S.mrShifted.gain.value = 0;
+  S.mrVol     = ac.createGain(); S.mrVol.gain.value = 0.8;
+  S.mix       = ac.createGain(); S.mix.gain.value = 1;
+  S.mrIn.connect(S.mrDirect);
+  if (S.shifter){
+    S.mrIn.connect(S.shifter);
+    S.shifter.connect(S.mrShifted);
+  }
+  S.mrDirect.connect(S.mrVol);
+  S.mrShifted.connect(S.mrVol);
+  S.mrVol.connect(ac.destination);
+  S.mrVol.connect(S.mix);
+  S.mrAnalyser = ac.createAnalyser(); S.mrAnalyser.fftSize = 256; S.mrAnalyser.smoothingTimeConstant = 0.78;
+  S.mrVol.connect(S.mrAnalyser);
+
+  // 목소리 경로: mic → HP → EQ(3) → (dry | convolver) → voiceBus → 녹음버스 / (모니터)
+  S.micHP  = ac.createBiquadFilter(); S.micHP.type = 'highpass'; S.micHP.frequency.value = 85;
+  S.eqLow  = ac.createBiquadFilter(); S.eqLow.type = 'lowshelf';  S.eqLow.frequency.value = 220;
+  S.eqMid  = ac.createBiquadFilter(); S.eqMid.type = 'peaking';   S.eqMid.frequency.value = 1500; S.eqMid.Q.value = 1.1;
+  S.eqHigh = ac.createBiquadFilter(); S.eqHigh.type = 'highshelf'; S.eqHigh.frequency.value = 7000;
+  S.voiceDry = ac.createGain(); S.voiceDry.gain.value = 0.92;
+  S.conv = ac.createConvolver(); S.conv.normalize = true;
+  S.wetGain = ac.createGain(); S.wetGain.gain.value = 0;
+  S.voiceBus = ac.createGain(); S.voiceBus.gain.value = 1;
+  S.monitorGain = ac.createGain(); S.monitorGain.gain.value = 0;
+
+  S.micHP.connect(S.eqLow); S.eqLow.connect(S.eqMid); S.eqMid.connect(S.eqHigh);
+  S.eqHigh.connect(S.voiceDry); S.voiceDry.connect(S.voiceBus);
+  S.eqHigh.connect(S.conv); S.conv.connect(S.wetGain); S.wetGain.connect(S.voiceBus);
+  S.voiceBus.connect(S.mix);
+  S.voiceBus.connect(S.monitorGain); S.monitorGain.connect(ac.destination);
+
+  S.micAnalyser = ac.createAnalyser(); S.micAnalyser.fftSize = 512; S.micAnalyser.smoothingTimeConstant = 0.7;
+  S.voiceBus.connect(S.micAnalyser);
+
+  // IR & EQ 기본
+  applyReverb(S.reverb, true);
+  applyEQ(S.eq, true);
+  applyKeyRouting();
+
+  if (ac.state === 'suspended') { try { await ac.resume(); } catch(e){} }
+  S.ready = true;
+  return ac;
+}
+
+function applyKeyRouting(){
+  if (!S.ac) return;
+  const shifted = (S.mode === 'file' && S.key !== 0 && S.shifterOK);
+  const now = S.ac.currentTime;
+  S.mrDirect.gain.setTargetAtTime(shifted ? 0 : 1, now, 0.02);
+  S.mrShifted.gain.setTargetAtTime(shifted ? 1 : 0, now, 0.02);
+  if (S.shifter) {
+    const ratio = Math.pow(2, S.key / 12);
+    S.shifter.parameters.get('ratio').setValueAtTime(shifted ? ratio : 1, now);
+  }
+}
+
+/* ---- reverb impulse ---- */
+function makeIR(kind){
+  const ac = S.ac, sr = ac.sampleRate;
+  const dur = kind === 'room' ? 0.85 : kind === 'concert' ? 3.4 : 1.7;
+  const len = Math.floor(sr * dur);
+  const buf = ac.createBuffer(2, len, sr);
+  const bright = kind === 'concert' ? 0.30 : kind === 'karaoke' ? 0.55 : 0.78;
+  const decay  = kind === 'concert' ? 1.9 : kind === 'karaoke' ? 2.6 : 3.4;
+  for (let ch = 0; ch < 2; ch++){
+    const d = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++){
+      const t = i / sr;
+      const env = Math.pow(1 - i / len, 2.2) * Math.exp(-t * decay);
+      const n = Math.random() * 2 - 1;
+      lp += (n - lp) * bright;
+      d[i] = lp * env * 0.85;
+    }
+    if (kind === 'karaoke'){
+      const taps = [[0.052, .62], [0.104, .45], [0.161, .32], [0.222, .2], [0.29, .12]];
+      taps.forEach((tp, k) => {
+        const idx = Math.floor(tp[0] * sr);
+        if (idx < len) d[idx] += tp[1] * (ch ? -1 : 1);
+      });
+    }
+  }
+  return buf;
+}
+function applyReverb(kind, immediate){
+  S.reverb = kind;
+  if (!S.ac) return;
+  const now = S.ac.currentTime;
+  if (kind === 'off'){
+    S.wetGain.gain.setTargetAtTime(0, now, immediate ? 0.001 : 0.05);
+  } else {
+    try { S.conv.buffer = makeIR(kind); } catch(e){}
+    const w = S.wet * (kind === 'concert' ? 1.15 : kind === 'room' ? 1.0 : 0.95);
+    S.wetGain.gain.setTargetAtTime(clamp(w, 0, 1.4), now, immediate ? 0.001 : 0.05);
+  }
+  $$('#reverbChips .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reverb === kind)));
+}
+function setWet(v){
+  S.wet = clamp(v, 0, 1);
+  $('#wetVal').textContent = Math.round(S.wet * 100) + '%';
+  $('#wet').style.setProperty('--p', S.wet * 100 + '%');
+  if (S.ac && S.reverb !== 'off'){
+    const k = S.reverb;
+    const w = S.wet * (k === 'concert' ? 1.15 : k === 'room' ? 1.0 : 0.95);
+    S.wetGain.gain.setTargetAtTime(clamp(w, 0, 1.4), S.ac.currentTime, 0.03);
+  }
+}
+
+/* ---- EQ ---- */
+const EQ_PRESETS = {
+  basic: { low:  0,  mid:  0,  high:  0 },
+  clear: { low: -2,  mid:  3,  high:  6 },
+  warm:  { low:  5,  mid: -1,  high: -3 },
+  vocal: { low: -3,  mid:  6,  high:  2 }
+};
+function applyEQ(kind, immediate){
+  S.eq = kind;
+  if (S.ac){
+    const p = EQ_PRESETS[kind] || EQ_PRESETS.basic;
+    const t = S.ac.currentTime, tc = immediate ? 0.001 : 0.05;
+    S.eqLow.gain.setTargetAtTime(p.low, t, tc);
+    S.eqMid.gain.setTargetAtTime(p.mid, t, tc);
+    S.eqHigh.gain.setTargetAtTime(p.high, t, tc);
+  }
+  $$('#eqChips .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.eq === kind)));
+}
+
+/* =============================== built-in practice MR =============================== */
+const PROG = {
+  ballad: {
+    chords: [[60,64,67,71], [57,60,64,67], [53,57,60,64], [55,59,62,65]],
+    bass:   [36, 45, 41, 43]
+  },
+  eight: {
+    chords: [[60,64,67], [59,62,67], [57,60,64], [53,57,60]],
+    bass:   [36, 43, 45, 41]
+  },
+  trot: {
+    chords: [[60,64,67], [53,57,60], [55,59,62], [60,64,67]],
+    bass:   [36, 41, 43, 36]
+  }
+};
+
+function midiFreq(m, key){
+  return 440 * Math.pow(2, (m - 69 + key) / 12);
+}
+function noiseBuf(oc){
+  const len = Math.max(1, Math.floor(oc.sampleRate * 0.9));
+  const b = oc.createBuffer(1, len, oc.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function tone(oc, dest, opt){
+  const t = opt.t, dur = opt.dur, g = opt.gain == null ? 0.12 : opt.gain;
+  const o = oc.createOscillator();
+  o.type = opt.type || 'sine';
+  o.frequency.setValueAtTime(opt.freq, t);
+  if (opt.glide) o.frequency.exponentialRampToValueAtTime(opt.glide, t + dur);
+  const vca = oc.createGain();
+  const atk = opt.attack == null ? 0.008 : opt.attack;
+  const rel = opt.release == null ? 0.12 : opt.release;
+  vca.gain.setValueAtTime(0.0001, t);
+  vca.gain.linearRampToValueAtTime(g, t + atk);
+  if (opt.sustain === false){
+    vca.gain.setTargetAtTime(0.0001, t + Math.max(atk, dur * 0.35), rel / 3);
+  } else {
+    vca.gain.setValueAtTime(g, t + Math.max(atk, dur));
+    vca.gain.setTargetAtTime(0.0001, t + Math.max(atk, dur), rel / 3);
+  }
+  o.connect(vca); vca.connect(dest);
+  o.start(t); o.stop(t + dur + rel * 3 + 0.05);
+}
+function kick(oc, dest, t, g){
+  const o = oc.createOscillator(), vca = oc.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(140, t);
+  o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+  vca.gain.setValueAtTime(0.0001, t);
+  vca.gain.linearRampToValueAtTime(g == null ? 0.9 : g, t + 0.004);
+  vca.gain.exponentialRampToValueAtTime(0.0005, t + 0.3);
+  o.connect(vca); vca.connect(dest);
+  o.start(t); o.stop(t + 0.35);
+}
+function snare(oc, dest, t, g, nb){
+  const src = oc.createBufferSource(); src.buffer = nb;
+  const bp = oc.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.9;
+  const vca = oc.createGain();
+  vca.gain.setValueAtTime(0.0001, t);
+  vca.gain.linearRampToValueAtTime(g == null ? 0.26 : g, t + 0.003);
+  vca.gain.exponentialRampToValueAtTime(0.0005, t + 0.19);
+  src.connect(bp); bp.connect(vca); vca.connect(dest);
+  src.start(t); src.stop(t + 0.22);
+  tone(oc, dest, { t: t, dur: 0.06, freq: 190, type: 'triangle', gain: (g == null ? 0.26 : g) * 0.5, release: 0.08 });
+}
+function hat(oc, dest, t, g, nb, open){
+  const src = oc.createBufferSource(); src.buffer = nb;
+  const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7600;
+  const vca = oc.createGain();
+  vca.gain.setValueAtTime(0.0001, t);
+  vca.gain.linearRampToValueAtTime(g == null ? 0.07 : g, t + 0.002);
+  vca.gain.exponentialRampToValueAtTime(0.0004, t + (open ? 0.26 : 0.055));
+  src.connect(hp); hp.connect(vca); vca.connect(dest);
+  src.start(t); src.stop(t + (open ? 0.3 : 0.08));
+}
+
+async function renderPattern(pattern, bpm, key){
+  const t0 = performance.now();
+  const sr = 44100, beat = 60 / bpm, bars = 4, beats = 4;
+  const loopDur = beat * beats * bars;
+  const tail = 0.9;
+  const oc = new OfflineAudioContext(2, Math.ceil(sr * (loopDur + tail)), sr);
+  const bus = oc.createGain(); bus.gain.value = 1.05;
+  const comp = oc.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.2;
+  comp.attack.value = 0.004; comp.release.value = 0.22;
+  bus.connect(comp); comp.connect(oc.destination);
+
+  const spec = PROG[pattern] || PROG.ballad;
+  const nb = noiseBuf(oc);
+  const KEY = key || 0;
+
+  for (let bar = 0; bar < bars; bar++){
+    const t0b = bar * beat * beats;
+    const chord = spec.chords[bar % spec.chords.length];
+    const root  = spec.bass[bar % spec.bass.length];
+
+    if (pattern === 'ballad'){
+      // pad
+      chord.forEach((m, i) => {
+        tone(oc, bus, { t: t0b, dur: beat * 3.8, freq: midiFreq(m, KEY), type: 'triangle',
+                        gain: 0.055, attack: 0.28, release: 0.35, sustain: false });
+        if (i === 0) tone(oc, bus, { t: t0b, dur: beat * 3.8, freq: midiFreq(m - 12, KEY), type: 'sine',
+                        gain: 0.05, attack: 0.3, release: 0.35, sustain: false });
+      });
+      // bass
+      [0, 2].forEach(b => {
+        tone(oc, bus, { t: t0b + b * beat, dur: beat * 0.85, freq: midiFreq(root, KEY), type: 'sine',
+                        gain: 0.20, attack: 0.01, release: 0.18, sustain: false });
+      });
+      // arpeggio 8분
+      for (let e = 0; e < 8; e++){
+        const m = chord[e % chord.length] + (e >= 4 ? 12 : 0);
+        tone(oc, bus, { t: t0b + e * beat / 2, dur: beat * 0.42, freq: midiFreq(m, KEY), type: 'sine',
+                        gain: 0.055, attack: 0.01, release: 0.16, sustain: false });
+      }
+      // drums
+      kick(oc, bus, t0b, 0.5); kick(oc, bus, t0b + 2 * beat, 0.42);
+      snare(oc, bus, t0b + beat, 0.14, nb); snare(oc, bus, t0b + 3 * beat, 0.15, nb);
+      for (let e = 0; e < 8; e++) hat(oc, bus, t0b + e * beat / 2, 0.035, nb, false);
+    }
+
+    if (pattern === 'eight'){
+      // bass 8분
+      for (let e = 0; e < 8; e++){
+        tone(oc, bus, { t: t0b + e * beat / 2, dur: beat * 0.34, freq: midiFreq(root + (e % 2 ? 12 : 0), KEY),
+                        type: 'square', gain: 0.075, attack: 0.004, release: 0.08, sustain: false });
+      }
+      // stabs
+      chord.forEach(m => {
+        tone(oc, bus, { t: t0b + 0.5 * beat, dur: beat * 0.4, freq: midiFreq(m, KEY), type: 'triangle',
+                        gain: 0.05, attack: 0.005, release: 0.12, sustain: false });
+        tone(oc, bus, { t: t0b + 2.5 * beat, dur: beat * 0.4, freq: midiFreq(m, KEY), type: 'triangle',
+                        gain: 0.045, attack: 0.005, release: 0.12, sustain: false });
+      });
+      // lead melody
+      const motif = [0, 1, 2, 1, 0, 2, 1, 2];
+      for (let e = 0; e < 8; e++){
+        const m = chord[motif[e] % chord.length] + 12;
+        tone(oc, bus, { t: t0b + e * beat / 2, dur: beat * 0.38, freq: midiFreq(m, KEY), type: 'square',
+                        gain: 0.05, attack: 0.004, release: 0.1, sustain: false });
+      }
+      // drums
+      kick(oc, bus, t0b, 0.62); kick(oc, bus, t0b + 2 * beat, 0.6); kick(oc, bus, t0b + 2.5 * beat, 0.42);
+      snare(oc, bus, t0b + beat, 0.24, nb); snare(oc, bus, t0b + 3 * beat, 0.26, nb);
+      for (let s = 0; s < 16; s++) hat(oc, bus, t0b + s * beat / 4, s % 4 === 2 ? 0.06 : 0.035, nb, s % 8 === 6);
+    }
+
+    if (pattern === 'trot'){
+      // 뻥짝 베이스
+      [0, 2].forEach(b => {
+        tone(oc, bus, { t: t0b + b * beat, dur: beat * 0.4, freq: midiFreq(root, KEY), type: 'triangle',
+                        gain: 0.2, attack: 0.006, release: 0.1, sustain: false });
+        tone(oc, bus, { t: t0b + b * beat + beat * 0.5, dur: beat * 0.3, freq: midiFreq(root + 12, KEY),
+                        type: 'triangle', gain: 0.13, attack: 0.006, release: 0.1, sustain: false });
+      });
+      // 브라스 스타브
+      chord.forEach(m => {
+        [1, 3].forEach(b => {
+          tone(oc, bus, { t: t0b + b * beat, dur: beat * 0.22, freq: midiFreq(m, KEY), type: 'sawtooth',
+                          gain: 0.038, attack: 0.006, release: 0.07, sustain: false });
+        });
+      });
+      // 멜로디 (꾸밈음 느낌)
+      const motif = [0, 2, 1, 2, 1, 0, 2, 0];
+      for (let e = 0; e < 8; e++){
+        const m = chord[motif[e] % chord.length] + (e % 4 === 3 ? 12 : 0);
+        tone(oc, bus, { t: t0b + e * beat / 2, dur: beat * 0.36, freq: midiFreq(m, KEY), type: 'triangle',
+                        gain: 0.06, attack: 0.005, release: 0.1, sustain: false });
+      }
+      // 드럼
+      kick(oc, bus, t0b, 0.66); kick(oc, bus, t0b + 2 * beat, 0.64);
+      snare(oc, bus, t0b + beat, 0.2, nb); snare(oc, bus, t0b + 3 * beat, 0.22, nb);
+      for (let e = 0; e < 8; e++) hat(oc, bus, t0b + e * beat / 2, 0.045, nb, false);
+    }
+  }
+
+  const buf = await oc.startRendering();
+  S.lastRenderMs = Math.round(performance.now() - t0);
+  return { buffer: buf, dur: loopDur };
+}
+
+/* =============================== transport =============================== */
+function currentDur(){
+  if (S.mode === 'builtin') return S.builtinDur;
+  if (S.mode === 'file' && S.fileBuffer) return S.fileBuffer.duration;
+  return 0;
+}
+function getPos(){
+  const d = currentDur();
+  if (!S.ac || !S.playing) return clamp(S.pos, 0, d || 0);
+  let p = S.startPos + (S.ac.currentTime - S.startAt);
+  if (S.loop && d > 0) p = p % d;
+  return clamp(p, 0, d);
+}
+function setPos(p){
+  const d = currentDur();
+  S.pos = clamp(p, 0, d);
+  if (S.playing) startSource(S.pos);
+  updateTransport();
+}
+function makeSource(buffer, offset, loopEnd){
+  const ac = S.ac;
+  const src = ac.createBufferSource();
+  src.buffer = buffer;
+  if (S.loop){
+    src.loop = true; src.loopStart = 0; src.loopEnd = loopEnd;
+  }
+  const g = ac.createGain(); g.gain.value = 1;
+  src.connect(g); g.connect(S.mrIn);
+  src.start(0, clamp(offset, 0, Math.max(0, loopEnd - 0.02)));
+  return { src: src, gain: g };
+}
+function startSource(offset){
+  if (!S.ac) return;
+  if (S.mode === 'builtin'){
+    if (!S.builtinBuffer) return;
+    const old = S.src ? { src: S.src, gain: S.srcGain } : null;
+    const made = makeSource(S.builtinBuffer, offset, S.builtinDur);
+    S.src = made.src; S.srcGain = made.gain;
+    if (old){
+      const t = S.ac.currentTime;
+      try { old.gain.gain.setTargetAtTime(0, t, 0.012); } catch(e){}
+      setTimeout(() => { try { old.src.stop(); } catch(e){} }, 90);
+    }
+    wireEnded(made.src);
+  } else if (S.mode === 'file' && S.fileBuffer){
+    stopSource(0);
+    const made = makeSource(S.fileBuffer, offset, S.fileBuffer.duration);
+    S.src = made.src; S.srcGain = made.gain;
+    wireEnded(made.src);
+  } else return;
+  S.startAt = S.ac.currentTime;
+  S.startPos = offset;
+  S.playing = true;
+  updateTransport();
+  kickRaf();
+}
+function wireEnded(src){
+  src.onended = function(){
+    if (S.src !== src) return;
+    if (!S.loop){
+      S.playing = false;
+      S.pos = 0;
+      updateTransport();
+      $('#playBtn').textContent = '▶';
+      $('#playBtn').classList.remove('on');
+    }
+  };
+}
+function stopSource(fade){
+  if (!S.src) return;
+  const s = S.src, g = S.srcGain;
+  S.src = null; S.srcGain = null;
+  const t = S.ac ? S.ac.currentTime : 0;
+  try {
+    if (fade && g) { g.gain.setTargetAtTime(0, t, fade / 3); setTimeout(() => { try { s.stop(); } catch(e){} }, fade * 3 + 60); }
+    else s.stop();
+  } catch(e){}
+}
+async function togglePlay(){
+  try {
+    await ensureCtx();
+  } catch(e){
+    toast('이 브라우저에서는 오디오를 켤 수 없어요.'); return;
+  }
+  if (S.playing){
+    S.pos = getPos();
+    S.playing = false;
+    stopSource(0.03);
+    updateTransport();
+    return;
+  }
+  if (!S.mode){ await selectPattern(S.pattern, true); updateTransport(); return; }
+  if (S.mode === 'builtin' && !S.builtinBuffer) await prepareBuiltin();
+  startSource(S.pos);
+  updateTransport();
+}
+
+function updateTransport(){
+  const d = currentDur();
+  const p = S.playing ? getPos() : S.pos;
+  $('#tCur').textContent = fmtTime(p);
+  $('#tDur').textContent = fmtTime(d);
+  const ratio = d > 0 ? clamp(p / d, 0, 1) : 0;
+  const seek = $('#seek');
+  seek.value = Math.round(ratio * 1000);
+  seek.style.setProperty('--p', (ratio * 100) + '%');
+  const pb = $('#playBtn');
+  pb.textContent = S.playing ? '❚❚' : '▶';
+  pb.classList.toggle('on', S.playing);
+  pb.setAttribute('aria-label', S.playing ? '일시정지' : '재생');
+  pb.style.fontSize = S.playing ? '17px' : '22px';
+  setNowText();
+}
+function setNowText(){
+  const t = $('#nowTitle'), s = $('#nowSub');
+  if (S.mode === 'file'){
+    t.textContent = S.fileName || '내 반주 파일';
+    s.textContent = '내 파일 · ' + fmtTime(currentDur()) + (S.key ? ' · ' + (S.key > 0 ? '+' : '') + S.key + '키' : '');
+  } else if (S.mode === 'builtin'){
+    t.textContent = PATTERNS[S.pattern].label + ' 연습 반주';
+    s.textContent = S.bpm + ' BPM · ' + (S.key === 0 ? '원키' : (S.key > 0 ? '+' : '') + S.key + '키');
+  } else {
+    t.textContent = '반주를 골라주세요';
+    s.textContent = '내장 연습 반주 3종 · 내 파일 불러오기';
+  }
+}
+
+/* =============================== 선택: 내장 반주 =============================== */
+async function prepareBuiltin(){
+  const { buffer, dur } = await renderPattern(S.pattern, S.bpm, S.key);
+  S.builtinBuffer = buffer;
+  S.builtinDur = dur;
+}
+async function selectPattern(name, autoPlay){
+  if (!PATTERNS[name]) return;
+  if (!S.ac) { try { await ensureCtx(); } catch(e){ toast('오디오를 켤 수 없어요.'); return; } }
+  const wasPlaying = S.playing;
+  S.pattern = name;
+  S.bpm = PATTERNS[name].bpm;
+  S.mode = 'builtin';
+  $('#srcTag').textContent = '연습 반주';
+  $('#tempoRow').hidden = false;
+  $('#tempo').value = S.bpm;
+  $('#tempo').style.setProperty('--p', ((S.bpm - 60) / 90 * 100) + '%');
+  $('#tempoVal').textContent = S.bpm;
+  $$('#patternChips .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pattern === name)));
+  applyKeyRouting();
+  S.builtinBuffer = null; S.builtinDur = 0;
+  S.pos = 0;
+  if (wasPlaying) S.playing = false;
+  stopSource(0.02);
+  toast(PATTERNS[name].label + ' 반주를 준비하고 있어요…', 1200);
+  await prepareBuiltin();
+  if (autoPlay || wasPlaying){
+    S.pos = 0;
+    if (!S.playing) { startSource(0); }
+  }
+  updateTransport();
+  toast(PATTERNS[name].label + ' 반주 준비 완료! ▶ 를 눌러 시작하세요.', 1600);
+}
+
+/* 키/템포 변경 시 내장 반주 재생성(위치 유지) */
+function scheduleBuiltinRerender(){
+  if (S.mode !== 'builtin') return;
+  const token = ++S.renderToken;
+  clearTimeout(S.renderTimer);
+  S.renderTimer = setTimeout(async () => {
+    const keepPos = getPos();
+    const wasPlaying = S.playing;
+    try {
+      const { buffer, dur } = await renderPattern(S.pattern, S.bpm, S.key);
+      if (token !== S.renderToken) return;   // 그 사이 더 바뀜
+      S.builtinBuffer = buffer;
+      S.builtinDur = dur;
+      if (wasPlaying && S.mode === 'builtin'){
+        S.playing = false;
+        startSource(Math.min(keepPos, dur - 0.05));   // 이전 소스는 짧게 페이드아웃
+      } else {
+        S.pos = Math.min(S.pos, dur);
+        updateTransport();
+      }
+    } catch(e){}
+  }, 140);
+}
+
+function setKey(v){
+  v = clamp(Math.round(v), -6, 6);
+  if (v === S.key) return;
+  S.key = v;
+  $('#keyVal').textContent = (v > 0 ? '+' : '') + v;
+  const kr = $('#keyRange');
+  kr.value = v;
+  kr.style.setProperty('--p', ((v + 6) / 12 * 100) + '%');
+  applyKeyRouting();
+  if (S.mode === 'builtin') scheduleBuiltinRerender();
+  setNowText();
+}
+
+/* =============================== 파일 반주 =============================== */
+async function loadFile(file){
+  if (!file) return;
+  await ensureCtx();
+  toast('반주 파일을 불러오는 중이에요…', 4000);
+  try {
+    const ab = await file.arrayBuffer();
+    const buf = await new Promise((res, rej) => {
+      const p = S.ac.decodeAudioData(ab.slice(0), res, rej);
+      if (p && p.then) p.then(res, rej);
+    });
+    stopSource(0.02);
+    S.playing = false;
+    S.mode = 'file';
+    S.fileBuffer = buf;
+    S.fileName = (file.name || '내 반주').replace(/\.[^.]+$/, '');
+    S.pos = 0;
+    $('#srcTag').textContent = '내 파일';
+    $('#tempoRow').hidden = true;
+    $$('#patternChips .chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    applyKeyRouting();
+    updateTransport();
+    if (S.shifterOK && S.key !== 0) applyKeyRouting();
+    toast('“' + S.fileName + '” 반주 준비 완료 · ' + fmtTime(buf.duration), 2600);
+    startSource(0);
+  } catch(e){
+    console.error(e);
+    toast('이 파일은 재생할 수 없어요. mp3 · m4a · wav 로 다시 시도해 주세요.', 3400);
+  }
+}
+
+/* =============================== 마이크 =============================== */
+async function toggleMic(){
+  if (S.micOn){ stopMic(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('이 브라우저는 마이크를 지원하지 않아요.'); return;
+  }
+  try {
+    await ensureCtx();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    });
+    S.micStream = stream;
+    S.micSrc = S.ac.createMediaStreamSource(stream);
+    S.micSrc.connect(S.micHP);
+    S.micOn = true;
+    $('#micBtn').setAttribute('aria-pressed', 'true');
+    $('#micBtn').textContent = '🎙️ 마이크 끄기';
+    $('#micHint').textContent = '마이크가 켜졌어요. 이어폰을 끼고 🎧 모니터를 켜면 내 목소리와 에코를 바로 들을 수 있어요.';
+    toast('마이크 켜짐 · 목소리에 ' + EQ_LABEL[S.eq] + ' 음색과 ' + REVERB_LABEL[S.reverb] + '이 적용돼요.', 2600);
+    kickRaf();
+  } catch(e){
+    console.warn(e);
+    S.micOn = false;
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    toast(denied
+      ? '마이크 권한이 꺼져 있어요. 주소창 옆 자물쇠(또는 ⋮) → 사이트 설정 → 마이크를 허용으로 바꿔 주세요.'
+      : '마이크를 켜지 못했어요. 브라우저의 마이크 권한이 허용인지, 다른 앱이 마이크를 쓰고 있지 않은지 확인해 주세요.', 4200);
+  }
+}
+function stopMic(){
+  try { if (S.micSrc) S.micSrc.disconnect(); } catch(e){}
+  try { if (S.micStream) S.micStream.getTracks().forEach(t => t.stop()); } catch(e){}
+  S.micSrc = null; S.micStream = null; S.micOn = false;
+  $('#micBtn').setAttribute('aria-pressed', 'false');
+  $('#micBtn').textContent = '🎙️ 마이크 켜기';
+  $('#micHint').textContent = '마이크를 켜면 목소리에 에코·음색이 적용되고, 녹음할 때 반주와 함께 담겨요.';
+  if (S.rec) stopRecord();
+}
+function toggleMonitor(){
+  S.monitor = !S.monitor;
+  $('#monBtn').setAttribute('aria-pressed', String(S.monitor));
+  if (S.ac) S.monitorGain.gain.setTargetAtTime(S.monitor ? 0.85 : 0, S.ac.currentTime, 0.05);
+  if (S.monitor) toast('🎧 모니터 켜짐 · 이어폰을 끼지 않으면 하울링이 생길 수 있어요.', 2600);
+}
+
+/* =============================== 녹음 =============================== */
+function pickMime(){
+  const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  if (!window.MediaRecorder) return null;
+  for (const m of list){ try { if (MediaRecorder.isTypeSupported(m)) return m; } catch(e){} }
+  return '';
+}
+async function toggleRecord(){
+  if (S.rec){ stopRecord(); return; }
+  try { await ensureCtx(); } catch(e){ toast('오디오를 켤 수 없어요.'); return; }
+  if (!window.MediaRecorder){ toast('이 브라우저는 녹음을 지원하지 않아요.'); return; }
+  if (!S.micOn) await toggleMic();
+  if (!S.mode) await selectPattern(S.pattern, false);
+  if (S.mode === 'builtin' && !S.builtinBuffer) await prepareBuiltin();
+
+  // 반주가 멈춰 있으면 처음부터 재생
+  if (!S.playing){ S.pos = 0; startSource(0); }
+
+  const dest = S.ac.createMediaStreamDestination();
+  S.recDest = dest;
+  try { S.mix.connect(dest); } catch(e){}
+  const mime = pickMime();
+  try {
+    S.rec = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : undefined);
+  } catch(e){
+    try { S.rec = new MediaRecorder(dest.stream); } catch(e2){
+      toast('녹음을 시작할 수 없어요.'); return;
+    }
+  }
+  S.recChunks = [];
+  S.recMime = S.rec.mimeType || mime || 'audio/webm';
+  S.rec.ondataavailable = e => { if (e.data && e.data.size) S.recChunks.push(e.data); };
+  S.rec.onstop = finishRecording;
+  S.rec.start(500);
+  S.recStart = Date.now();
+  $('#recBtn').setAttribute('aria-pressed', 'true');
+  $('#recLabel').textContent = '녹음 정지';
+  kickRecTimer();
+  toast('녹음을 시작했어요 🎶', 1800);
+}
+function stopRecord(){
+  if (!S.rec) return;
+  try { S.rec.stop(); } catch(e){}
+  clearInterval(S.recTimer);
+  $('#recBtn').setAttribute('aria-pressed', 'false');
+  $('#recLabel').textContent = '녹음 시작';
+}
+function finishRecording(){
+  const blob = new Blob(S.recChunks, { type: S.recMime || 'audio/webm' });
+  const secs = Math.max(1, Math.round((Date.now() - S.recStart) / 1000));
+  S.rec = null;
+  try { if (S.recDest) S.mix.disconnect(S.recDest); } catch(e){}
+  S.recDest = null;
+  if (!blob.size){ toast('녹음된 소리가 없어요. 마이크 권한을 확인해 주세요.'); return; }
+  S.recordings++;
+  addRecording(blob, secs, S.recordings);
+  toast('녹음 저장 완료 · 다시 듣거나 파일로 저장할 수 있어요.', 2400);
+}
+function addRecording(blob, secs, idx){
+  const url = URL.createObjectURL(blob);
+  const now = new Date();
+  const stamp = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0')
+    + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+  const ext = (S.recMime || '').indexOf('mp4') >= 0 ? 'm4a' : 'webm';
+  const name = '제아노래방_' + stamp + '_' + idx + '.' + ext;
+  const item = document.createElement('div');
+  item.className = 'recitem';
+  const head = document.createElement('div');
+  head.className = 'rechead';
+  const label = document.createElement('span');
+  label.textContent = '녹음 ' + idx + ' · ' + fmtTime(secs);
+  const em = document.createElement('em');
+  em.textContent = S.mode === 'file' ? (S.fileName || '내 파일') : PATTERNS[S.pattern].label;
+  label.appendChild(em);
+  const a = document.createElement('a');
+  a.className = 'save';
+  a.href = url; a.download = name; a.textContent = '저장';
+  head.appendChild(label); head.appendChild(a);
+  const audio = document.createElement('audio');
+  audio.controls = true; audio.src = url; audio.preload = 'metadata';
+  // MediaRecorder webm은 길이 메타데이터가 없어 Infinity로 나온다 → 한 번 탐색해 길이를 계산시킨다
+  audio.addEventListener('loadedmetadata', function(){
+    if (audio.duration === Infinity || isNaN(audio.duration)){
+      const once = function(){ audio.removeEventListener('timeupdate', once); try { audio.currentTime = 0; } catch(e){} };
+      audio.addEventListener('timeupdate', once);
+      try { audio.currentTime = 1e101; } catch(e){}
+    }
+  });
+  item.appendChild(head); item.appendChild(audio);
+  const list = $('#recList');
+  list.insertBefore(item, list.firstChild);
+}
+function kickRecTimer(){
+  clearInterval(S.recTimer);
+  S.recTimer = setInterval(() => {
+    if (!S.rec) return;
+    const s = Math.floor((Date.now() - S.recStart) / 1000);
+    $('#recLabel').textContent = '녹음 정지 · ' + fmtTime(s);
+  }, 500);
+}
+
+/* =============================== 시각화 =============================== */
+function fitCanvas(cv){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = cv.clientWidth || 320, h = cv.clientHeight || 80;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+function drawViz(){
+  const cv = $('#viz');
+  if (!cv) return;
+  const { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const bars = 44, gap = 2, bw = (w - 16) / bars - gap;
+  let data = null;
+  if (S.mrAnalyser && S.playing){
+    data = new Uint8Array(S.mrAnalyser.frequencyBinCount);
+    S.mrAnalyser.getByteFrequencyData(data);
+  }
+  if (!S.vizVals || S.vizVals.length !== bars) S.vizVals = new Array(bars).fill(0);
+  const t = performance.now() / 1000;
+  const mid = (bars - 1) / 2;
+  for (let i = 0; i < bars; i++){
+    let target;
+    if (data){
+      const d = Math.abs(i - mid) / mid;                       // 가운데 0 → 가장자리 1
+      const idx = Math.floor(Math.pow(d, 1.35) * (data.length * 0.7));
+      target = Math.pow(data[idx] / 255, 0.9) * 0.95;
+    } else {
+      target = 0.16 + 0.10 * Math.sin(t * 1.5 + i * 0.42);
+    }
+    S.vizVals[i] += (target - S.vizVals[i]) * (target > S.vizVals[i] ? 0.45 : 0.12);
+    const v = Math.max(0, S.vizVals[i]);
+    const bh = Math.max(3, v * (h - 26));
+    const x = 8 + i * (bw + gap);
+    const y = h - 14 - bh;
+    const g = ctx.createLinearGradient(0, h, 0, h - h);
+    g.addColorStop(0, 'rgba(255,46,136,.95)');
+    g.addColorStop(0.5, 'rgba(190,80,255,.92)');
+    g.addColorStop(1, 'rgba(34,224,255,.92)');
+    ctx.fillStyle = g;
+    const r = Math.min(bw / 2, 3.5);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, r);
+    else ctx.rect(x, y, bw, bh);
+    ctx.fill();
+  }
+}
+function drawMeter(){
+  const cv = $('#meter');
+  if (!cv) return;
+  const { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  // center line
+  ctx.strokeStyle = 'rgba(255,255,255,.07)';
+  ctx.beginPath(); ctx.moveTo(6, h / 2); ctx.lineTo(w - 6, h / 2); ctx.stroke();
+  if (!S.micAnalyser || !S.micOn){
+    ctx.fillStyle = 'rgba(245,238,251,.28)';
+    ctx.font = '600 11px -apple-system, "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('마이크를 켜면 목소리 파형이 보여요', w / 2, h / 2 + 16);
+    return;
+  }
+  const n = S.micAnalyser.fftSize;
+  const arr = new Uint8Array(n);
+  S.micAnalyser.getByteTimeDomainData(arr);
+  let peak = 0;
+  for (let i = 0; i < n; i++){
+    const v = (arr[i] - 128) / 128;
+    if (Math.abs(v) > peak) peak = Math.abs(v);
+  }
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, 'rgba(34,224,255,.95)');
+  g.addColorStop(0.5, 'rgba(255,46,136,.95)');
+  g.addColorStop(1, 'rgba(255,209,102,.95)');
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < n; i += 2){
+    const v = (arr[i] - 128) / 128;
+    const x = 6 + (w - 12) * (i / n);
+    const y = h / 2 - v * (h / 2 - 8);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // level bar
+  const lv = clamp(peak * 1.6, 0, 1);
+  ctx.fillStyle = 'rgba(255,255,255,.10)';
+  ctx.fillRect(6, h - 7, w - 12, 4);
+  const gg = ctx.createLinearGradient(6, 0, w - 6, 0);
+  gg.addColorStop(0, '#22e0ff'); gg.addColorStop(0.6, '#ff2e88'); gg.addColorStop(1, '#ffd166');
+  ctx.fillStyle = gg;
+  ctx.fillRect(6, h - 7, (w - 12) * lv, 4);
+}
+let rafOn = false;
+function kickRaf(){
+  if (rafOn) return;
+  rafOn = true;
+  const loop = () => {
+    drawViz();
+    drawMeter();
+    if (S.playing){
+      const p = getPos(), d = currentDur();
+      $('#tCur').textContent = fmtTime(p);
+      const ratio = d > 0 ? clamp(p / d, 0, 1) : 0;
+      const seek = $('#seek');
+      if (document.activeElement !== seek){
+        seek.value = Math.round(ratio * 1000);
+        seek.style.setProperty('--p', (ratio * 100) + '%');
+      }
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+/* =============================== wiring =============================== */
+function setRangeFill(el){
+  const min = +el.min || 0, max = +el.max || 100, v = +el.value;
+  el.style.setProperty('--p', ((v - min) / (max - min) * 100) + '%');
+}
+
+function initUI(){
+  // play
+  $('#playBtn').addEventListener('click', () => { togglePlay(); });
+
+  // seek
+  const seek = $('#seek');
+  seek.addEventListener('input', () => { setRangeFill(seek); });
+  seek.addEventListener('change', () => {
+    const d = currentDur();
+    if (!d) return;
+    setPos(+seek.value / 1000 * d);
+  });
+
+  // volume
+  const vol = $('#vol');
+  vol.addEventListener('input', async () => {
+    setRangeFill(vol);
+    try { await ensureCtx(); } catch(e){ return; }
+    S.mrVol.gain.setTargetAtTime(+vol.value / 100, S.ac.currentTime, 0.03);
+  });
+
+  // patterns
+  $$('#patternChips .chip').forEach(b => {
+    b.addEventListener('click', () => selectPattern(b.dataset.pattern, true));
+  });
+
+  // tempo
+  const tempo = $('#tempo');
+  tempo.addEventListener('input', () => {
+    setRangeFill(tempo);
+    $('#tempoVal').textContent = tempo.value;
+  });
+  tempo.addEventListener('change', () => {
+    S.bpm = +tempo.value;
+    setNowText();
+    scheduleBuiltinRerender();
+  });
+
+  // file
+  $('#fileBtn').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadFile(f);
+    e.target.value = '';
+  });
+
+  // key
+  $('#keyDown').addEventListener('click', () => setKey(S.key - 1));
+  $('#keyUp').addEventListener('click', () => setKey(S.key + 1));
+  const kr = $('#keyRange');
+  kr.addEventListener('input', () => { setRangeFill(kr); });
+  kr.addEventListener('change', () => setKey(+kr.value));
+
+  // reverb
+  $$('#reverbChips .chip').forEach(b => {
+    b.addEventListener('click', async () => {
+      try { await ensureCtx(); } catch(e){}
+      applyReverb(b.dataset.reverb);
+      toast(REVERB_LABEL[b.dataset.reverb] + (b.dataset.reverb === 'off' ? '' : ' · 강도 ' + Math.round(S.wet * 100) + '%'), 1600);
+    });
+  });
+  const wet = $('#wet');
+  wet.addEventListener('input', () => { setRangeFill(wet); setWet(+wet.value / 100); });
+  wet.addEventListener('change', () => setWet(+wet.value / 100));
+
+  // eq
+  $$('#eqChips .chip').forEach(b => {
+    b.addEventListener('click', async () => {
+      try { await ensureCtx(); } catch(e){}
+      applyEQ(b.dataset.eq);
+      toast('음색: ' + EQ_LABEL[b.dataset.eq], 1500);
+    });
+  });
+
+  // mic
+  $('#micBtn').addEventListener('click', toggleMic);
+  $('#monBtn').addEventListener('click', toggleMonitor);
+
+  // record
+  $('#recBtn').addEventListener('click', toggleRecord);
+
+  // 초기 fill
+  setRangeFill(vol); setRangeFill(seek); setRangeFill(kr); setRangeFill(wet); setRangeFill(tempo);
+  $('#keyVal').textContent = '0';
+  updateTransport();
+  kickRaf();
+}
+
+/* 테스트용 스냅샷 */
+function micPeak(){
+  if (!S.micAnalyser || !S.micOn) return 0;
+  const n = S.micAnalyser.fftSize, a = new Uint8Array(n);
+  S.micAnalyser.getByteTimeDomainData(a);
+  let pk = 0;
+  for (let i = 0; i < n; i++){ const v = Math.abs(a[i] - 128) / 128; if (v > pk) pk = v; }
+  return +pk.toFixed(3);
+}
+
+async function pitchTest(ratio){
+    if (!shifterURL) return 'no worklet';
+    const oc = new OfflineAudioContext(1, 44100, 44100);
+    await oc.audioWorklet.addModule(shifterURL);
+    const node = new AudioWorkletNode(oc, 'pitch-shifter', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    const p = node.parameters.get('ratio');
+    if (p) p.value = ratio;
+    const osc = oc.createOscillator(); osc.type = 'sine'; osc.frequency.value = 440;
+    osc.connect(node); node.connect(oc.destination); osc.start(0);
+    const buf = await oc.startRendering();
+    const d = buf.getChannelData(0);
+    let first = null, last = null, count = 0;
+    const a = Math.floor(0.35 * 44100), b = Math.floor(0.95 * 44100);
+    for (let i = a + 1; i < b; i++){
+      if (d[i-1] < 0 && d[i] >= 0){ if (first === null) first = i; last = i; count++; }
+    }
+    const freq = (count > 1 && last > first) ? (count - 1) * 44100 / (last - first) : 0;
+    return { ratio: ratio, freq: Math.round(freq) };
+}
+
+window.__ks = {
+  state: S,
+  pitchTest: function(ratio){ return pitchTest(ratio); },
+  renderStats: async function(pattern, bpm, key){
+    const r = await renderPattern(pattern, bpm, key || 0);
+    const d = r.buffer.getChannelData(0);
+    let peak = 0, sum = 0;
+    for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > peak) peak = v; sum += d[i]*d[i]; }
+    return { dur: +r.dur.toFixed(2), peak: +peak.toFixed(3), rms: +Math.sqrt(sum/d.length).toFixed(4), ms: S.lastRenderMs };
+  },
+  hasParam: function(){ return !!(S.shifter && S.shifter.parameters.get('ratio')); },
+  snapshot: function(){
+    return {
+      mode: S.mode, pattern: S.pattern, bpm: S.bpm, key: S.key,
+      playing: S.playing, pos: +getPos().toFixed(2), dur: +currentDur().toFixed(2),
+      micOn: S.micOn, monitor: S.monitor, recordings: S.recordings,
+      reverb: S.reverb, wet: +S.wet.toFixed(2), eq: S.eq,
+      shifterOK: S.shifterOK, acState: S.ac ? S.ac.state : null,
+      renderMs: S.lastRenderMs, micPeak: micPeak(),
+      shifterRatio: (S.shifter && S.shifter.parameters.get('ratio')) ? S.shifter.parameters.get('ratio').value : null,
+      recItems: document.querySelectorAll('#recList .recitem').length,
+      title: $('#nowTitle').textContent, keyLabel: $('#keyVal').textContent
+    };
+  }
+};
+
+initUI();
+
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
