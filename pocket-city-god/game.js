@@ -2094,9 +2094,9 @@
     var lenL = 1 - upL * RIG_TUNE.legForeshorten;
     var lenR = 1 - upR * RIG_TUNE.legForeshorten;
     if (sit > 0.002) {
-      /* 걸터앉으면 다리를 살짝 벌리고 조금 접어 발이 땅에 닿게 */
-      zL = lerp(zL, -0.09, sit); zR = lerp(zR, 0.09, sit);
-      lenL = lerp(lenL, 0.86, sit); lenR = lerp(lenR, 0.86, sit);
+      /* 걸터앉으면 다리를 접어 벤치에 가리게 (무릎을 카메라 쪽으로 굽힌 셈) */
+      zL = lerp(zL, -0.06, sit); zR = lerp(zR, 0.06, sit);
+      lenL = lerp(lenL, 0.05, sit); lenR = lerp(lenR, 0.05, sit);
       liftL = lerp(liftL, 0, sit); liftR = lerp(liftR, 0, sit);
     }
     b.legL.rotation.z = zL;
