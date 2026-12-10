@@ -1786,7 +1786,23 @@
             if (citizens[k].charIndex === idx) applyCharRig(citizens[k]);
           }
           rigReport();
-        }, undefined, function () { rigFailed++; rigReport(); if (!rigLoaded) loadCharTextures(); });
+        }, undefined, function () {
+          /* 아틀라스를 못 받으면 그 캐릭터만 예전 단일 빌보드로 대체한다 */
+          rigFailed++; rigReport();
+          var loader2 = new THREE.TextureLoader();
+          loader2.load(charFile(idx), function (tex) {
+            tex.encoding = THREE.sRGBEncoding;
+            tex.anisotropy = 4;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            charTex[idx] = tex;
+            charAspect[idx] = (tex.image && tex.image.width) ? tex.image.width / tex.image.height : 0.33;
+            charLoaded++;
+            for (var k = 0; k < citizens.length; k++) {
+              if (citizens[k].charIndex === idx && !citizens[k].rigReady) applyCharTexture(citizens[k]);
+            }
+          });
+        });
       })(i);
     }
   }
