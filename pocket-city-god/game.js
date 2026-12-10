@@ -1850,6 +1850,8 @@
   function applyCharRig(c) {
     if (!buildRig(c)) return;
     c.mesh.visible = true;      /* 픽킹 대상(그리지 않음) */
+    c.mat.map = rigTex[c.charIndex];
+    c.mat.needsUpdate = true;
     c.rigReady = true;
   }
 
@@ -4234,11 +4236,11 @@
   /* 테스트 · 디버그용 (일반 사용에는 영향 없음) */
   window.__PCG = {
     ready: true,
-    version: '3d-7',
+    version: '3d-9',
     citizens: citizens,
     props: props,
     cars: carList,
-    charLoad: function () { return { loaded: charLoaded, failed: charFailed, total: CHAR_N }; },
+    charLoad: function () { return { loaded: charLoaded, failed: charFailed, total: CHAR_N, rig: rigLoaded, rigFailed: rigFailed }; },
     state: function () {
       var perching = 0, flying = 0, breads0 = 0;
       pigeons.forEach(function (pg) {
