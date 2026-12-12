@@ -273,7 +273,7 @@
     var topTxt = EL_HANJA_NAME(c.topEl), lackTxt = EL_HANJA_NAME(c.lackEl);
     $('sajuSummary').innerHTML =
       '일간은 <strong>' + ilgan + '</strong>, 여덟 글자 가운데 <strong>' + topTxt + '</strong>' + josa(E.EL_NAME[c.topEl], '이') + ' ' + c.counts[c.topEl] + '개로 가장 많습니다. ' +
-      '기운의 균형은 <strong>' + c.strength + '</strong> 쪽이고, <strong>' + lackTxt + '</strong>' + josa(E.EL_NAME[c.lackEl], '이') + ' ' + (c.counts[c.lackEl] === 0 ? '완전히 비어' : '가장 얇아') + ' 있습니다. ' +
+      '사주의 힘은 <strong>' + c.strength + '</strong> 쪽이고, <strong>' + lackTxt + '</strong>' + josa(E.EL_NAME[c.lackEl], '이') + ' ' + (c.counts[c.lackEl] === 0 ? '완전히 비어' : '가장 얇아') + ' 있습니다. ' +
       (c.hourIdx === null ? '태어난 시진을 몰라 세 기둥으로 세웠습니다.' : E.HOUR_LABEL[c.hourIdx] + '에 태어난 것으로 세웠습니다.') +
       ' 태어난 때는 <strong>' + c.term + '</strong>' + josa(c.term, '이') + ' 지난 뒤, <strong>' + c.nextTerm + '</strong>' + josa(c.nextTerm, '이') + ' 오기 전입니다.';
     $('sajuReason').innerHTML = fillReason(e.w);

@@ -464,7 +464,7 @@ select option { background: #0d1226; color: var(--paper); }
 }
 .bar-row .nm { width: 34px; color: #b3ab9c; }
 .bar-track { flex: 1; height: 6px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 4px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.bar-fill { display: block; height: 100%; border-radius: 4px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
 .bar-row .pc { width: 30px; text-align: right; color: #8d867a; font-size: 10px; }
 
 .reading { font-size: 13.5px; line-height: 1.85; color: #cdc7ba; margin: 0; }
