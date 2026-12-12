@@ -187,14 +187,19 @@
     return s;
   }
 
-  /* 오행 이름 끝소리에 맞춰 조사를 고른다: 목·금은 받침 있음, 화·토·수는 없음 */
-  function josaFor(elIdx, j) {
-    var final = (elIdx === 0 || elIdx === 3);
-    if (j === '이' || j === '가') return final ? '이' : '가';
-    if (j === '은' || j === '는') return final ? '은' : '는';
-    if (j === '을' || j === '를') return final ? '을' : '를';
-    if (j === '과' || j === '와') return final ? '과' : '와';
-    if (j === '으로' || j === '로') return final ? '으로' : '로';
+  /* 한글 받침 여부로 조사를 고른다 */
+  function hasJong(word) {
+    var ch = word.charCodeAt(word.length - 1);
+    if (ch < 0xAC00 || ch > 0xD7A3) return false;
+    return (ch - 0xAC00) % 28 !== 0;
+  }
+  function josa(word, kind) {
+    var fin = hasJong(word);
+    if (kind === '이' || kind === '가') return fin ? '이' : '가';
+    if (kind === '은' || kind === '는') return fin ? '은' : '는';
+    if (kind === '을' || kind === '를') return fin ? '을' : '를';
+    if (kind === '과' || kind === '와') return fin ? '과' : '와';
+    if (kind === '으로' || kind === '로') return fin ? '으로' : '로';
     return '';
   }
   function fillReason(text) {
@@ -203,7 +208,7 @@
     return text
       .replace(/\{(e1|e2)\}(이|가|은|는|을|를|과|와|으로|로)?/g, function (m, key, j) {
         var idx = key === 'e1' ? c.topEl : c.lackEl;
-        return EL_HANJA_NAME(idx) + (j ? josaFor(idx, j) : '');
+        return EL_HANJA_NAME(idx) + (j ? josa(E.EL_NAME[idx], j) : '');
       })
       .replace(/\{g\}/g, dayStem + '(' + E.STEM[c.dayStem] + ')')
       .replace(/\{st\}/g, c.strength);
@@ -265,11 +270,12 @@
 
     /* 사주 요약 */
     var ilgan = E.STEM_KO[c.dayStem] + E.EL_NAME[c.dayEl] + '(' + E.STEM[c.dayStem] + ')';
+    var topTxt = EL_HANJA_NAME(c.topEl), lackTxt = EL_HANJA_NAME(c.lackEl);
     $('sajuSummary').innerHTML =
-      '일간은 <strong>' + ilgan + '</strong>, 여덟 글자 가운데 <strong>' + EL_HANJA_NAME(c.topEl) + '</strong>이(가) ' + c.counts[c.topEl] + '개로 가장 많습니다. ' +
-      '기운의 균형은 <strong>' + c.strength + '</strong> 쪽이고, <strong>' + EL_HANJA_NAME(c.lackEl) + '</strong>이(가) ' + (c.counts[c.lackEl] === 0 ? '완전히 비어' : '가장 얇아') + ' 있습니다. ' +
+      '일간은 <strong>' + ilgan + '</strong>, 여덟 글자 가운데 <strong>' + topTxt + '</strong>' + josa(E.EL_NAME[c.topEl], '이') + ' ' + c.counts[c.topEl] + '개로 가장 많습니다. ' +
+      '기운의 균형은 <strong>' + c.strength + '</strong> 쪽이고, <strong>' + lackTxt + '</strong>' + josa(E.EL_NAME[c.lackEl], '이') + ' ' + (c.counts[c.lackEl] === 0 ? '완전히 비어' : '가장 얇아') + ' 있습니다. ' +
       (c.hourIdx === null ? '태어난 시진을 몰라 세 기둥으로 세웠습니다.' : E.HOUR_LABEL[c.hourIdx] + '에 태어난 것으로 세웠습니다.') +
-      ' 태어난 때는 <strong>' + c.term + '</strong>이 지난 뒤, <strong>' + c.nextTerm + '</strong>이 오기 전입니다.';
+      ' 태어난 때는 <strong>' + c.term + '</strong>' + josa(c.term, '이') + ' 지난 뒤, <strong>' + c.nextTerm + '</strong>' + josa(c.nextTerm, '이') + ' 오기 전입니다.';
     $('sajuReason').innerHTML = fillReason(e.w);
 
     /* 스토리·재능·업보 */

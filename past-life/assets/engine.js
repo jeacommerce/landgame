@@ -203,7 +203,11 @@
   /* ── 전생 매핑 ── */
   function hashStr(s) {
     var h = 2166136261, i;
-    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    /* murmur3 fmix32: FNV의 약한 하위 비트를 고르게 섞는다 */
+    h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0;
+    h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0;
+    h ^= h >>> 16;
     return h >>> 0;
   }
   var PREF = [
