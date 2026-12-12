@@ -210,7 +210,7 @@
     var els = $('cardEls');
     els.innerHTML = '';
     els.appendChild(el('span', 'chip', '<span class="dot" style="background:var(--' + EL_VAR[c.topEl] + ')"></span><b>' + EL_HANJA_NAME(c.topEl) + '</b> 주 기운'));
-    els.appendChild(el('span', 'chip', '<span class="dot" style="background:var(--' + EL_VAR[c.dayEl] + ')"></span><b>일간 ' + E.STEM_KO[c.dayStem] + '</b>'));
+    els.appendChild(el('span', 'chip', '<span class="dot" style="background:var(--' + EL_VAR[c.dayEl] + ')"></span><b>일간 ' + E.STEM_KO[c.dayStem] + E.EL_NAME[c.dayEl] + '</b>'));
     if (c.counts[c.lackEl] === 0) {
       els.appendChild(el('span', 'chip', '<span class="dot" style="background:transparent;border:1px solid var(--' + EL_VAR[c.lackEl] + ')"></span>' + EL_HANJA_NAME(c.lackEl) + ' 비어 있음'));
     }
@@ -283,7 +283,7 @@
     var mg = $('matchGrid');
     mg.innerHTML = '';
     mg.appendChild(matchCard('찰떡궁합 전생', good, goodTheme, false,
-      THEMES[goodTheme].name + '의 기운은 당신의 ' + E.EL_NAME[c.topEl] + '( ' + E.EL_HANJA[c.topEl] + ') 기운과 서로를 채웁니다. 이 전생을 기억하는 사람은 오래 곁에 남습니다.'));
+      THEMES[goodTheme].name + '의 기운은 당신의 ' + E.EL_NAME[c.topEl] + '(' + E.EL_HANJA[c.topEl] + ') 기운과 서로를 채웁니다. 이 전생을 기억하는 사람은 오래 곁에 남습니다.'));
     mg.appendChild(matchCard('피해야 할 전생', bad, badTheme, true,
       THEMES[badTheme].name + '의 결은 당신의 ' + E.EL_NAME[c.lackEl] + '(' + E.EL_HANJA[c.lackEl] + ') 기운을 자극해 서로의 빈 곳을 찌릅니다. 돈과 약속은 가볍게 섞지 않는 편이 좋습니다.'));
 
@@ -396,7 +396,7 @@
       var chipY = ty + (lines.length - 1) * 72 + 42;
       var chips = [
         E.EL_HANJA[c.topEl] + ' 주 기운',
-        '일간 ' + E.STEM_KO[c.dayStem],
+        '일간 ' + E.STEM_KO[c.dayStem] + E.EL_NAME[c.dayEl],
         E.EL_HANJA[c.lackEl] + (c.counts[c.lackEl] === 0 ? ' 없음' : ' 부족')
       ];
       ctx.font = '500 22px "Noto Sans KR", sans-serif';
