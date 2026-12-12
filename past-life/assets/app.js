@@ -378,22 +378,22 @@
       /* 제목 */
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      var baseY = H - 400;
-      ctx.fillStyle = 'rgba(247,230,189,0.92)';
-      ctx.font = '500 27px "Noto Sans KR", sans-serif';
-      var era = e.e;
-      var spaced = era.split('').join(' ');
-      ctx.fillText(spaced, 78, baseY - 96);
-
+      var lineH = 72;
+      var chipH = 44;
+      var chipY = H - 300 - 24 - chipH;          /* 기둥 위에 칩 */
+      var titleLast = chipY - 34;
       ctx.font = '600 62px "Song Myung", serif';
-      ctx.fillStyle = '#fff8ea';
       var lines = wrapText(ctx, e.t, W - 170);
       if (lines.length > 2) { ctx.font = '600 54px "Song Myung", serif'; lines = wrapText(ctx, e.t, W - 170); }
-      var ty = baseY - 26;
-      lines.forEach(function (ln, i) { ctx.fillText(ln, 78, ty + i * 72); });
+      var titleFirst = titleLast - (lines.length - 1) * lineH;
+      ctx.fillStyle = 'rgba(247,230,189,0.92)';
+      ctx.font = '500 25px "Noto Sans KR", sans-serif';
+      ctx.fillText(e.e.split('').join(' '), 78, titleFirst - 62);
+      ctx.font = '600 62px "Song Myung", serif';
+      ctx.fillStyle = '#fff8ea';
+      lines.forEach(function (ln, i) { ctx.fillText(ln, 78, titleFirst + i * lineH); });
 
       /* 오행 칩 */
-      var chipY = ty + (lines.length - 1) * 72 + 42;
       var chips = [
         E.EL_HANJA[c.topEl] + ' 주 기운',
         '일간 ' + E.STEM_KO[c.dayStem] + E.EL_NAME[c.dayEl],
@@ -414,7 +414,7 @@
       });
 
       /* 사주 기둥 */
-      var py = H - 214;
+      var py = H - 300;
       var n = c.eight.length;
       var gap = 12, pw = (W - 156 - gap * (n - 1)) / n;
       c.eight.forEach(function (p, i) {
@@ -438,17 +438,17 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(240,232,216,0.95)';
       ctx.font = '500 26px "Noto Sans KR", sans-serif';
-      ctx.fillText(c.name, 78, H - 62);
+      ctx.fillText(c.name, 78, H - 130);
       ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(190,182,166,0.9)';
       ctx.font = '400 21px "Noto Sans KR", sans-serif';
-      ctx.fillText(birthLabel(), W - 78, H - 62);
+      ctx.fillText(birthLabel(), W - 78, H - 130);
 
       /* 하단 문구 */
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(227,189,124,0.55)';
       ctx.font = '400 18px "Noto Sans KR", sans-serif';
-      ctx.fillText('사주로 찾은 나의 전생 · 前世', W / 2, H - 26);
+      ctx.fillText('사주로 찾은 나의 전생 · 前世', W / 2, H - 74);
     }
 
     return ensureFonts().then(draw).then(function () { return cv; });
