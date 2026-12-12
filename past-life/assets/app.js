@@ -264,7 +264,7 @@
         '<span class="pc">' + c.pct[i] + '%</span>';
       bars.appendChild(row);
       (function (fill, pct) {
-        requestAnimationFrame(function () { setTimeout(function () { fill.style.width = Math.max(4, pct) + '%'; }, 60); });
+        requestAnimationFrame(function () { setTimeout(function () { fill.style.width = pct + '%'; }, 60); });
       })(row.querySelector('.bar-fill'), c.pct[i]);
     }
 
@@ -445,11 +445,11 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#f6eddd';
         ctx.font = '600 40px "Song Myung", serif';
-        ctx.fillText(p.s, x + pw / 2, py + 44);
-        ctx.fillText(p.b, x + pw / 2, py + 86);
+        ctx.fillText(p.s, x + pw / 2, py + 42);
+        ctx.fillText(p.b, x + pw / 2, py + 82);
         ctx.fillStyle = 'rgba(200,190,170,0.8)';
         ctx.font = '400 17px "Noto Sans KR", sans-serif';
-        ctx.fillText(p.sk + p.bk, x + pw / 2, py + 106);
+        ctx.fillText(p.sk + p.bk, x + pw / 2, py + 103);
       });
 
       /* 이름 · 생년월일 */
