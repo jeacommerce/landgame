@@ -187,13 +187,25 @@
     return s;
   }
 
+  /* 오행 이름 끝소리에 맞춰 조사를 고른다: 목·금은 받침 있음, 화·토·수는 없음 */
+  function josaFor(elIdx, j) {
+    var final = (elIdx === 0 || elIdx === 3);
+    if (j === '이' || j === '가') return final ? '이' : '가';
+    if (j === '은' || j === '는') return final ? '은' : '는';
+    if (j === '을' || j === '를') return final ? '을' : '를';
+    if (j === '과' || j === '와') return final ? '과' : '와';
+    if (j === '으로' || j === '로') return final ? '으로' : '로';
+    return '';
+  }
   function fillReason(text) {
     var c = state.chart;
     var dayStem = E.STEM_KO[c.dayStem] + E.EL_NAME[c.dayEl];
     return text
+      .replace(/\{(e1|e2)\}(이|가|은|는|을|를|과|와|으로|로)?/g, function (m, key, j) {
+        var idx = key === 'e1' ? c.topEl : c.lackEl;
+        return EL_HANJA_NAME(idx) + (j ? josaFor(idx, j) : '');
+      })
       .replace(/\{g\}/g, dayStem + '(' + E.STEM[c.dayStem] + ')')
-      .replace(/\{e1\}/g, EL_HANJA_NAME(c.topEl))
-      .replace(/\{e2\}/g, EL_HANJA_NAME(c.lackEl))
       .replace(/\{st\}/g, c.strength);
   }
   function EL_HANJA_NAME(i) { return E.EL_NAME[i] + '(' + E.EL_HANJA[i] + ')'; }
