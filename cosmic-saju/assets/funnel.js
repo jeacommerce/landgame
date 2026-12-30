@@ -1106,14 +1106,13 @@
         renderNy27();
     };
 
-    /* 첫 방문 여부 판단 */
+    /* 첫 화면(아스트라 일러스트) 노출 여부
+       — 저장된 사주·재방문 여부와 무관하게 앱을 열면 항상 1단계 화면을 띄운다.
+       — 공유(?ref=·?share=)와 결제 복귀(?portoneReturn=) 흐름에서만 닫힌 채로 시작한다. */
     function shouldShowFunnel() {
-        let params = new URLSearchParams(INITIAL_SEARCH);
-        if (params.get('funnel') === '1') return true;
+        const params = new URLSearchParams(INITIAL_SEARCH);
         if (params.has('ref') || params.has('share') || params.has('portoneReturn')) return false;
-        let saved = null;
-        try { saved = JSON.parse(localStorage.getItem('cosmicSajuUser') || 'null'); } catch (e) { saved = null; }
-        return !(saved && saved.name);
+        return true;
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1121,7 +1120,7 @@
         renderMonthFlow();
         renderNy27();
         if (shouldShowFunnel()) {
-            setTimeout(function () { openFunnel(1); }, 380);
+            openFunnel(1);
         }
     });
 

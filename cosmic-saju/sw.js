@@ -5,7 +5,7 @@
  */
 const SCOPE_PATH = '/landgame/cosmic-saju/';
 const CACHE_PREFIX = 'cosmic-saju-';
-const CACHE_NAME = CACHE_PREFIX + 'v22';
+const CACHE_NAME = CACHE_PREFIX + 'v23';
 
 const PRECACHE_URLS = [
   SCOPE_PATH,
@@ -23,7 +23,7 @@ const PRECACHE_URLS = [
   SCOPE_PATH + 'charm-water.jpg',
   SCOPE_PATH + 'og-image.jpg',
   SCOPE_PATH + 'assets/funnel.css',
-  SCOPE_PATH + 'assets/funnel.js',
+  SCOPE_PATH + 'assets/funnel.js?v=23',
   SCOPE_PATH + 'assets/char-master.jpg',
   SCOPE_PATH + 'assets/tarot-back.jpg',
   SCOPE_PATH + 'assets/ornament-gold.png'
@@ -101,7 +101,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
+      // index.html이 부르는 버전 쿼리(?v=23)와 프리캐시 키를 먼저 맞추고,
+      // 쿼리가 다른 요청도 같은 오프라인 캐시 안에서 찾을 수 있게 ignoreSearch로 한 번 더 확인합니다.
+      const cached = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
       const network = fetch(request)
         .then((response) => {
           if (response && response.ok && response.type === 'basic') {
